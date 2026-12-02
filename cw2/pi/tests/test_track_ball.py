@@ -53,6 +53,42 @@ def test_white_range_ignores_an_orange_ball():
     assert track_ball.find_ball(frame_with_ball(500, 400, 25, colour=ORANGE)) is None
 
 
+def test_edge_width_grows_as_the_focus_goes():
+    widths = []
+    for sigma in [0, 1.5, 3, 5]:                            # 0 = in focus; then more and more blurred
+        img = frame_with_ball(600.3, 400.6, 40, colour=WHITE)
+        if sigma:
+            img = cv2.GaussianBlur(img, (0, 0), sigma)
+        widths.append(track_ball.edge_width(img, (600.3, 400.6, 40)))
+    assert widths[0] < 3                                    # a sharp edge is ~2 px wide
+    assert widths == sorted(widths) and widths[-1] > 2.5 * widths[0]
+
+
+def test_edge_width_does_not_depend_on_brightness():
+    bright = track_ball.edge_width(frame_with_ball(600, 400, 40, colour=WHITE), (600, 400, 40))
+    dim = track_ball.edge_width(frame_with_ball(600, 400, 40, colour=(120, 120, 120)), (600, 400, 40))
+    assert dim == pytest.approx(bright, rel=0.15)
+
+
+def test_distance_from_size():
+    # A 40 mm ball 30 px wide (radius 15) with a 1935 px focal length is 1935 * 40 / 30 = 2580 mm away.
+    assert track_ball.distance_mm(15.0) == pytest.approx(track_ball.FOCAL_PX * 40 / 30)
+
+
+def test_setup_check_names_what_changed(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(track_ball, "REFERENCE_FILE", str(tmp_path / "ref.json"))
+    setup = {"rest_px": [600.0, 400.0], "ball_px": 60.0, "distance_mm": 1290, "edge_px": 2.0,
+             "exposure_us": 8000, "gain": 16.0, "focal_px": 1935.0}
+    assert track_ball.check_setup(setup) is None             # nothing saved yet
+    track_ball.save_reference(setup)
+    capsys.readouterr()
+    assert track_ball.check_setup(setup)["ball_px"] == 60.0
+    assert "matches" in capsys.readouterr().out
+    track_ball.check_setup(dict(setup, rest_px=[612.0, 400.0], ball_px=63.0, edge_px=3.0, gain=8.0))
+    out = capsys.readouterr().out
+    assert "CHANGED" in out and "has moved" in out and "bigger" in out and "focus" in out and "gain 8.0" in out
+
+
 def test_speed_matches_the_map_that_aircam_fit_fits():
     pendulum = Pendulum(k=track_ball.K, arm_mm=track_ball.ARM_MM)
     for shift_mm in [0.0, 1.0, 10.0, 60.0, 130.0, 250.0, 400.0]:
