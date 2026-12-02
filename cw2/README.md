@@ -25,7 +25,8 @@ the calibration (`K`, `ARM_MM`) and the serial port. It needs only the Pi's apt 
 
 ```bash
 cd cw2/pi                       # in the repo on the Pi
-python3 track_ball.py --show    # setting up: click the ball to take its colour; R measures rest again; Q quits
+python3 track_ball.py --show    # setting up: click the ball to take its colour; R measures rest again;
+                                # S saves the set-up as the reference; Q quits
 python3 track_ball.py           # the run: streams to /dev/ttyAMA0 at 200 lines a second; Ctrl+C stops
 ```
 
@@ -35,13 +36,16 @@ Start it with the fan off: it spends its first second measuring where the ball r
    then the centre of the biggest blob (`cv2.moments`).
    - It searches only a window round the ball.
    - If the ball is lost, it searches a half-size copy of the whole frame (`cv2.pyrDown`).
-2. **Shift:** the distance from rest in pixels, converted to mm using the ball's own size (40 mm).
+   - A big ball (radius over 50 px, so the camera is close) is tracked in a half-size copy of the window.
+2. **Shift:** the distance from rest in pixels, converted to mm using the ball's size (40 mm): the reference's, once
+   one is saved (below).
 3. **Speed:** `v = K·√tan θ`, the same map `./aircam fit` fits. Put the `k` and `arm` it prints into `K` and `ARM_MM`.
 4. **Output:** the latest speed goes out every 5 ms. The camera gives 120 readings a second, so each one is held
    until the next arrives.
 
 Every second it prints a status line:
 - the speed, the shift, and the speed's standard deviation over that second;
+- the ball's size against its size at rest (it should stay near 0 % across the swing);
 - frames per second, skipped frames, and the time per frame;
 - how often the ball was found.
 
@@ -54,6 +58,45 @@ Measured on our Pi 5 on 2 Dec 2026, with a bright light standing in for the ball
 
 The `--show` window costs frames when nothing is tracked (86–98 frames/s), as the lab warns. Leave it off for scored
 runs.
+
+### Keep the focus and the distance the same for every run
+
+`K` and `ARM_MM` are fitted on one set-up. They stay right only while the camera keeps the same place, the same
+distance from the ball, the same focus and the same exposure. The week 7 calibration says the same of its camera
+matrix. So fix them once, then let the tracker check them on every run.
+
+1. **Fix the camera to the plate.** Use its 1/4" tripod thread or its mounting holes, not tape or a clamp. Fix the
+   pillars the same way, so the plate sets the distance from camera to ball. Measure that distance and write it in
+   [`prototype/README.md`](prototype/README.md).
+2. **Square it on.** The camera should look straight across the swing. Swing the ball by hand and watch `size` in
+   the status line: it should stay within about ±1 % from rest to full swing. If it grows on one side, the ball
+   comes closer there, so turn the camera.
+3. **Focus, then lock it.**
+   - Run `--show` with the ball at rest. The second line in the window gives the ball's edge width in pixels, and its
+     distance.
+   - Turn the lens's focus ring until the edge width is smallest (about 2 px when sharp).
+   - Tighten the ring's locking screw, and the aperture ring's. Draw a pen line across each ring and the lens body,
+     so you can see if one turns.
+   - A smaller aperture gives more depth of field, but needs more light.
+4. **Measure the focal length** with the week 7 calibration (`calibration_cap.py` with `CAPTURE_SIZE = (1332, 990)`
+   and the 10-bit sensor mode, at the locked focus). Put its `fx` into `FOCAL_PX`. Until then, the distance comes
+   from the lens's nominal 6 mm.
+5. **Save the reference:** set the lighting and the colour range first, as the ball's measured width depends on
+   them too. Then, with the ball at rest and the rest position measured, press **S**. This writes
+   `~/track_ball_reference.json` on the Pi: rest position, ball width (so distance), edge width (so focus), exposure
+   and gain.
+
+From then on, every run measures the same things at rest and compares them:
+
+| Check | Warns when |
+| --- | --- |
+| Rest position | it is more than 5 px from the reference's (the camera or the rig moved) |
+| Ball width, so distance | it differs by more than 2 % |
+| Edge width, so focus | it differs by more than 25 % |
+| Exposure and gain | they differ at all |
+
+It always uses the reference's pixel-to-mm scale, so every run converts exactly as the calibration run did. If it
+warns, put the set-up back. If you can't, save a new reference and fit `K` and `ARM_MM` again.
 
 ## The physical rig: `aircam real …`
 

@@ -5,7 +5,13 @@ Start it with the fan OFF: for its first second it measures where the ball hangs
     python3 track_ball.py           # stream to the laptop; prints a status line every second (Ctrl+C stops)
     python3 track_ball.py --show    # also show what the camera sees: for setting up, not for scored runs
 
-In the --show window: click the ball to take its colour, press R to measure the rest position again, Q to quit.
+In the --show window: click the ball to take its colour, R measures the rest position again, S saves the set-up
+as the reference (below), Q quits.
+
+The calibration (K, ARM_MM) only holds while the camera stays where it was, at the same focus. So at rest each run
+measures the ball's distance from the camera (from its size: distance = FOCAL_PX * 40 mm / its width in pixels)
+and its focus (how many pixels wide its edge is), and compares them, with the rest position, to the reference saved
+with S. It warns if any of them changed, and it turns pixels into mm with the reference's scale.
 
 Each frame goes through the steps from the course (week 6 lab script 3.2, lectures 6 and 7):
   1. Picamera2 gives a colour frame: 1332x990 at 120 fps, the lab's fastest full-view mode.
@@ -18,7 +24,9 @@ Each frame goes through the steps from the course (week 6 lab script 3.2, lectur
      for 200 lines a second, so each reading is held until the next one arrives (zero-order hold: no added delay).
 """
 import argparse
+import json
 import math
+import os
 import statistics
 import sys
 import threading
@@ -45,6 +53,15 @@ BALL_MM = 40.0              # the ball's diameter, which turns pixels into mm
 ARM_MM = 150.0              # hinge to ball centre
 K = 8.6                     # m/s with the straw at 45 degrees: speed = K * sqrt(tan(angle))
 REST_FRAMES = 120           # frames averaged for the rest position (1 s)
+
+# Keeping the set-up the same from run to run
+FOCAL_PX = 1935.0           # the lens's focal length in pixels: 6 mm / 3.1 um (1332x990 bins 2x2 of 1.55 um pixels).
+                            # The week 7 calibration measures it: calibration_cap.py with CAPTURE_SIZE (1332, 990)
+REFERENCE_FILE = os.path.expanduser("~/track_ball_reference.json")    # saved with S in the --show window
+MAX_REST_MOVE_PX = 5        # warn if the ball rests further than this from the reference's rest position,
+MAX_SIZE_CHANGE = 0.02      # or looks more than 2 % bigger or smaller (it is closer or further away),
+MAX_FOCUS_CHANGE = 0.25     # or its edge is more than 25 % wider or narrower (the focus has changed)
+BIG_BALL_PX = 50            # a ball bigger than this radius (camera close) is tracked in a half-size image
 
 # Output, as the Wind Tunnel Logger reads it: one number per line
 PORT = "/dev/ttyAMA0"       # the Pi's serial pins, to the laptop through the USB-UART adapter
@@ -77,6 +94,69 @@ def find_ball(bgr):
         return None
     m = cv2.moments(blob)
     return m["m10"] / m["m00"], m["m01"] / m["m00"], math.sqrt(area / math.pi)
+
+
+def edge_width(bgr, ball):
+    """How many pixels wide the ball's edge is: about 2 in focus, more when blurred. It compares the steepest
+    brightness change across the edge (the image derivative, lecture 7) with the whole step from ball to
+    background, so it measures focus whatever the lighting."""
+    x, y, r = ball
+    half = int(1.7 * r) + 3
+    x0, y0 = max(int(x) - half, 0), max(int(y) - half, 0)
+    gray = cv2.cvtColor(bgr[y0:int(y) + half, x0:int(x) + half], cv2.COLOR_BGR2GRAY)
+    gray = cv2.GaussianBlur(gray, (3, 3), 0).astype(np.float32)
+    slope = cv2.magnitude(cv2.Sobel(gray, cv2.CV_32F, 1, 0), cv2.Sobel(gray, cv2.CV_32F, 0, 1)) / 8   # per pixel
+    yy, xx = np.mgrid[0:gray.shape[0], 0:gray.shape[1]]
+    d = np.hypot(xx + x0 - x, yy + y0 - y)                   # each pixel's distance from the ball's centre
+    step = np.median(gray[d < 0.6 * r]) - np.median(gray[(d > 1.3 * r) & (d < 1.7 * r)])
+    steepest = np.percentile(slope[np.abs(d - r) < 3], 90)
+    return abs(float(step)) / max(float(steepest), 1e-6)
+
+
+def distance_mm(radius_px):
+    """How far the ball is from the camera, from how big it looks (the pinhole camera of the week 7 calibration)."""
+    return FOCAL_PX * BALL_MM / (2 * radius_px)
+
+
+def check_setup(now):
+    """Compare this run's set-up with the saved reference and say what changed. Returns the reference, or None."""
+    if not os.path.exists(REFERENCE_FILE):
+        print("  No reference saved yet: once the camera is fixed and focused, press S in the --show window.")
+        return None
+    with open(REFERENCE_FILE) as f:
+        ref = json.load(f)
+    moved = math.dist(now["rest_px"], ref["rest_px"])
+    size = now["ball_px"] / ref["ball_px"] - 1
+    focus = now["edge_px"] / ref["edge_px"] - 1
+    problems = []
+    if moved > MAX_REST_MOVE_PX:
+        problems.append(f"the ball rests {moved:.0f} px from where it did: the camera or the rig has moved")
+    if abs(size) > MAX_SIZE_CHANGE:
+        problems.append(f"the ball looks {abs(100 * size):.1f} % {'bigger' if size > 0 else 'smaller'}: it is "
+                        f"{now['distance_mm']:.0f} mm from the camera, not {ref['distance_mm']:.0f} mm")
+    if abs(focus) > MAX_FOCUS_CHANGE:
+        problems.append(f"the ball's edge is {now['edge_px']:.1f} px wide, not {ref['edge_px']:.1f} px: "
+                        f"the focus has changed")
+    if (now["exposure_us"], now["gain"]) != (ref["exposure_us"], ref["gain"]):
+        problems.append(f"the camera is at {now['exposure_us']} us and gain {now['gain']}, not "
+                        f"{ref['exposure_us']} us and gain {ref['gain']}")
+    if problems:
+        print(f"  SET-UP CHANGED since the reference of {ref['saved']}:")
+        for p in problems:
+            print(f"   - {p}")
+        print("  Put it back, or save a new reference (S) and calibrate again (K, ARM_MM).")
+    else:
+        print(f"  Set-up matches the reference of {ref['saved']}: same place, distance, focus and camera settings.")
+    return ref
+
+
+def save_reference(now):
+    ref = dict(now, saved=time.strftime("%Y-%m-%d %H:%M"))
+    with open(REFERENCE_FILE, "w") as f:
+        json.dump(ref, f, indent=2)
+    print(f"Saved the reference to {REFERENCE_FILE}: ball {ref['ball_px']} px across, {ref['distance_mm']} mm "
+          f"away, edge {ref['edge_px']} px. From now on every run is checked against it.")
+    return ref
 
 
 def speed_from_shift(shift_mm):
@@ -127,7 +207,7 @@ def on_click(event, x, y, flags, param):
     print(f"Clicked HSV ({h}, {s}, {v}). Now LOWER = {LOWER}, UPPER = {UPPER}: put them in the settings to keep them.")
 
 
-def draw(frame, ball, rest, box, text):
+def draw(frame, ball, rest, box, lines):
     """Show the frame (with the tracking drawn on it) beside the colour mask."""
     small = cv2.resize(frame, (frame.shape[1] // SHOW_SCALE, frame.shape[0] // SHOW_SCALE))
     preview["hsv"] = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
@@ -143,7 +223,8 @@ def draw(frame, ball, rest, box, text):
         cv2.circle(small, p(ball[0], ball[1]), max(int(ball[2] / SHOW_SCALE), 2), (0, 255, 0), 2)  # green: ball
         if rest:
             cv2.line(small, p(rest[0], rest[1]), p(ball[0], ball[1]), (0, 255, 0), 1)
-    cv2.putText(small, text, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+    for i, text in enumerate(lines):
+        cv2.putText(small, text, (10, 25 + 25 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
     cv2.imshow("track_ball", np.hstack([small, cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)]))
 
 
@@ -172,8 +253,8 @@ def main():
         cv2.namedWindow("track_ball")
         cv2.setMouseCallback("track_ball", on_click)
 
-    ball = rest = None
-    rest_samples, mm_per_px, shift_mm = [], 0.0, 0.0
+    ball = rest = setup = None
+    rest_samples, rest_edges, mm_per_px, shift_mm, size_pct = [], [], 0.0, 0.0, 0.0
     last_ts, n, found, skipped, proc_ms, speeds = None, 0, 0, 0, [], []
     t_status = time.time()
     print("Measuring the rest position: keep the fan off.")
@@ -195,22 +276,37 @@ def main():
                 rough = find_ball(cv2.pyrDown(frame))
                 ball = None if rough is None else (2 * rough[0], 2 * rough[1], 2 * rough[2])
             if ball is not None:
-                # Look closely, at full size, round where the ball was: ~0.4 ms on the Pi 5.
+                # Look closely round where the ball was: ~0.4 ms on the Pi 5. A big ball (the camera is close) is
+                # searched in a half-size copy: still plenty of pixels for its centre, and 4x faster.
                 half = int(3 * ball[2]) + 20
                 box = (max(int(ball[0]) - half, 0), max(int(ball[1]) - half, 0),
                        int(ball[0]) + half, int(ball[1]) + half)
-                hit = find_ball(frame[box[1]:box[3], box[0]:box[2]])
-                ball = None if hit is None else (hit[0] + box[0], hit[1] + box[1], hit[2])
+                crop = frame[box[1]:box[3], box[0]:box[2]]
+                k = 2 if ball[2] > BIG_BALL_PX else 1
+                hit = find_ball(cv2.pyrDown(crop) if k == 2 else crop)
+                ball = None if hit is None else (k * hit[0] + box[0], k * hit[1] + box[1], k * hit[2])
 
             if ball and rest is None:                        # still measuring where the ball rests
                 rest_samples.append(ball)
+                rest_edges.append(edge_width(frame, ball))
                 if len(rest_samples) == REST_FRAMES:
                     rest = tuple(statistics.median(b[i] for b in rest_samples) for i in range(3))
-                    mm_per_px = BALL_MM / (2 * rest[2])
-                    print(f"Rest position: ({rest[0]:.1f}, {rest[1]:.1f}) px. The ball is {2 * rest[2]:.1f} px "
-                          f"across, so 1 px = {mm_per_px:.3f} mm. Tracking.")
+                    setup = {"rest_px": [round(rest[0], 1), round(rest[1], 1)],
+                             "ball_px": round(2 * rest[2], 2),
+                             "distance_mm": round(distance_mm(rest[2])),
+                             "edge_px": round(statistics.median(rest_edges), 2),
+                             "exposure_us": EXPOSURE_US, "gain": GAIN, "focal_px": FOCAL_PX}
+                    print(f"Rest position: ({rest[0]:.1f}, {rest[1]:.1f}) px. The ball is {setup['ball_px']} px "
+                          f"across, {setup['distance_mm']} mm from the camera; its edge is {setup['edge_px']} px "
+                          f"wide (smaller = sharper).")
+                    ref = check_setup(setup)
+                    # The reference's scale, not this run's: the ball's measured width wobbles with the lighting,
+                    # and K was fitted with the reference's. A real move is caught by check_setup instead.
+                    mm_per_px = BALL_MM / (ref or setup)["ball_px"]
+                    print(f"  1 px = {mm_per_px:.3f} mm ({'the reference' if ref else 'this run'}'s scale). Tracking.")
             elif ball:
                 shift_mm = math.hypot(ball[0] - rest[0], ball[1] - rest[1]) * mm_per_px
+                size_pct = 100 * (ball[2] / rest[2] - 1)     # should stay ~0 across the swing (camera square on)
                 latest["speed"] = speed_from_shift(shift_mm)
             # When the ball is lost, the last speed is held.
             proc_ms.append((time.perf_counter() - start) * 1000)
@@ -220,18 +316,27 @@ def main():
 
             status = (f"{latest['speed']:5.2f} m/s  shift {shift_mm:5.1f} mm" if rest else "measuring rest")
             if args.show and n % SHOW_EVERY == 0:
-                draw(frame, ball, rest, box, status)
+                lines = [status]
+                if ball:    # live focus and distance, for setting the lens: turn the focus ring for the smallest edge
+                    lines.append(f"edge {edge_width(frame, ball):.1f} px  {distance_mm(ball[2]):.0f} mm away")
+                draw(frame, ball, rest, box, lines)
                 key = cv2.waitKey(1) & 0xFF
                 if key == ord("q"):
                     break
                 if key == ord("r"):
-                    rest, rest_samples, latest["speed"], shift_mm = None, [], 0.0, 0.0
+                    rest, setup, rest_samples, rest_edges, latest["speed"], shift_mm = None, None, [], [], 0.0, 0.0
                     print("Measuring the rest position again: keep the fan off.")
+                if key == ord("s"):
+                    if setup is None:
+                        print("Wait until the rest position is measured, then press S.")
+                    else:
+                        mm_per_px = BALL_MM / save_reference(setup)["ball_px"]
 
             dt = time.time() - t_status
             if dt >= 1:
-                print(f"{status}  sd {statistics.pstdev(speeds):.2f} m/s | {n / dt:3.0f} frames/s, "
-                      f"skipped {skipped}, {statistics.median(proc_ms):.2f} ms each, ball in {100 * found / n:3.0f} %")
+                print(f"{status}  size {size_pct:+4.1f} %  sd {statistics.pstdev(speeds):.2f} m/s | "
+                      f"{n / dt:3.0f} frames/s, skipped {skipped}, {statistics.median(proc_ms):.2f} ms each, "
+                      f"ball in {100 * found / n:3.0f} %")
                 if found == 0:
                     print("  No ball found: check LOWER and UPPER (run with --show and click the ball).")
                 t_status, n, found, skipped, proc_ms, speeds = time.time(), 0, 0, 0, [], []
