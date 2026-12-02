@@ -18,6 +18,43 @@ rpicam-hello --list-cameras              # must list imx477; if not, power off a
 
 On the laptop, `cd cw2 && ./aircam install` makes `.venv` for the simulator and the fit.
 
+## The simple tracker: `pi/track_ball.py`
+
+One file in the style of the week 6 lab's script 3.2, with its settings at the top: camera, the ball's colour,
+the calibration (`K`, `ARM_MM`) and the serial port. It needs only the Pi's apt packages.
+
+```bash
+cd cw2/pi                       # in the repo on the Pi
+python3 track_ball.py --show    # setting up: click the ball to take its colour; R measures rest again; Q quits
+python3 track_ball.py           # the run: streams to /dev/ttyAMA0 at 200 lines a second; Ctrl+C stops
+```
+
+Start it with the fan off: it spends its first second measuring where the ball rests. Then, for each frame:
+
+1. **Find the ball:** Gaussian blur, HSV, `cv2.inRange` for the ball's colour, erode and dilate, `cv2.findContours`,
+   then the centre of the biggest blob (`cv2.moments`).
+   - It searches only a window round the ball.
+   - If the ball is lost, it searches a half-size copy of the whole frame (`cv2.pyrDown`).
+2. **Shift:** the distance from rest in pixels, converted to mm using the ball's own size (40 mm).
+3. **Speed:** `v = K·√tan θ`, the same map `./aircam fit` fits. Put the `k` and `arm` it prints into `K` and `ARM_MM`.
+4. **Output:** the latest speed goes out every 5 ms. The camera gives 120 readings a second, so each one is held
+   until the next arrives.
+
+Every second it prints a status line:
+- the speed, the shift, and the speed's standard deviation over that second;
+- frames per second, skipped frames, and the time per frame;
+- how often the ball was found.
+
+Measured on our Pi 5 on 2 Dec 2026, with a bright light standing in for the ball:
+
+| Case | Frames/s | Skipped per second | Time per frame |
+| --- | --- | --- | --- |
+| Tracking, with the `--show` window over screen sharing | 119–121 | 0–2 | ~1 ms |
+| No ball in view, no window | 119 | 1 | 3.4 ms |
+
+The `--show` window costs frames when nothing is tracked (86–98 frames/s), as the lab warns. Leave it off for scored
+runs.
+
 ## The physical rig: `aircam real …`
 
 Three steps, in order. Each one refuses to start until the step before it is done.
