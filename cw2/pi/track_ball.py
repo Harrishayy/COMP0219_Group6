@@ -31,8 +31,8 @@ import numpy as np
 # Camera
 FRAME_SIZE = (1332, 990)    # the HQ camera's 120 fps mode (week 6 lab, script 3.1)
 FPS = 120
-EXPOSURE_US = 4000          # fixed, so the ball's colour stays put; shorter is sharper but darker
-GAIN = 8.0                  # higher is brighter but noisier
+EXPOSURE_US = 8000          # fixed, so the ball's colour stays put; 8000 is the most a 120 fps frame allows
+GAIN = 16.0                 # higher is brighter but noisier; with a lamp on the ball, lower both
 
 # The ball's colour in HSV (OpenCV's ranges: H 0-179, S 0-255, V 0-255). Click the ball with --show to measure it.
 LOWER = (0, 0, 180)         # a white ball on a dark background: bright, with little colour
