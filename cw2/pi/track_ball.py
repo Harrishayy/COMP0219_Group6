@@ -55,8 +55,9 @@ K = 8.6                     # m/s with the straw at 45 degrees: speed = K * sqrt
 REST_FRAMES = 120           # frames averaged for the rest position (1 s)
 
 # Keeping the set-up the same from run to run
-FOCAL_PX = 1935.0           # the lens's focal length in pixels: 6 mm / 3.1 um (1332x990 bins 2x2 of 1.55 um pixels).
-                            # The week 7 calibration measures it: calibration_cap.py with CAPTURE_SIZE (1332, 990)
+FOCAL_PX = 1974.4           # the lens's focal length in pixels, from the week 7 calibration (calibration.py) at
+                            # 1332x990: 14 photos, fx 1974.4, fy 1982.3, RMS 0.83 px (3 Dec 2026). The course's
+                            # reference for an HQ camera with the 6 mm lens is fx 1986.4.
 REFERENCE_FILE = os.path.expanduser("~/track_ball_reference.json")    # saved with S in the --show window
 MAX_REST_MOVE_PX = 5        # warn if the ball rests further than this from the reference's rest position,
 MAX_SIZE_CHANGE = 0.02      # or looks more than 2 % bigger or smaller (it is closer or further away),
