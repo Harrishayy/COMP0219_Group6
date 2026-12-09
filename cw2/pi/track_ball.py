@@ -38,6 +38,8 @@ import collections
 import json
 import math
 import os
+import queue
+import signal
 import statistics
 import sys
 import threading
@@ -54,8 +56,8 @@ EXPOSURE_US = 8000          # fixed, so the ball's colour stays put; 8000 is the
 GAIN = 16.0                 # higher is brighter but noisier; with a lamp on the ball, lower both
 
 # The ball's colour in HSV (OpenCV's ranges: H 0-179, S 0-255, V 0-255). Click the ball with --show to measure it.
-LOWER = (0, 0, 180)         # a white ball on a dark background: bright, with little colour
-UPPER = (179, 60, 255)
+LOWER = (0, 0, 95)          # a white ball in the dim tunnel (V ~120, background 40-65; 9 Dec 2026)
+UPPER = (179, 70, 255)
 # For an orange ball:  LOWER = (5, 100, 100)  and  UPPER = (25, 255, 255)
 MIN_AREA = 50               # pixels: a smaller blob is noise, not the ball
 
@@ -96,6 +98,7 @@ PORT = "/dev/ttyAMA0"       # the Pi's serial pins, to the laptop through the US
 BAUD = 115200
 OUTPUT_HZ = 200
 RECORD_DIR = os.path.expanduser("~/track_ball_runs")    # --record saves frames_<date>_<time>.csv here
+VIDEO_QUALITY = 80          # --record also saves every frame, at half size, as MJPG in video_<...>.avi
 
 # The --show window: every 6th frame (20 fps) at a third of full size. Drawing more makes the camera skip frames.
 SHOW_EVERY = 6
@@ -212,6 +215,51 @@ def start_recording(setup, mm_per_px, file=None):
     return file
 
 
+class VideoRecorder:
+    """--record also saves the camera's view: every frame at half size, as MJPG in video_<date>_<time>.avi beside
+    the frames file, with video_<date>_<time>.csv giving each video frame's time (the frames file's clock). A thread
+    encodes them, so the tracking never waits; if it falls behind, frames are dropped and counted (status line)."""
+
+    def __init__(self, path):
+        self.path, self.dropped, self.written = path, 0, 0
+        self.queue = queue.Queue(maxsize=240)              # 2 s of half-size frames, ~240 MB at most
+        self.times = open(path[:-4] + ".csv", "w")
+        self.times.write("frame,time_epoch\n")
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+        print(f"Recording the video to {path}")
+
+    def add(self, small, t):
+        try:
+            self.queue.put_nowait((small, t))
+        except queue.Full:
+            self.dropped += 1
+
+    def _run(self):
+        writer = None
+        while (item := self.queue.get()) is not None:
+            small, t = item
+            if writer is None:
+                h, w = small.shape[:2]
+                writer = cv2.VideoWriter(self.path, cv2.VideoWriter_fourcc(*"MJPG"), FPS, (w, h))
+                writer.set(cv2.VIDEOWRITER_PROP_QUALITY, VIDEO_QUALITY)
+                if not writer.isOpened():
+                    print(f"VIDEO NOT SAVED: cannot open {self.path}")
+            writer.write(small)
+            self.times.write(f"{self.written},{t:.6f}\n")
+            self.written += 1
+            if self.written % FPS == 0:
+                self.times.flush()
+        if writer is not None:
+            writer.release()
+        self.times.close()
+
+    def close(self):
+        self.queue.put(None)
+        self.thread.join()
+        print(f"Saved {self.path}: {self.written} frames, {self.dropped} dropped")
+
+
 def frame_row(t, ball, shift_mm, speed, sigma=0.0):
     """One line of the frames file. With the ball lost, only the time and the (held) speed and uncertainty are
     filled in."""
@@ -325,7 +373,11 @@ def main():
     parser.add_argument("--show", action="store_true", help="show the camera, the colour mask and the tracking")
     parser.add_argument("--record", action="store_true", help=f"save every frame's reading in {RECORD_DIR}")
     args = parser.parse_args()
-    sys.stdout.reconfigure(line_buffering=True)              # status lines appear at once, even in a log file
+    sys.stdout.reconfigure(line_buffering=True)
+    def stop(*_):                                            # pkill or a closed terminal stops it as Ctrl+C does,
+        raise KeyboardInterrupt                              # so the video and the frames file are closed properly
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGHUP, stop)              # status lines appear at once, even in a log file
 
     from picamera2 import Picamera2                          # only on the Pi
     cam = Picamera2()
@@ -346,7 +398,7 @@ def main():
         cv2.namedWindow("track_ball")
         cv2.setMouseCallback("track_ball", on_click)
 
-    ball = rest = setup = frames_file = None
+    ball = rest = setup = frames_file = video = None
     rest_samples, rest_edges, mm_per_px, shift_mm, size_pct = [], [], 0.0, 0.0, 0.0
     last_ts, n, found, skipped, proc_ms, speeds = None, 0, 0, 0, [], []
     recent, sigma = collections.deque(maxlen=UNC_FRAMES), 0.0     # the last readings, for the uncertainty
@@ -401,6 +453,8 @@ def main():
                     print(f"  1 px = {mm_per_px:.3f} mm ({'the reference' if ref else 'this run'}'s scale). Tracking.")
                     if args.record:
                         frames_file = start_recording(setup, mm_per_px, frames_file)
+                        if video is None:
+                            video = VideoRecorder(frames_file.name.replace("frames_", "video_")[:-4] + ".avi")
             elif ball:
                 shift_mm = math.hypot(ball[0] - rest[0], ball[1] - rest[1]) * mm_per_px
                 size_pct = 100 * (ball[2] / rest[2] - 1)     # should stay ~0 across the swing (camera square on)
@@ -411,6 +465,8 @@ def main():
             # When the ball is lost, the last speed and its uncertainty are held.
             if frames_file and tracking:
                 frames_file.write(frame_row(frame_time(ts), ball, shift_mm, latest["speed"], sigma))
+            if video and tracking:
+                video.add(cv2.pyrDown(frame), frame_time(ts))
             proc_ms.append((time.perf_counter() - start) * 1000)
             n += 1
             found += ball is not None
@@ -440,7 +496,7 @@ def main():
             if dt >= 1:
                 print(f"{status}  size {size_pct:+4.1f} %  sd {statistics.pstdev(speeds):.2f} m/s | "
                       f"{n / dt:3.0f} frames/s, skipped {skipped}, {statistics.median(proc_ms):.2f} ms each, "
-                      f"ball in {100 * found / n:3.0f} %")
+                      f"ball in {100 * found / n:3.0f} %" + (f", video dropped {video.dropped}" if video else ""))
                 if found == 0:
                     print("  No ball found: check LOWER and UPPER (run with --show and click the ball).")
                 if frames_file:
@@ -448,6 +504,8 @@ def main():
                 t_status, n, found, skipped, proc_ms, speeds = time.time(), 0, 0, 0, [], []
     except KeyboardInterrupt:                                # Ctrl+C
         pass
+    if video:
+        video.close()
     if frames_file:
         frames_file.close()
         print(f"Saved {frames_file.name}")
