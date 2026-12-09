@@ -85,7 +85,7 @@ python3 track_ball.py --record                 # a run that also saves every fra
 ./aircam tunnel --fetch                        # only fetch the Pi's newest frames file into data/tunnel/
 ./aircam fit ../cw1/data/tunnel/run_…_aligned.csv --frames data/tunnel/frames_….csv    # fit from a frames file
 ./aircam fit run_A_aligned.csv run_B_aligned.csv --frames data/tunnel/frames_….csv    # two runs fitted together
-./aircam fit ../cw1/data/tunnel/run_…_aligned.csv --k 8.6 --arm 150                    # no frames file: give the K and ARM_MM the run used
+./aircam fit ../cw1/data/tunnel/run_…_aligned.csv --k 9.11 --arm 114 --beta 0.42 --cd-re   # no frames file: the law the run used
 ```
 
 **6. Check the code (laptop)**
@@ -127,7 +127,11 @@ Start it with the fan off: it spends its first second measuring where the ball r
    - A big ball (radius over 50 px, so the camera is close) is tracked in a half-size copy of the window.
 2. **Shift:** the distance from rest in pixels, converted to mm using the ball's size (40 mm): the reference's, once
    one is saved (below).
-3. **Speed:** `v = K·√tan θ`. `./aircam tunnel` (below) fits `K` and `ARM_MM` from a tunnel run and prints them.
+3. **Speed:** from the balance of the wind's push and the pendulum's weight about the hinge,
+   `v = K·√(tan θ / (Cd(v)/0.47 + β·cos θ))`. β (0.42) is the drag of the straw and the hub's socket. `Cd(v)` is the
+   smooth sphere's drag curve: 0.39 at 2 m/s, 0.47 at 10 m/s. `K` (9.11 m/s) comes from the weight moment, the air
+   density and the arm. All of these start from the CAD notes (9 Dec 2026). The bench replaces them (the tap test,
+   below); then `./aircam tunnel` (below) fits `K` and `ARM_MM` from a tunnel run and prints them.
 4. **Output:** the latest speed goes out every 5 ms. The camera gives 120 readings a second, so each one is held
    until the next arrives.
 
@@ -187,6 +191,29 @@ From then on, every run measures the same things at rest and compares them:
 It always uses the reference's pixel-to-mm scale, so every run converts exactly as the calibration run did. If it
 warns, put the set-up back. If you can't, save a new reference and fit `K` and `ARM_MM` again.
 
+### Measure the pendulum without the tunnel: the tap test
+
+```bash
+# Pi, fan off
+python3 track_ball.py --record --show   # wait for "Tracking"; tap the ball out to 15-20 degrees, let it ring down
+                                        # until still, tap again (3-5 taps), then Q
+python3 tap_test.py                     # the newest frames file in ~/track_ball_runs, or give its path
+```
+
+It removes the lens's bending (`CAMERA`, `DISTORTION`: the week 7 calibration), then prints:
+- **the hinge and the arm**: a least-squares circle through the ball's path. Put the arm in `ARM_MM`.
+- **the natural frequency**, and from it the moment of inertia and the equivalent length (a check on `ARM_MM` and
+  `MOMENT_GMM`).
+- **the damping ratio ζ** and **the bearings' dry friction**: each half swing keeps a fraction of the last, minus a
+  fixed step. The step is the dead band: how far from its true angle the ball can stick. It prints what that costs at
+  2 and 4 m/s.
+- **where the ball settled after each tap**: a spread means it sticks.
+
+Measure the weight moment on the scale (swing the pendulum to horizontal, rest the ball on a 0.01 g scale: reading ×
+`ARM_MM` is `MOMENT_GMM`) and the room's air density (`AIR_DENSITY`); `K` follows from them. What only moving air
+gives: the ball's real drag coefficient, and the tunnel's speed at the ball's height. That is what the tunnel fit
+pins.
+
 ### Calibrate it in the tunnel: `./aircam tunnel`
 
 One command on the laptop runs the session. It needs the USB–UART adapter plugged in, and the Pi reachable by ssh
@@ -227,8 +254,9 @@ pnpm -C ../cw1 logger                           # on the laptop: record, save, c
 ./aircam fit ../cw1/data/tunnel/run_…_aligned.csv --frames frames_….csv
 ```
 
-Without the frames file, `./aircam fit <run>_aligned.csv --k 8.6 --arm 150` still works, from the lines the logger
-received: give it the `K` and `ARM_MM` the run used.
+Without the frames file, `./aircam fit <run>_aligned.csv --k 9.11 --arm 114 --beta 0.42 --cd-re` still works, from
+the lines the logger received: give it the `K`, `ARM_MM` and `BETA` the run used (and `--cd-re` if `CD_FROM_RE` was
+on).
 
 ## The physical rig: `aircam real …`
 

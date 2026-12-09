@@ -84,6 +84,17 @@ Two numbers:
 Both are fitted from a recorded run (§5). The ball deflects ~3° at 2 m/s with a 15 cm straw. Readings are clamped
 at 80°.
 
+**The full law** (`models.Pendulum(beta=…, cd_re=True)`, what `track_ball.py` runs since 9 Dec 2026). The straw
+and the hub's socket hang in the flow too, and the flow across them falls as cos θ. The ball's Cd follows the smooth
+sphere's drag curve (Clift–Gauvin), which rises from 0.39 at 2 m/s to 0.47 at 10 m/s:
+
+  v = k·√( tan θ / (Cd(v)/0.47 + β·cos θ) ),  k = √(2·m·g·L_G / (ρ·0.47·A·arm))
+
+The built rig (CAD, 9 Dec 2026): arm 114 mm, m·L_G 342.8 g·mm, β 0.42 (straw 0.34, socket 0.08), so k 9.11 m/s;
+3.4° at 2 m/s, 56° at 10 m/s. A single Cd of 0.47 would read a true 2 m/s as 1.88. The fit keeps β and the drag curve
+and fits k and arm, taking each Cd at the true speed so k stays linear. `tap_test.py` measures the arm, fn, ζ and
+the bearings' dry friction (the dead band) in still air.
+
 ## 3. Estimator: upsampling to 200 Hz (the brief asks us to state and justify this)
 
 No HQ camera mode reaches 200 fps: 1332x990 runs at 120 fps at 10 bit and 148 at 8 bit. So every tick needs a value

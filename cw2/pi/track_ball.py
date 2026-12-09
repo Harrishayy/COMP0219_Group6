@@ -20,15 +20,21 @@ Each frame goes through the steps from the course (week 6 lab script 3.2, lectur
      -> cv2.findContours -> the biggest blob is the ball -> its centre from cv2.moments. Only a small window round
      the ball is searched each frame; if the ball is lost, a half-size copy of the whole frame (cv2.pyrDown).
   3. speed_from_shift(): how far the ball is from rest, pixels -> mm (the ball is 40 mm across) -> the straw's
-     angle -> m/s.
-  4. send_at_200hz() sends the latest speed every 5 ms. The camera gives 120 readings a second and the brief asks
-     for 200 lines a second, so each reading is held until the next one arrives (zero-order hold: no added delay).
+     angle -> m/s, from the balance of the wind's push and the pendulum's weight about the hinge.
+  4. uncertainty(): the speed's standard uncertainty (1 sigma, m/s), from how much the last half second of readings
+     scatter (the ball's flutter and the tracking's noise) and how far the calibration can be off (CAL_REL).
+  5. send_at_200hz() sends the latest speed and its uncertainty every 5 ms, as "5.237,0.084" (the format of the
+     TAs' pi_serial_cable tutorial, read by Wind Tunnel Logger 1.1.0). The camera gives 120 readings a second and
+     the brief asks for 200 lines a second, so each reading is held until the next one arrives (zero-order hold:
+     no added delay).
 
 Calibrating: --record writes one row per frame to RECORD_DIR (when the frame was taken, where the ball was, its shift
 and the speed sent). On the laptop, `./aircam tunnel` records the tunnel's true speed with the Wind Tunnel Logger,
 fetches that file, pairs every frame with the true speed and prints the K and ARM_MM to put in the settings.
+Before that, without the tunnel: tap_test.py measures the arm, the swing and the bearings' friction in still air.
 """
 import argparse
+import collections
 import json
 import math
 import os
@@ -53,23 +59,39 @@ UPPER = (179, 60, 255)
 # For an orange ball:  LOWER = (5, 100, 100)  and  UPPER = (25, 255, 255)
 MIN_AREA = 50               # pixels: a smaller blob is noise, not the ball
 
-# The pendulum. K and ARM_MM are the calibration: fit them from a tunnel run (./aircam fit) and put them here.
+# The pendulum: speed = K * sqrt(tan(angle) / (Cd / CD_REF + BETA * cos(angle)))  (speed_from_shift() explains it).
+# The values are from the CAD model and the bench notes (9 Dec 2026). Replace each with what the bench measures
+# (python3 tap_test.py measures ARM_MM), then K with the number a tunnel run fits (./aircam tunnel prints it).
 BALL_MM = 40.0              # the ball's diameter, which turns pixels into mm
-ARM_MM = 150.0              # hinge to ball centre
-K = 8.6                     # m/s with the straw at 45 degrees: speed = K * sqrt(tan(angle))
+ARM_MM = 114.0              # hinge to ball centre (straw tip glued to the ball's surface; 94 if pushed in to its centre)
+MOMENT_GMM = 342.8          # the pendulum's weight moment about the hinge, in g*mm: swing it to horizontal, rest the
+                            # ball on a 0.01 g scale, reading x ARM_MM (CAD: ball 90 %, hub socket 6 %, straw 3 %)
+AIR_DENSITY = 1.204         # kg/m^3 at 20 C, 1013 hPa; on the day: pressure in Pa / (287.05 * temperature in K)
+CD_REF = 0.47               # the ball's drag coefficient that K and BETA are quoted at (a sphere at 10 m/s)
+BETA = 0.42                 # drag of the straw (0.34) and the hub's socket (0.08), relative to the ball's at CD_REF
+CD_FROM_RE = True           # follow the sphere's drag curve: Cd 0.39 at 2 m/s rising to 0.47 at 10 m/s
+K = math.sqrt(2 * 9.81 * MOMENT_GMM * 1e-6                  # = 9.11 m/s from the values above
+              / (AIR_DENSITY * CD_REF * math.pi / 4 * (BALL_MM / 1000) ** 2 * ARM_MM / 1000))
 REST_FRAMES = 120           # frames averaged for the rest position (1 s)
+
+# The uncertainty sent with each speed: sigma = sqrt(scatter^2 + (CAL_REL * speed)^2)
+UNC_FRAMES = 60             # the scatter is the standard deviation of the last 60 readings (0.5 s)
+CAL_REL = 0.05              # the calibration's relative error: set it from `aircam fit`'s residual sigma / speed
 
 # Keeping the set-up the same from run to run
 FOCAL_PX = 1974.4           # the lens's focal length in pixels, from the week 7 calibration (calibration.py) at
                             # 1332x990: 14 photos, fx 1974.4, fy 1982.3, RMS 0.83 px (3 Dec 2026). The course's
                             # reference for an HQ camera with the 6 mm lens is fx 1986.4.
+CAMERA = (FOCAL_PX, 1982.3, 647.0, 496.0)            # fx, fy, cx, cy in px, from the same calibration
+DISTORTION = (-0.424, -0.043, 0.0027, -0.0020, 0.0)  # k1, k2, p1, p2, k3 (k3 held at 0, as the course does).
+                            # tap_test.py removes the lens's bending with these. Exact values: calibration_data.npz
 REFERENCE_FILE = os.path.expanduser("~/track_ball_reference.json")    # saved with S in the --show window
 MAX_REST_MOVE_PX = 5        # warn if the ball rests further than this from the reference's rest position,
 MAX_SIZE_CHANGE = 0.02      # or looks more than 2 % bigger or smaller (it is closer or further away),
 MAX_FOCUS_CHANGE = 0.25     # or its edge is more than 25 % wider or narrower (the focus has changed)
 BIG_BALL_PX = 50            # a ball bigger than this radius (camera close) is tracked in a half-size image
 
-# Output, as the Wind Tunnel Logger reads it: one number per line
+# Output, as the Wind Tunnel Logger (1.1.0 or newer) reads it: "speed,uncertainty" in m/s per line
 PORT = "/dev/ttyAMA0"       # the Pi's serial pins, to the laptop through the USB-UART adapter
 BAUD = 115200
 OUTPUT_HZ = 200
@@ -81,7 +103,8 @@ SHOW_SCALE = 3
 # ====================================================================
 
 KERNEL = np.ones((3, 3), np.uint8)
-latest = {"speed": 0.0}     # written by the camera loop, read by send_at_200hz
+latest = {"speed": 0.0, "sent": (0.0, 0.0)}    # the camera loop writes both; send_at_200hz reads "sent", the
+                                                # speed and its uncertainty as one pair, so it never sends a mixed one
 preview = {"hsv": None}     # the last frame shown in the window, for clicks
 
 
@@ -176,43 +199,76 @@ def frame_time(sensor_timestamp_ns):
 
 def start_recording(setup, mm_per_px, file=None):
     """Open this run's frames file (or carry on in `file`) and note the settings the rows were made with: the
-    calibration fit needs the K and ARM_MM the speeds were sent with."""
+    calibration fit needs the law (K, ARM_MM, BETA, the drag curve) the speeds were sent with."""
     if file is None:
         os.makedirs(RECORD_DIR, exist_ok=True)
         file = open(os.path.join(RECORD_DIR, time.strftime("frames_%Y%m%d_%H%M%S.csv")), "w")
-        file.write("time_epoch,x_px,y_px,r_px,shift_mm,speed_mps\n")
+        file.write("time_epoch,x_px,y_px,r_px,shift_mm,speed_mps,uncertainty_mps\n")
         print(f"Recording every frame to {file.name}")
-    file.write(f"# track_ball K={K} ARM_MM={ARM_MM} BALL_MM={BALL_MM} mm_per_px={mm_per_px:.5f} "
+    file.write(f"# track_ball K={K} ARM_MM={ARM_MM} BETA={BETA} CD_REF={CD_REF} CD_RE={int(CD_FROM_RE)} "
+               f"BALL_MM={BALL_MM} mm_per_px={mm_per_px:.5f} "
                f"rest_x={setup['rest_px'][0]} rest_y={setup['rest_px'][1]} ball_px={setup['ball_px']} "
                f"fps={FPS} exposure_us={EXPOSURE_US} gain={GAIN}\n")
     return file
 
 
-def frame_row(t, ball, shift_mm, speed):
-    """One line of the frames file. With the ball lost, only the time and the (held) speed are filled in."""
+def frame_row(t, ball, shift_mm, speed, sigma=0.0):
+    """One line of the frames file. With the ball lost, only the time and the (held) speed and uncertainty are
+    filled in."""
     if ball is None:
-        return f"{t:.6f},,,,,{speed:.3f}\n"
-    return f"{t:.6f},{ball[0]:.2f},{ball[1]:.2f},{ball[2]:.2f},{shift_mm:.3f},{speed:.3f}\n"
+        return f"{t:.6f},,,,,{speed:.3f},{sigma:.3f}\n"
+    return f"{t:.6f},{ball[0]:.2f},{ball[1]:.2f},{ball[2]:.2f},{shift_mm:.3f},{speed:.3f},{sigma:.3f}\n"
+
+
+def drag_coefficient(speed):
+    """The ball's drag coefficient at this airspeed: the standard drag curve of a smooth sphere (Clift and Gauvin's
+    fit), which depends on the Reynolds number, speed x diameter / the air's viscosity (1.516e-5 m^2/s at 20 C)."""
+    re = max(speed * BALL_MM / 1000 / 1.516e-5, 1.0)
+    return 24 / re * (1 + 0.15 * re ** 0.687) + 0.42 / (1 + 42500 * re ** -1.16)
 
 
 def speed_from_shift(shift_mm):
     """Airspeed (m/s) from how far the ball has moved from rest (mm).
 
-    The drag and the ball's weight balance about the hinge, so tan(angle) = drag / weight. Drag grows with speed
-    squared, so speed = K * sqrt(tan(angle)). A ball on an arm of ARM_MM that turns by an angle moves
-    2 * ARM_MM * sin(angle / 2) in a straight line, which gives the angle from the shift."""
+    A ball on an arm of ARM_MM that turns by an angle moves 2 * ARM_MM * sin(angle / 2) in a straight line, which
+    gives the angle from the shift. About the hinge, the wind's push balances the pendulum's weight:
+        weight:  MOMENT * g * sin(angle)
+        ball:    1/2 rho v^2 * Cd * A * ARM * cos(angle)         (drag along the flow, at the ball's height)
+        straw:   1/2 rho v^2 * (its drag) * cos(angle)^2         (only the flow across the straw pushes on it)
+    Dividing through: speed = K * sqrt(tan(angle) / (Cd / CD_REF + BETA * cos(angle))). With BETA = 0 and a fixed
+    Cd this is the bare ball's speed = K * sqrt(tan(angle)). Cd depends on the speed, so it is solved in a few
+    passes, starting from CD_REF."""
     s = min(shift_mm / (2 * ARM_MM), math.sin(math.radians(40)))     # stop at 80 degrees
     angle = 2 * math.asin(s)
-    return K * math.sqrt(math.tan(angle))
+    tan, cos = math.tan(angle), math.cos(angle)
+    speed = K * math.sqrt(tan / (1 + BETA * cos))
+    for _ in range(5 if CD_FROM_RE else 0):
+        speed = K * math.sqrt(tan / (drag_coefficient(speed) / CD_REF + BETA * cos))
+    return speed
+
+
+def uncertainty(recent, speed):
+    """The speed's standard uncertainty (1 sigma, m/s). Two parts, independent, so they add in quadrature:
+    - the scatter of the recent readings (their standard deviation): the ball fluttering in the flow and the
+      tracking's pixel noise, which is how far one reading can be from the mean airspeed;
+    - the calibration: K and ARM_MM are fitted from tunnel runs, and are good to about CAL_REL of the speed."""
+    scatter = statistics.pstdev(recent) if len(recent) > 1 else 0.0
+    return math.hypot(scatter, CAL_REL * speed)
+
+
+def line(speed, sigma):
+    """One line for the logger: the speed and its uncertainty in m/s, 3 decimals each, no spaces."""
+    return f"{speed:.3f},{max(sigma, 0.0):.3f}\n".encode()
 
 
 def send_at_200hz(port):
-    """Write the latest speed to the serial port OUTPUT_HZ times a second, on a fixed schedule."""
+    """Write the latest speed and its uncertainty to the serial port OUTPUT_HZ times a second, on a fixed
+    schedule."""
     period = 1.0 / OUTPUT_HZ
     next_time = time.perf_counter()
     while True:
         try:
-            port.write(f"{latest['speed']:.3f}\n".encode())
+            port.write(line(*latest["sent"]))
         except Exception:                                    # a full buffer or a loose cable must not stop it
             pass
         next_time += period
@@ -285,7 +341,7 @@ def main():
     port = open_port()
     if port:
         threading.Thread(target=send_at_200hz, args=(port,), daemon=True).start()
-        print(f"Streaming to {PORT} at {OUTPUT_HZ} lines a second.")
+        print(f"Streaming speed,uncertainty to {PORT} at {OUTPUT_HZ} lines a second (Wind Tunnel Logger 1.1.0+).")
     if args.show:
         cv2.namedWindow("track_ball")
         cv2.setMouseCallback("track_ball", on_click)
@@ -293,6 +349,7 @@ def main():
     ball = rest = setup = frames_file = None
     rest_samples, rest_edges, mm_per_px, shift_mm, size_pct = [], [], 0.0, 0.0, 0.0
     last_ts, n, found, skipped, proc_ms, speeds = None, 0, 0, 0, [], []
+    recent, sigma = collections.deque(maxlen=UNC_FRAMES), 0.0     # the last readings, for the uncertainty
     t_status = time.time()
     print("Measuring the rest position: keep the fan off.")
     try:
@@ -348,15 +405,18 @@ def main():
                 shift_mm = math.hypot(ball[0] - rest[0], ball[1] - rest[1]) * mm_per_px
                 size_pct = 100 * (ball[2] / rest[2] - 1)     # should stay ~0 across the swing (camera square on)
                 latest["speed"] = speed_from_shift(shift_mm)
-            # When the ball is lost, the last speed is held.
+                recent.append(latest["speed"])
+                sigma = uncertainty(recent, latest["speed"])
+                latest["sent"] = (latest["speed"], sigma)        # one assignment: the sender sees both or neither
+            # When the ball is lost, the last speed and its uncertainty are held.
             if frames_file and tracking:
-                frames_file.write(frame_row(frame_time(ts), ball, shift_mm, latest["speed"]))
+                frames_file.write(frame_row(frame_time(ts), ball, shift_mm, latest["speed"], sigma))
             proc_ms.append((time.perf_counter() - start) * 1000)
             n += 1
             found += ball is not None
             speeds.append(latest["speed"])
 
-            status = (f"{latest['speed']:5.2f} m/s  shift {shift_mm:5.1f} mm" if rest else "measuring rest")
+            status = (f"{latest['speed']:5.2f} ± {sigma:4.2f} m/s  shift {shift_mm:5.1f} mm" if rest else "measuring rest")
             if args.show and n % SHOW_EVERY == 0:
                 lines = [status]
                 if ball:    # live focus and distance, for setting the lens: turn the focus ring for the smallest edge
@@ -367,6 +427,8 @@ def main():
                     break
                 if key == ord("r"):
                     rest, setup, rest_samples, rest_edges, latest["speed"], shift_mm = None, None, [], [], 0.0, 0.0
+                    latest["sent"], sigma = (0.0, 0.0), 0.0
+                    recent.clear()
                     print("Measuring the rest position again: keep the fan off.")
                 if key == ord("s"):
                     if setup is None:

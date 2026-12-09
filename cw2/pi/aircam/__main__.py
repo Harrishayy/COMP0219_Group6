@@ -138,12 +138,19 @@ def cmd_fit(a):
     pi = run["meta"].get("aircam") or {}           # the Pi's "# aircam k=… arm=…" lines, kept by `aircam screen`
     target = "sim" if run["meta"] else "real"      # only the simulator writes _meta.json
     k, arm = a.k or pi.get("k"), a.arm or pi.get("arm")
+    shape = {"beta": a.beta or 0.0, "cd_re": a.cd_re}
     if frames:                                     # track_ball.py --record wrote down what it ran with
-        k, arm = frames["meta"]["K"], frames["meta"]["ARM_MM"]
+        m = frames["meta"]
+        k, arm = m["K"], m["ARM_MM"]
+        shape = {"beta": m.get("BETA", 0.0), "cd_re": bool(m.get("CD_RE", 0)), "cd_ref": m.get("CD_REF", 0.47),
+                 "ball_mm": m.get("BALL_MM", 40.0)}
     if k is None or arm is None:
         raise SystemExit("which map did the run use? Pass --k and --arm (`aircam real cal` on the Pi shows them), "
                          "or --frames with the file track_ball.py --record saved")
-    old = models.Pendulum(k=float(k), arm_mm=float(arm))
+    old = models.Pendulum(k=float(k), arm_mm=float(arm), **shape)
+    if not old.plain:
+        print(f"the full law: β {old.beta:g}" + (f", Cd from the sphere's drag curve (quoted at {old.cd_ref:g})"
+                                                 if old.cd_re else "") + "; fitting k and arm")
     t_gt, v_gt = run["t_gt"], run["v_gt"]
     if frames:
         try:
@@ -159,7 +166,7 @@ def cmd_fit(a):
                   "frame (the latency, plus any difference between the two clocks)")
     else:
         t_d, d = run["t_st"], fit.readings(old, run["v_st"])
-    r = fit.fit_pendulum(t_gt, v_gt, t_d, d, arm=old.arm_mm, fit_arm=not a.pin_arm)
+    r = fit.fit_pendulum(t_gt, v_gt, t_d, d, arm=old.arm_mm, fit_arm=not a.pin_arm, law=old)
     new = r["model"]
     before = demo.score(t_gt, v_gt, run["t_st"], run["v_st"])
     if frames:                                     # what the Pi would have sent with the new map (a lost ball: held)
@@ -266,6 +273,8 @@ def main(argv=None):
     p.add_argument("--k", type=float, help="the k the run used (the simulator's runs record it)")
     p.add_argument("--arm", type=float, help="the arm the run used")
     p.add_argument("--pin-arm", action="store_true", help="keep the arm, fit k only")
+    p.add_argument("--beta", type=float, help="the run's straw drag β (track_ball.py's BETA; a frames file has it)")
+    p.add_argument("--cd-re", action="store_true", help="the run followed the sphere's drag curve (CD_FROM_RE)")
     p.set_defaults(fn_=cmd_fit)
     p = sub.add_parser("offline", help="the whole chain without a camera (laptop design tool)")
     if argv[:1] == ["offline"]:                     # only then import the simulator for its flags

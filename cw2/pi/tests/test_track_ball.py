@@ -89,14 +89,24 @@ def test_setup_check_names_what_changed(tmp_path, monkeypatch, capsys):
     assert "CHANGED" in out and "has moved" in out and "bigger" in out and "focus" in out and "gain 8.0" in out
 
 
+def tracker_law():
+    """The map track_ball.py runs with, as aircam's models.Pendulum."""
+    return Pendulum(k=track_ball.K, arm_mm=track_ball.ARM_MM, beta=track_ball.BETA, cd_re=track_ball.CD_FROM_RE,
+                    cd_ref=track_ball.CD_REF, ball_mm=track_ball.BALL_MM)
+
+
+# The rig the recorded runs below come from: not the tracker's defaults, so the fit has something to find
+TRUE_K, TRUE_ARM = 10.8, 128.0
+
+
 def test_speed_matches_the_map_that_aircam_fit_fits():
-    pendulum = Pendulum(k=track_ball.K, arm_mm=track_ball.ARM_MM)
+    pendulum = tracker_law()
     for shift_mm in [0.0, 1.0, 10.0, 60.0, 130.0, 250.0, 400.0]:
         assert track_ball.speed_from_shift(shift_mm) == pytest.approx(float(pendulum.speed(shift_mm)), abs=1e-9)
 
 
 def test_speed_covers_the_demo_range():
-    pendulum = Pendulum(k=track_ball.K, arm_mm=track_ball.ARM_MM)
+    pendulum = tracker_law()
     for v in [2.0, 5.0, 10.0]:
         assert track_ball.speed_from_shift(float(pendulum.reading(v))) == pytest.approx(v, rel=1e-6)
 
@@ -105,7 +115,7 @@ def test_speed_covers_the_demo_range():
 
 def recorded_tunnel_run(tmp_path, monkeypatch, pi_clock=0.0, truth_hz=4.0):
     """The demo in a tunnel, as the files it leaves: the logger's two CSVs on the laptop, and the frames file
-    track_ball.py --record writes on the Pi. The rig is really k 7.2, arm 138; the tracker ran with its defaults.
+    track_ball.py --record writes on the Pi. The rig is really TRUE_K, TRUE_ARM; the tracker ran with its defaults.
     The truth lags 0.4 s, lines take 15 ms to arrive, and the Pi's clock is pi_clock seconds off the laptop's."""
     import csv
     from aircam import demo
@@ -114,7 +124,8 @@ def recorded_tunnel_run(tmp_path, monkeypatch, pi_clock=0.0, truth_hz=4.0):
     t, v = demo.profile(full=9.0)
     t0 = 1.8e9
     tf = np.arange(0, t[-1], 1 / 120)                                        # the camera's frames
-    d = np.abs(Pendulum(k=7.2, arm_mm=138.0).reading(np.interp(tf, t, v)) + rng.normal(0, 0.05, tf.size))
+    rig = Pendulum(k=TRUE_K, arm_mm=TRUE_ARM, beta=track_ball.BETA, cd_re=True)
+    d = np.abs(rig.reading(np.interp(tf, t, v)) + rng.normal(0, 0.05, tf.size))
     vf = np.array([track_ball.speed_from_shift(x) for x in d])
     lost = (tf > 40) & (tf < 40.5)                                           # the ball out of sight for half a second
     setup = {"rest_px": [600.0, 700.0], "ball_px": 300.0}
@@ -143,7 +154,8 @@ def test_fit_from_the_frames_file_finds_the_rig_whatever_the_pi_clock_says(tmp_p
     from aircam import __main__ as cli, fit
     aligned, frames = recorded_tunnel_run(tmp_path, monkeypatch, pi_clock)
     fr = fit.load_frames(frames)
-    assert fr["meta"]["K"] == track_ball.K and fr["meta"]["ARM_MM"] == track_ball.ARM_MM
+    assert fr["meta"]["K"] == pytest.approx(track_ball.K, abs=1e-4) and fr["meta"]["ARM_MM"] == track_ball.ARM_MM
+    assert fr["meta"]["BETA"] == track_ball.BETA and fr["meta"]["CD_RE"] == 1
     assert np.isnan(fr["d"]).sum() in (59, 60)                               # the half second without the ball
     run = fit.load_run(aligned)
     sync = fit.arrival_delay(run["t_st"], run["v_st"], fr["t"], fr["v"])
@@ -154,7 +166,7 @@ def test_fit_from_the_frames_file_finds_the_rig_whatever_the_pi_clock_says(tmp_p
     out = capsys.readouterr().out
     k = float(out.split("K = ")[1].split()[0])
     arm = float(out.split("ARM_MM = ")[1].split()[0])
-    assert abs(k - 7.2) < 0.15 and abs(arm - 138) < 6
+    assert abs(k - TRUE_K) < 0.2 and abs(arm - TRUE_ARM) < 6
     before, after = (float(part.split("logger MSE ")[1].split()[0]) for part in out.split("fitted"))
     assert after < 0.25 * before
 
@@ -216,7 +228,7 @@ def test_aircam_tunnel_starts_the_pi_opens_the_logger_fetches_and_fits(tmp_path,
     assert (tmp_path / "pi-address").read_text().strip() == "comp0219@pi.test"      # remembered for next time
     out = capsys.readouterr().out
     assert "Set-up matches the reference" in out
-    assert abs(float(out.split("K = ")[1].split()[0]) - 7.2) < 0.15
+    assert abs(float(out.split("K = ")[1].split()[0]) - TRUE_K) < 0.2
     assert list((tmp_path / "fetched").glob("frames_*_matched.csv"))
 
 
@@ -233,7 +245,7 @@ def test_aircam_tunnel_without_a_pi_fits_from_the_loggers_lines(tmp_path, monkey
     assert tunnel.main([]) == 0
     out = capsys.readouterr().out
     assert "python3 track_ball.py --record" in out
-    assert abs(float(out.split("K = ")[1].split(",")[0]) - 7.2) < 0.15
+    assert abs(float(out.split("K = ")[1].split(",")[0]) - TRUE_K) < 0.2
 
 
 def test_the_tracker_itself_records_every_frame_with_a_stand_in_camera(tmp_path, monkeypatch, capsys):
@@ -279,3 +291,53 @@ def test_the_tracker_itself_records_every_frame_with_a_stand_in_camera(tmp_path,
     assert abs(fr["d"][10]) < 0.1 and abs(fr["d"][-1] - 60 * fr["meta"]["mm_per_px"]) < 0.2    # 60 px along
     assert abs(fr["v"][-1] - track_ball.speed_from_shift(fr["d"][-1])) < 0.002
     assert fr["meta"]["K"] == track_ball.K and abs(fr["meta"]["mm_per_px"] - 40 / 60) < 0.02
+
+
+def test_line_is_speed_comma_uncertainty():
+    """The TAs' pi_serial_cable format, read by Wind Tunnel Logger 1.1.0: exactly two numbers, speed first."""
+    assert track_ball.line(5.2374, 0.0841) == b"5.237,0.084\n"
+    assert track_ball.line(-0.012, 0.03) == b"-0.012,0.030\n"          # a negative speed at rest is kept
+    assert track_ball.line(3.0, -1e-9) == b"3.000,0.000\n"             # never a negative uncertainty (a bad line)
+
+
+def test_uncertainty_adds_scatter_and_calibration(monkeypatch):
+    monkeypatch.setattr(track_ball, "CAL_REL", 0.05)
+    assert track_ball.uncertainty([6.0], 6.0) == pytest.approx(0.3)            # one reading: calibration only
+    steady = [6.0, 6.0, 6.0, 6.0]
+    flutter = [5.6, 6.4, 5.6, 6.4]                                              # sd 0.4
+    assert track_ball.uncertainty(steady, 6.0) == pytest.approx(0.3)
+    assert track_ball.uncertainty(flutter, 6.0) == pytest.approx(0.5)           # sqrt(0.4^2 + 0.3^2)
+
+
+def test_frames_file_keeps_its_columns_with_the_uncertainty_added():
+    """aircam fit reads the frames file by position: the uncertainty is a new last column, after the speed."""
+    row = track_ball.frame_row(1.5, (10.0, 20.0, 5.0), 3.25, 6.5, 0.41).strip().split(",")
+    assert row == ["1.500000", "10.00", "20.00", "5.00", "3.250", "6.500", "0.410"]
+    assert track_ball.frame_row(1.5, None, 0.0, 6.5, 0.41).strip().split(",")[5:] == ["6.500", "0.410"]
+
+
+# ---------------------------------------------------------------- the law, against the CAD notes (9 Dec 2026)
+
+def test_the_physics_gives_the_cad_notes_numbers():
+    assert track_ball.K == pytest.approx(9.11, abs=0.01)                    # K' from the weight moment and Cd 0.47
+    assert track_ball.drag_coefficient(2.0) == pytest.approx(0.39, abs=0.005)
+    assert track_ball.drag_coefficient(10.0) == pytest.approx(0.47, abs=0.005)
+    law = tracker_law()
+    for v, deg in [(2, 3.4), (3, 7.9), (4, 14.1), (6, 29.6), (8, 44.5), (10, 56.0)]:   # their steady angles
+        assert np.degrees(float(law.theta(law.reading(v)))) == pytest.approx(deg, abs=0.1)
+
+
+def test_one_fixed_cd_reads_2_m_s_low_as_the_notes_say():
+    law = tracker_law()
+    fixed = Pendulum(k=law.k, arm_mm=law.arm_mm, beta=law.beta)            # Cd 0.47 at every speed
+    assert float(fixed.speed(law.reading(2.0))) == pytest.approx(1.88, abs=0.02)
+
+
+def test_the_full_law_without_straw_or_drag_curve_is_the_plain_one():
+    plain, full = Pendulum(k=8.6, arm_mm=150.0), Pendulum(k=8.6, arm_mm=150.0, beta=0.0, cd_re=False)
+    d = np.linspace(0, 250, 30)
+    assert np.allclose(plain.speed(d), full.speed(d))
+    law = tracker_law()
+    v = np.linspace(1.0, 12.0, 23)
+    assert np.allclose(law.speed(law.reading(v)), v, rtol=1e-6)            # reading() inverts speed()
+    assert np.allclose(law.dreading_dv(v)[1:-1], np.gradient(law.reading(v), v)[1:-1], rtol=0.02)   # inside

@@ -2,7 +2,9 @@
 
 The logger (cw1/tools/wind-tunnel-logger, app.py:441-469) splits each line on commas and takes the *last* field
 as the speed; it skips empty lines and lines starting with '#'. A line with exactly 7 fields is read as a GIGA
-pitot line instead (speed from field 4, and the logger writes INFO back), so a debug row must never have 7.
+pitot line instead (speed from field 4, and the logger writes INFO back), so a debug row must never have 7. Since
+logger 1.1.0 a line with exactly 2 fields is read as speed,uncertainty (speed first), so a debug row must not have 2
+either: track_ball.py sends that format on purpose.
 It stamps lines with the laptop's clock on arrival, so our latency is lag in its score. At 115200 baud a line
 must stay under ~57 bytes to fit 200 lines a second.
 
@@ -26,6 +28,8 @@ def line(v: float, extra=()) -> bytes:
     fields = [f"{x:.4g}" for x in extra] + [f"{v:.3f}"]
     if len(fields) == 7:
         raise ValueError("a 7-field line is read by the logger as a GIGA pitot line: add or drop a column")
+    if len(fields) == 2:
+        raise ValueError("a 2-field line is read by logger 1.1.0 as speed,uncertainty: add or drop a column")
     out = (",".join(fields) + "\n").encode()
     if len(out) > MAX_LINE:
         raise ValueError(f"{len(out)}-byte line will not fit 200 lines/s at 115200 baud")

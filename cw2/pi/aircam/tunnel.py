@@ -128,7 +128,8 @@ def main(argv=None):
         import track_ball
         print(f"No frames file, so fitting from the logger's lines, taking the K {track_ball.K} and ARM_MM "
               f"{track_ball.ARM_MM} in this laptop's pi/track_ball.py as what the Pi ran with.")
-        fit = ["fit", *runs, "--k", str(track_ball.K), "--arm", str(track_ball.ARM_MM)]
+        fit = ["fit", *runs, "--k", str(track_ball.K), "--arm", str(track_ball.ARM_MM), "--beta", str(track_ball.BETA)]
+        fit += ["--cd-re"] if track_ball.CD_FROM_RE else []
     print("./aircam " + " ".join(fit))
     from .__main__ import main as aircam
     aircam(fit)
