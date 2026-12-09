@@ -166,9 +166,10 @@ matrix. So fix them once, then let the tracker check them on every run.
    - Tighten the ring's locking screw, and the aperture ring's. Draw a pen line across each ring and the lens body,
      so you can see if one turns.
    - A smaller aperture gives more depth of field, but needs more light.
-4. **Measure the focal length** with the week 7 calibration (`calibration_cap.py` with `CAPTURE_SIZE = (1332, 990)`
-   and the 10-bit sensor mode, at the locked focus). Put its `fx` into `FOCAL_PX`. Until then, the distance comes
-   from the lens's nominal 6 mm.
+4. **Measure the focal length** with the week 7 calibration, at the locked focus, in the 1332 × 990 10-bit mode,
+   with a board sized for the ball's distance. Follow [`docs/lens-calibration.md`](docs/lens-calibration.md): the
+   photo checklist, the numbers to accept, and where the results go. Put its `fx` into `FOCAL_PX`, and its camera
+   matrix and distortion into `CAMERA` and `DISTORTION`.
 5. **Save the reference:** set the lighting and the colour range first, as the ball's measured width depends on
    them too. Then, with the ball at rest and the rest position measured, press **S**. This writes
    `~/track_ball_reference.json` on the Pi: rest position, ball width (so distance), edge width (so focus), exposure
