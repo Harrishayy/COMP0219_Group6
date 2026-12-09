@@ -4,7 +4,7 @@ The run is what the laptop recorded: the Wind Tunnel Logger's files in the tunne
 rehearsal. Both write <run>_aligned.csv (ground truth with the nearest board line) and <run>_student.csv (every
 board line). The board streamed speeds through the map it ran with, so that map's inverse recovers the reading d
 (how far the ball moved, mm) at every line; nothing has to be copied off the Pi. `fit_pendulum` then fits
-v = k·√tan θ(d; arm) to the ground truth in 2–10 m/s only (what the demo scores), searching the time shift between
+v = k·√tan θ(d; arm) (or the full law with the straw and the drag curve, models.py) to the ground truth in 2–10 m/s only (what the demo scores), searching the time shift between
 the two (camera latency against the pitot's lag) and, unless it is pinned, the arm.
 
 The simple tracker can do better: `track_ball.py --record` saves every frame's reading on the Pi, with the K and
@@ -64,7 +64,7 @@ def join(runs) -> dict:
 def load_frames(path) -> dict:
     """A frames file from `track_ball.py --record`: each frame's time on the Pi's clock (t), the ball's position
     (x, y, px), its shift from rest (d, mm; NaN where the ball was lost) and the speed sent (v), with the settings
-    from its `# track_ball K=… ARM_MM=…` lines (meta)."""
+    from its `# track_ball K=… ARM_MM=… BETA=… CD_RE=…` lines (meta)."""
     meta, rows = {}, []
     with open(path) as f:
         for line in f:
@@ -149,8 +149,13 @@ def readings(model, v, v_max: float = 15.0):
 
 
 def fit_pendulum(t_gt, v_gt, t_st, d_st, arm: float, fit_arm: bool = True, band=demo.SCORED,
-                 shifts=np.arange(-0.6, 0.601, 0.02)) -> dict:
-    """Best (k, arm, shift) for v_gt(t) ≈ k·√tan θ(d_st(t + shift); arm), least squares on v_gt in the band."""
+                 shifts=np.arange(-0.6, 0.601, 0.02), law: Pendulum | None = None) -> dict:
+    """Best (k, arm, shift) for v_gt(t) ≈ k·√tan θ(d_st(t + shift); arm), least squares on v_gt in the band.
+
+    `law` gives the full law's β and drag curve (models.Pendulum), which stay as they are: then it fits
+    v_gt ≈ k·√(tan θ / (Cd(v_gt)/cd_ref + β·cos θ)), taking each Cd at the true speed, so k is still linear."""
+    law = law or Pendulum()
+    shape = {"beta": law.beta, "cd_re": law.cd_re, "cd_ref": law.cd_ref, "ball_mm": law.ball_mm}
     t_gt, v_gt = np.asarray(t_gt, float), np.asarray(v_gt, float)
     t_st, d_st = np.asarray(t_st, float), np.asarray(d_st, float)
     ok = np.isfinite(d_st)
@@ -164,12 +169,13 @@ def fit_pendulum(t_gt, v_gt, t_st, d_st, arm: float, fit_arm: bool = True, band=
             continue
         dd, g = d[keep], v_gt[keep]
         for a in arms:
-            w = np.sqrt(np.tan(Pendulum(1.0, a).theta(dd)))
+            th = Pendulum(1.0, a).theta(dd)
+            w = np.sqrt(np.tan(th) / (law.drag_ratio(g) + law.beta * np.cos(th)))
             k = float(np.sum(w * g) / max(float(np.sum(w * w)), 1e-12))   # sums, not @: macOS Accelerate
             e = k * w - g                                                  # warns spuriously in matmul
             mse = float(np.mean(e * e))
             if best is None or mse < best["mse"]:
-                best = {"model": Pendulum(k=k, arm_mm=float(a)), "shift": float(s), "mse": mse,
+                best = {"model": Pendulum(k=k, arm_mm=float(a), **shape), "shift": float(s), "mse": mse,
                         "bias": float(e.mean()), "sigma": float(e.std()), "n": int(e.size)}
     if best is None:
         raise ValueError("no ground truth in 2–10 m/s overlapping the board's lines")
