@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start the course's Wind Tunnel Logger (wind_tunnel_logger/, unmodified v1.0.1) with its runs saved in this
+"""Start the course's Wind Tunnel Logger (wind_tunnel_logger/, unmodified v1.1.0) with its runs saved in this
 repo's data/tunnel/ instead of ~/Documents/Wind Tunnel Logger/logs, so the dashboard and `calib tunnel` find
 them next to everything else. Arguments pass through: `--demo` runs a simulated tunnel and board.
 
