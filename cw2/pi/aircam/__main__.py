@@ -16,6 +16,8 @@ The screen simulation, on the Pi, its camera on the laptop running `aircam scree
 On the laptop:
   aircam screen          the simulator: the pendulum on this screen, DEMO / MANUAL, truth against the Pi
   aircam fit RUN_aligned.csv    calibrate from a recorded run (the logger's, or the simulator's)
+  aircam tunnel [PI]            a tunnel session with the simple tracker: start it on the Pi, open the logger,
+                                fetch the Pi's frames file, fit K and ARM_MM (aircam tunnel --help)
   aircam offline [--compare]    the whole chain without a camera, for design choices
 """
 from __future__ import annotations
@@ -131,24 +133,55 @@ def cmd_set(a):
 def cmd_fit(a):
     import numpy as np
     from . import demo, fit, models
-    run = fit.load_run(a.aligned)
+    run = fit.join([fit.load_run(p) for p in a.aligned])
+    frames = fit.load_frames(a.frames) if a.frames else None
     pi = run["meta"].get("aircam") or {}           # the Pi's "# aircam k=… arm=…" lines, kept by `aircam screen`
     target = "sim" if run["meta"] else "real"      # only the simulator writes _meta.json
     k, arm = a.k or pi.get("k"), a.arm or pi.get("arm")
+    if frames:                                     # track_ball.py --record wrote down what it ran with
+        k, arm = frames["meta"]["K"], frames["meta"]["ARM_MM"]
     if k is None or arm is None:
-        raise SystemExit("which map did the run use? Pass --k and --arm (`aircam real cal` on the Pi shows them)")
+        raise SystemExit("which map did the run use? Pass --k and --arm (`aircam real cal` on the Pi shows them), "
+                         "or --frames with the file track_ball.py --record saved")
     old = models.Pendulum(k=float(k), arm_mm=float(arm))
-    d = fit.readings(old, run["v_st"])
-    r = fit.fit_pendulum(run["t_gt"], run["v_gt"], run["t_st"], d, arm=old.arm_mm, fit_arm=not a.pin_arm)
+    t_gt, v_gt = run["t_gt"], run["v_gt"]
+    if frames:
+        try:
+            sync = fit.arrival_delay(run["t_st"], run["v_st"], frames["t"], frames["v"])
+        except ValueError as e:
+            raise SystemExit(str(e))
+        t_d, d = frames["t"] + sync["delay"], frames["d"]      # the frames, on the laptop's clock
+        if sync["by_shape"]:
+            print(f"the Pi's clock is {abs(sync['delay']):.1f} s {'behind' if sync['delay'] > 0 else 'ahead of'} "
+                  "the laptop's: matched the two by the shape of the speeds")
+        else:
+            print(f"sync: the laptop stamped each speed {1e3 * sync['delay']:+.0f} ms from the Pi's time for its "
+                  "frame (the latency, plus any difference between the two clocks)")
+    else:
+        t_d, d = run["t_st"], fit.readings(old, run["v_st"])
+    r = fit.fit_pendulum(t_gt, v_gt, t_d, d, arm=old.arm_mm, fit_arm=not a.pin_arm)
     new = r["model"]
-    before = demo.score(run["t_gt"], run["v_gt"], run["t_st"], run["v_st"])
-    v_new = np.where(np.isfinite(d), new.speed(np.nan_to_num(d)), run["v_st"])   # 0 and the clamp stay
-    after = demo.score(run["t_gt"], run["v_gt"], run["t_st"], v_new)
+    before = demo.score(t_gt, v_gt, run["t_st"], run["v_st"])
+    if frames:                                     # what the Pi would have sent with the new map (a lost ball: held)
+        seen = np.maximum.accumulate(np.where(np.isfinite(d), np.arange(d.size), 0))
+        v_new = np.where(np.isfinite(d[seen]), new.speed(np.nan_to_num(d[seen])), 0.0)
+    else:
+        v_new = np.where(np.isfinite(d), new.speed(np.nan_to_num(d)), run["v_st"])   # 0 and the clamp stay
+    after = demo.score(t_gt, v_gt, t_d, v_new)
+    scored = int(((v_gt >= demo.SCORED[0]) & (v_gt <= demo.SCORED[1])).sum())
     print(f"ran with   k {old.k:.4g} m/s, arm {old.arm_mm:.4g} mm: logger MSE {before['mse']:.4f} "
           f"(bias {before['bias']:+.3f}, σ {before['sigma']:.3f}, n {before['n']})")
     print(f"fitted     k {new.k:.4g} m/s, arm {new.arm_mm:.4g} mm: logger MSE {after['mse']:.4f} "
-          f"(bias {after['bias']:+.3f}, σ {after['sigma']:.3f}); best shift {r['shift']:+.2f} s")
-    print(f"on the Pi:  aircam {target} set k={new.k:.4f} arm={new.arm_mm:.2f}")
+          f"(bias {after['bias']:+.3f}, σ {after['sigma']:.3f}); best shift {r['shift']:+.2f} s; "
+          f"from {r['n']} of the {scored} true speeds in 2–10 m/s")
+    if frames:
+        out = Path(a.frames).with_name(Path(a.frames).stem + "_matched.csv")
+        n = fit.write_matched(out, t_gt, v_gt, t_d, frames, r["shift"], new)
+        print(f"matched    {n} frames, each beside the true speed: {out}")
+        print(f"in pi/track_ball.py, then pull it on the Pi:\n    K = {new.k:.3f}\n    ARM_MM = {new.arm_mm:.1f}")
+    else:
+        print(f"on the Pi:  aircam {target} set k={new.k:.4f} arm={new.arm_mm:.2f}"
+              + (f"   (track_ball.py: K = {new.k:.3f}, ARM_MM = {new.arm_mm:.1f})" if target == "real" else ""))
 
 
 def _sim_cfg(a):
@@ -216,13 +249,20 @@ def main(argv=None):
     if argv[:1] == ["screen"]:
         from . import screen
         return screen.main(argv[1:])
+    if argv[:1] == ["tunnel"]:
+        from . import tunnel
+        return tunnel.main(argv[1:])
     ap = argparse.ArgumentParser(prog="aircam", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="group", required=True, metavar="real | sim | screen | fit | offline")
+    sub = ap.add_subparsers(dest="group", required=True, metavar="real | sim | screen | fit | tunnel | offline")
     _target(sub, "real", "the physical rig (on the Pi)")
     _target(sub, "sim", "the screen simulation (on the Pi, its camera on the laptop's screen)")
     sub.add_parser("screen", help="the simulator display (laptop): aircam screen --help")
+    sub.add_parser("tunnel", help="a calibration session in the tunnel (laptop): aircam tunnel --help")
     p = sub.add_parser("fit", help="calibrate from a recorded run's _aligned.csv (laptop)")
-    p.add_argument("aligned", help="<run>_aligned.csv from the Wind Tunnel Logger or `aircam screen`")
+    p.add_argument("aligned", nargs="+", help="<run>_aligned.csv from the Wind Tunnel Logger or `aircam screen`; "
+                                              "several are fitted together")
+    p.add_argument("--frames", help="the frames file `track_ball.py --record` saved on the Pi: fits from the "
+                                    "camera's own readings and knows the K and ARM_MM the run used")
     p.add_argument("--k", type=float, help="the k the run used (the simulator's runs record it)")
     p.add_argument("--arm", type=float, help="the arm the run used")
     p.add_argument("--pin-arm", action="store_true", help="keep the arm, fit k only")
