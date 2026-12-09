@@ -1,0 +1,93 @@
+/* CW2 additions to the CW1 bench components (tokens.css and app.css are CW1's, copied unchanged).
+   Tokens only, as in app.css. */
+
+/* Watch page: video on the left, the moment on the right, the tape across the bottom */
+.vbox { position: relative; aspect-ratio: 666 / 494; background: var(--ink); overflow: hidden; }
+.vbox video, .vbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vbox canvas { pointer-events: none; }
+.vmsg { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--sp-2) var(--sp-3); background: var(--ink); color: var(--surface); font-size: var(--t-sm); }
+.vmsg:empty { display: none; }
+
+.tape { position: relative; height: 240px; cursor: crosshair; touch-action: none; }
+.tape canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tape .ph { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--t-xs); color: var(--ink-2); }
+.legend .sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: var(--sp-1); }
+.legend .sw.blk { height: 8px; }
+
+.moment .readout .value { font-size: var(--t-lg); }
+.moment .readout.big .value { font-size: var(--t-num); }
+
+.watch-bar .select { flex: 0 1 22rem; min-width: 12rem; }
+.watch-bar .note { font-size: var(--t-sm); color: var(--ink-2); padding: 0 var(--sp-4) var(--sp-3); }
+
+.runs-table td.num, .runs-table th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.runs-table tr { cursor: pointer; }
+.runs-table tr:hover td { background: var(--sunken); }
+.runs-table-wrap { overflow-x: auto; background: var(--surface); border: var(--border) solid var(--line); border-top: 2px solid var(--line-strong); border-radius: var(--radius); padding: var(--sp-3) var(--sp-4); }
+
+.tile .spark { height: 120px; }
+.tile-note { padding: var(--sp-2) var(--sp-4); font-size: var(--t-sm); color: var(--ink-2); }
+.tile-note:empty { display: none; }
+
+.keys { font-size: var(--t-xs); color: var(--ink-3); padding: 0 var(--sp-3) var(--sp-2); }
+.keys kbd { font: 500 var(--t-2xs)/1 var(--mono); border: var(--border) solid var(--line); border-radius: var(--radius-sm); padding: 2px 4px; color: var(--ink-2); }
+
+/* ---------------------------------------------------------------- one screen
+   On a laptop or bigger every page fills the window and never scrolls: the top bar, then the page.
+   Panels that can hold more than fits (Files, the Compare table) scroll inside themselves. */
+.slim-head { display: flex; align-items: baseline; gap: var(--sp-4); flex-wrap: wrap; border-top: 2px solid var(--line-strong); padding-top: var(--sp-2); }
+.slim-head h1 { font: 800 var(--t-xl)/1 var(--font-display); text-transform: uppercase; }
+.slim-head .part { font: 400 var(--t-xs)/1.4 var(--mono); color: var(--ink-2); }
+.screen { gap: var(--sp-3); }
+.runs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--sp-3); }
+.runs-grid .tile-readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.runs-grid .tile-title h2 { font-size: var(--t-lg); }
+.runs-grid .tile { flex: initial; }
+.tile.fill { display: flex; flex-direction: column; }
+.tile.fill .runs-table-wrap { border: 0; padding: var(--sp-3) var(--sp-4); }
+
+.watch { display: grid; gap: var(--sp-3); grid-template-columns: minmax(0, 1fr) minmax(320px, 27rem); }
+.watch-bar { grid-column: 1 / -1; }
+.watch-bar .tile-head { flex-wrap: nowrap; }
+.watch-bar .tile-head > h2 { font: 800 var(--t-xl)/1 var(--font-display); text-transform: uppercase; white-space: nowrap; }
+.watch-bar .bar-note { font-size: var(--t-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.watch-bar .select { flex: 0 1 20rem; min-width: 12rem; }
+.watch-video, .watch-side, .watch-tape { display: flex; flex-direction: column; min-height: 0; }
+.vstage { background: var(--ink); display: grid; place-items: center; }
+.vbox { width: 100%; }
+.watch-side .tile-head { padding-bottom: 0; border-bottom: var(--border) solid var(--line-strong); }
+.side-body { padding: var(--sp-3) var(--sp-4); }
+.moment { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.moment .readout.big { grid-column: 1 / -1; }
+.watch-tape .tile-chart { padding-bottom: var(--sp-2); }
+.notes .kv { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--sp-2) var(--sp-3); margin: 0; font-size: var(--t-sm); }
+.notes dt { color: var(--ink-2); font: 500 var(--t-xs)/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+.notes dd { margin: 0; overflow-wrap: anywhere; }
+span.ok { color: var(--ok); } span.warn { color: var(--warn); } span.bad { color: var(--bad); }
+
+@media (min-width: 900px) and (min-height: 560px) {
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; background-attachment: scroll; }
+  .topbar { position: static; flex: none; }
+  .main { flex: 1; min-height: 0; padding-block: var(--sp-3); }
+  .main > .wrap { height: 100%; max-width: none; }
+  .page.screen { height: 100%; }
+  .runs-grid { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+  .runs-grid .tile { min-height: 0; overflow: hidden; }
+  .runs-grid .tile-chart { flex: 1; min-height: 0; }
+  .runs-grid .chart.spark { flex: 1; height: auto; min-height: 40px; }
+  .tile.fill { flex: 1; min-height: 0; }
+  .tile.fill .runs-table-wrap { flex: 1; min-height: 0; overflow: auto; }
+
+  .watch { height: 100%; grid-template-rows: auto minmax(0, 1fr) minmax(150px, 30%); }
+  .watch-side { grid-column: 2; grid-row: 2 / 4; }
+  .watch-tape { grid-column: 1; grid-row: 3; }
+  .vstage { flex: 1; min-height: 0; container-type: size; }
+  .vbox { width: min(100cqw, calc(100cqh * 666 / 494)); }
+  .side-body { flex: 1; min-height: 0; overflow: auto; }
+  .watch-tape .tile-chart { flex: 1; min-height: 0; }
+  .watch-tape .tape { flex: 1; height: auto; min-height: 0; }
+}
+.results-controls input[type=range] { width: 110px; height: auto; }

@@ -25,3 +25,7 @@ pnpm-lock.yaml
 
 # Screen-simulator runs (cw2/aircam screen): local rehearsals; force-add one to keep it
 cw2/data/sim/
+
+# The Pi's raw MJPG recordings (up to 340 MB each, over GitHub's limit): kept on the team's USB stick.
+# The viewer plays the small MP4 copies in mp4/ beside them.
+cw2/data/tunnel/**/*.avi
