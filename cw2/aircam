@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # aircam: one command for the camera airspeed sensor.
 #
-#   On the Pi, once:   cd ~/sensors/cw2 && ./aircam install       (then `aircam` works from anywhere)
+#   On the Pi, once:   cd ~/COMP0219_Group6/cw2 && ./aircam install   (then `aircam` works from anywhere)
 #   Physical rig:      aircam real detect | view | run | check | pluck | cal | set …   (and real start | stop | logs)
 #   Simulation:        aircam sim detect | view | run LAPTOP | check | cal | set …
 #   On the laptop:     ./aircam install (makes .venv), ./aircam screen, ./aircam fit <run>_aligned.csv

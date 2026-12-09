@@ -7,11 +7,98 @@ air** into m/s, and streams one float per line at 200 Hz over 115200 baud.
 The design and the numbers behind it are in [`docs/algorithms.md`](docs/algorithms.md). The brief, as requirements,
 is in [`docs/brief.md`](docs/brief.md).
 
+## Every command, in the order you use them
+
+Each block says where to type it: **Pi** or **laptop**. The sections further down explain each step.
+
+**1. Once: install**
+
+```bash
+# Pi
+git clone https://github.com/Harrishayy/COMP0219_Group6.git ~/COMP0219_Group6
+cd ~/COMP0219_Group6/cw2 && ./aircam install
+sudo reboot                                    # first time only: turns on the serial port
+rpicam-hello --list-cameras                    # must list imx477
+hostname -I                                    # the Pi's address, for step 3
+
+# laptop
+cd cw2 && ./aircam install
+ssh-copy-id comp0219@<the Pi's address>        # so step 3 never asks for a password
+```
+
+Wiring: the Pi's header pin 8 (TXD) to the USB–UART adapter's RX, pin 6 (GND) to its GND, the adapter into the laptop.
+
+**2. Each session: set up the ball (Pi, fan off)**
+
+```bash
+cd ~/COMP0219_Group6 && git pull               # the latest code and calibration
+cd cw2/pi
+python3 track_ball.py --show                   # the camera, the colour mask and the tracking
+```
+
+| In the window | Does |
+| --- | --- |
+| Click the ball | Takes its colour |
+| **R** | Measures the rest position again |
+| **S** | Saves this set-up as the reference every later run is checked against |
+| **Q** | Quits |
+
+Quit the window before the next step: only one program can use the camera.
+
+**3. Calibrate in the tunnel (laptop, fan off to start)**
+
+```bash
+cd cw2
+./aircam tunnel comp0219@<the Pi's address>    # the first time
+./aircam tunnel                                # after that: the address is remembered
+```
+
+It starts the tracker on the Pi, opens the Wind Tunnel Logger (record, save, close the window), fetches the Pi's
+frames file and prints the new `K` and `ARM_MM`. Put them in, and send them to the Pi:
+
+```bash
+# laptop: edit K and ARM_MM at the top of cw2/pi/track_ball.py, then
+git commit -am "Set K and ARM_MM from the tunnel run" && git push
+
+# Pi
+cd ~/COMP0219_Group6 && git pull
+```
+
+**4. A scored run, and the demo**
+
+```bash
+# Pi, fan off
+cd ~/COMP0219_Group6/cw2/pi
+python3 track_ball.py                          # streams 200 lines a second; Ctrl+C stops
+
+# laptop
+pnpm -C ../cw1 logger                          # from cw2/: the Wind Tunnel Logger, runs saved in cw1/data/tunnel/
+```
+
+**5. The same pieces by hand**
+
+```bash
+# Pi
+python3 track_ball.py --record                 # a run that also saves every frame in ~/track_ball_runs/
+
+# laptop, in cw2/
+./aircam tunnel --fetch                        # only fetch the Pi's newest frames file into data/tunnel/
+./aircam fit ../cw1/data/tunnel/run_…_aligned.csv --frames data/tunnel/frames_….csv    # fit from a frames file
+./aircam fit run_A_aligned.csv run_B_aligned.csv --frames data/tunnel/frames_….csv    # two runs fitted together
+./aircam fit ../cw1/data/tunnel/run_…_aligned.csv --k 8.6 --arm 150                    # no frames file: give the K and ARM_MM the run used
+```
+
+**6. Check the code (laptop)**
+
+```bash
+cd cw2/pi && SDL_VIDEODRIVER=dummy ../.venv/bin/python -m pytest -q tests
+```
+
 ## Install once (on the Pi)
 
 ```bash
-git clone https://github.com/Harrishayy/COMP0219_Group6.git ~/sensors   # or: cd ~/sensors && git pull
-cd ~/sensors/cw2 && ./aircam install    # apt packages, the week 6 venv, the serial port, the service
+git clone https://github.com/Harrishayy/COMP0219_Group6.git ~/COMP0219_Group6   # or: cd ~/COMP0219_Group6 && git pull
+cd ~/COMP0219_Group6/cw2 && ./aircam install    # apt packages, the week 6 venv, the serial port, the service
 sudo reboot                              # first time only: turns on the serial port
 rpicam-hello --list-cameras              # must list imx477; if not, power off and reseat the camera cable
 ```
@@ -28,6 +115,7 @@ cd cw2/pi                       # in the repo on the Pi
 python3 track_ball.py --show    # setting up: click the ball to take its colour; R measures rest again;
                                 # S saves the set-up as the reference; Q quits
 python3 track_ball.py           # the run: streams to /dev/ttyAMA0 at 200 lines a second; Ctrl+C stops
+python3 track_ball.py --record  # the same, and saves every frame's reading in ~/track_ball_runs/ for calibrating
 ```
 
 Start it with the fan off: it spends its first second measuring where the ball rests. Then, for each frame:
@@ -39,7 +127,7 @@ Start it with the fan off: it spends its first second measuring where the ball r
    - A big ball (radius over 50 px, so the camera is close) is tracked in a half-size copy of the window.
 2. **Shift:** the distance from rest in pixels, converted to mm using the ball's size (40 mm): the reference's, once
    one is saved (below).
-3. **Speed:** `v = K·√tan θ`, the same map `./aircam fit` fits. Put the `k` and `arm` it prints into `K` and `ARM_MM`.
+3. **Speed:** `v = K·√tan θ`. `./aircam tunnel` (below) fits `K` and `ARM_MM` from a tunnel run and prints them.
 4. **Output:** the latest speed goes out every 5 ms. The camera gives 120 readings a second, so each one is held
    until the next arrives.
 
@@ -97,6 +185,49 @@ From then on, every run measures the same things at rest and compares them:
 
 It always uses the reference's pixel-to-mm scale, so every run converts exactly as the calibration run did. If it
 warns, put the set-up back. If you can't, save a new reference and fit `K` and `ARM_MM` again.
+
+### Calibrate it in the tunnel: `./aircam tunnel`
+
+One command on the laptop runs the session. It needs the USB–UART adapter plugged in, and the Pi reachable by ssh
+(`hostname -I` on the Pi gives its address; `ssh-copy-id comp0219@<address>` once saves typing the password).
+
+```bash
+cd cw2
+./aircam tunnel comp0219@<the Pi's address>    # the first time; after that just ./aircam tunnel
+```
+
+1. **Fan off.** Press Return: it starts `track_ball.py --record` on the Pi and shows its rest position and its
+   set-up check. If a tracker is already running there, it leaves it alone.
+2. **The Wind Tunnel Logger opens.** Pick the adapter's port and the tunnel, record the demo protocol
+   ([`../cw1/docs/demo-protocol.md`](../cw1/docs/demo-protocol.md)) and save. Record it in the other order too, then
+   close the window.
+3. **It stops the tracker and fetches the Pi's frames file** into `data/tunnel/`.
+4. **It fits `K` and `ARM_MM`** from every run just saved, and prints them with the logger's MSE before and after.
+   Put the two numbers in the settings at the top of `pi/track_ball.py`, commit, and `git pull` on the Pi.
+
+What it works from:
+
+| File | From | Holds |
+| --- | --- | --- |
+| `../cw1/data/tunnel/<run>_aligned.csv`, `_student.csv`, `_vdas.csv` | The logger | The tunnel's true speed, and each line the Pi sent, on the laptop's clock |
+| `data/tunnel/frames_<date>_<time>.csv` | `track_ball.py --record` | One row per camera frame (120 a second): when it was taken, where the ball was, its shift in mm, the speed sent. `#` lines give the `K` and `ARM_MM` it ran with |
+| `data/tunnel/frames_…_matched.csv` | The fit | Every frame beside the true speed: `shift_mm`, `sent_mps`, `truth_mps` (at that moment, as the logger scores), `truth_matched_mps` (once the tunnel's reading has caught up, as the fit pairs them), `fitted_mps` |
+
+The two clocks need no setting. The speeds in the frames file are the very numbers the logger received, so the fit
+slides one along the other until they agree. That puts the frames on the laptop's clock, even if the Pi's clock
+is hours out. It prints the difference it found.
+
+No ssh to the Pi? Do the same by hand:
+
+```bash
+python3 track_ball.py --record                  # on the Pi, fan off
+pnpm -C ../cw1 logger                           # on the laptop: record, save, close
+# copy ~/track_ball_runs/frames_….csv off the Pi (a USB stick will do), then:
+./aircam fit ../cw1/data/tunnel/run_…_aligned.csv --frames frames_….csv
+```
+
+Without the frames file, `./aircam fit <run>_aligned.csv --k 8.6 --arm 150` still works, from the lines the logger
+received: give it the `K` and `ARM_MM` the run used.
 
 ## The physical rig: `aircam real …`
 
@@ -197,7 +328,8 @@ on the laptop:
 ```
 
 It prints the logger's MSE before and after, and the line to type on the Pi, for example
-`aircam real set k=6.9 arm=141`. Nothing needs copying off the Pi. Then rehearse the demo in both orders.
+`aircam real set k=6.9 arm=141`. Nothing needs copying off the Pi. Several runs given together are fitted as one.
+Then rehearse the demo in both orders. For the simple tracker, use `./aircam tunnel` (above).
 
 ## Is it real time?
 
@@ -212,8 +344,8 @@ out every 5 ms, predicted by a Kalman filter between frames. You see it in these
 
 | Path | What it is |
 | --- | --- |
-| `aircam` | The one command (`install`, `update`, `real …`, `sim …`, `screen`, `fit`) |
-| `pi/aircam/` | The code. Ball detection and tracking (`features.py`), mm to m/s (`models.py`), the filter (`estimator.py`), the runner (`app.py`), the live view (`view.py`), output lines (`stream.py`), the camera (`capture.py`), calibration (`fit.py`), the screen simulator (`screen.py`, `rig.py`), the offline design tool (`sim.py`, `demo.py`) |
+| `aircam` | The one command (`install`, `update`, `real …`, `sim …`, `screen`, `fit`, `tunnel`) |
+| `pi/aircam/` | The code. Ball detection and tracking (`features.py`), mm to m/s (`models.py`), the filter (`estimator.py`), the runner (`app.py`), the live view (`view.py`), output lines (`stream.py`), the camera (`capture.py`), calibration (`fit.py`), the tunnel session (`tunnel.py`), the screen simulator (`screen.py`, `rig.py`), the offline design tool (`sim.py`, `demo.py`) |
 | `pi/tests/` | Tests, including the simulator's drawing filmed through a camera model (`test_e2e.py`) |
 | `pi/config.example.json` | The calibration file's shape |
 | `prototype/` | The physical rig's notes |

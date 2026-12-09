@@ -7,6 +7,11 @@ board line). The board streamed speeds through the map it ran with, so that map'
 v = k·√tan θ(d; arm) to the ground truth in 2–10 m/s only (what the demo scores), searching the time shift between
 the two (camera latency against the pitot's lag) and, unless it is pinned, the arm.
 
+The simple tracker can do better: `track_ball.py --record` saves every frame's reading on the Pi, with the K and
+ARM_MM it ran with. `load_frames` reads that file, and `arrival_delay` puts its times on the laptop's clock by
+matching its speeds to the lines the logger received. The fit then uses the shift the camera measured, at the
+camera's own frame times, and `write_matched` saves every frame beside the true speed.
+
 pluck gives the ball's natural frequency and damping from a free decay (deflect it in still air, let go).
 """
 from __future__ import annotations
@@ -47,6 +52,93 @@ def load_run(aligned) -> dict:
     meta = Path(stem + "_meta.json")
     return {"t_gt": t_gt, "v_gt": v_gt, "t_st": t_st, "v_st": v_st,
             "meta": json.loads(meta.read_text()) if meta.exists() else {}}
+
+
+def join(runs) -> dict:
+    """Several runs as one, in time order: a fit over all of them (the protocol in both orders, say)."""
+    runs = sorted(runs, key=lambda r: r["t_gt"][0])
+    out = {key: np.concatenate([r[key] for r in runs]) for key in ("t_gt", "v_gt", "t_st", "v_st")}
+    return dict(out, meta=runs[0]["meta"])
+
+
+def load_frames(path) -> dict:
+    """A frames file from `track_ball.py --record`: each frame's time on the Pi's clock (t), the ball's position
+    (x, y, px), its shift from rest (d, mm; NaN where the ball was lost) and the speed sent (v), with the settings
+    from its `# track_ball K=… ARM_MM=…` lines (meta)."""
+    meta, rows = {}, []
+    with open(path) as f:
+        for line in f:
+            if line.startswith("#"):
+                for word in line.split():
+                    key, sep, value = word.partition("=")
+                    if sep:
+                        meta[key] = float(value)
+            elif line[:1].isdigit():
+                rows.append([float(c) if c else np.nan for c in line.strip().split(",")])
+    if not rows or "K" not in meta or "ARM_MM" not in meta:
+        raise ValueError(f"{path} is not a frames file from track_ball.py --record")
+    a = np.array(rows)
+    return {"t": a[:, 0], "x": a[:, 1], "y": a[:, 2], "d": a[:, 4], "v": a[:, 5], "meta": meta}
+
+
+def _mismatch(t_st, v_st, t_fr, v_fr, delay):
+    """Mean difference between the lines the laptop received and the frame speeds, were each line to arrive
+    `delay` after its frame. A line carries the newest frame's speed (the tracker holds it between frames)."""
+    i = np.searchsorted(t_fr, t_st - delay, side="right") - 1
+    ok = (i >= 0) & (t_st - delay <= t_fr[-1])
+    return float(np.mean(np.abs(v_st[ok] - v_fr[i[ok]]))) if ok.sum() > 100 else np.inf
+
+
+def arrival_delay(t_st, v_st, t_fr, v_fr, span: float = 2.0) -> dict:
+    """How long after a frame was taken its speed reached the laptop: the delay that makes the frames file's
+    speeds equal the logger's lines. It is the latency plus any difference between the Pi's clock and the laptop's,
+    so adding it to the frame times puts them on the laptop's clock, however far apart the two clocks are.
+
+    Clocks within `span` seconds (both set from the network): search there. If nothing matches, the Pi's clock is
+    wrong (it has no battery, so offline it wakes up at an old time): then the speeds' shape gives the difference."""
+    t_st, v_st = np.asarray(t_st, float), np.asarray(v_st, float)
+    if t_st.size > 20000:                                   # plenty to match on, and quick
+        pick = np.linspace(0, t_st.size - 1, 20000).astype(int)
+        t_st, v_st = t_st[pick], v_st[pick]
+
+    def search(centre, half, step):
+        delays = centre + np.arange(-half, half + step / 2, step)
+        miss = np.array([_mismatch(t_st, v_st, t_fr, v_fr, x) for x in delays])
+        return float(delays[np.argmin(miss)]), float(miss.min()), float(np.median(miss))
+
+    best, miss, typical = search(0.0, span, 0.01)
+    by_shape = abs(best) > span - 0.02 or not miss < 0.5 * typical      # no delay in reach stands out
+    if by_shape:
+        rate = 20.0                                         # cross-correlate the two speed traces, 20 a second
+        a = np.interp(np.arange(t_st[0], t_st[-1], 1 / rate), t_st, v_st)
+        b = np.interp(np.arange(t_fr[0], t_fr[-1], 1 / rate), t_fr, v_fr)
+        n = a.size + b.size
+        c = np.fft.irfft(np.fft.rfft(a - a.mean(), n) * np.conj(np.fft.rfft(b - b.mean(), n)), n)
+        lag = int(np.argmax(c))
+        best = (t_st[0] - t_fr[0]) + (lag - n if lag > n // 2 else lag) / rate
+        best, miss, typical = search(best, 0.2, 0.01)
+        if not miss < 0.5 * typical:
+            raise ValueError("the frames file and the logger's lines do not match: are they from the same run?")
+    best, miss, _ = search(best, 0.012, 0.001)
+    return {"delay": best, "mismatch": miss, "by_shape": by_shape}
+
+
+def write_matched(path, t_gt, v_gt, t, frames, shift: float, model) -> int:
+    """Every frame beside the true speed, as a CSV: the camera's rate, the tunnel's truth. `t` is the frames' time
+    on the laptop's clock. truth_mps is the tunnel's reading at that moment (how the logger scores);
+    truth_matched_mps is its reading once it has caught up, the fitted `shift` away (how the fit pairs them)."""
+    i = np.clip(np.searchsorted(t_gt, t), 1, len(t_gt) - 1)
+    near = np.minimum(np.abs(t_gt[i - 1] - t), np.abs(t_gt[i] - t)) < 1.0     # inside a run, not between two
+    fitted = model.speed(np.nan_to_num(frames["d"]))
+    cols = [t, frames["x"], frames["y"], frames["d"], frames["v"], np.interp(t, t_gt, v_gt),
+            np.interp(t - shift, t_gt, v_gt), np.where(np.isfinite(frames["d"]), fitted, np.nan)]
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["time_epoch", "x_px", "y_px", "shift_mm", "sent_mps", "truth_mps", "truth_matched_mps",
+                    "fitted_mps"])
+        for row in np.column_stack(cols)[near]:
+            w.writerow([f"{row[0]:.6f}"] + ["" if np.isnan(c) else f"{c:.3f}" for c in row[1:]])
+    return int(near.sum())
 
 
 def readings(model, v, v_max: float = 15.0):

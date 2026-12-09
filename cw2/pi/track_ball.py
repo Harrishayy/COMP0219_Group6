@@ -4,6 +4,7 @@ Start it with the fan OFF: for its first second it measures where the ball hangs
 
     python3 track_ball.py           # stream to the laptop; prints a status line every second (Ctrl+C stops)
     python3 track_ball.py --show    # also show what the camera sees: for setting up, not for scored runs
+    python3 track_ball.py --record  # also save every frame's reading on the Pi, for calibrating (below)
 
 In the --show window: click the ball to take its colour, R measures the rest position again, S saves the set-up
 as the reference (below), Q quits.
@@ -22,6 +23,10 @@ Each frame goes through the steps from the course (week 6 lab script 3.2, lectur
      angle -> m/s.
   4. send_at_200hz() sends the latest speed every 5 ms. The camera gives 120 readings a second and the brief asks
      for 200 lines a second, so each reading is held until the next one arrives (zero-order hold: no added delay).
+
+Calibrating: --record writes one row per frame to RECORD_DIR (when the frame was taken, where the ball was, its shift
+and the speed sent). On the laptop, `./aircam tunnel` records the tunnel's true speed with the Wind Tunnel Logger,
+fetches that file, pairs every frame with the true speed and prints the K and ARM_MM to put in the settings.
 """
 import argparse
 import json
@@ -68,6 +73,7 @@ BIG_BALL_PX = 50            # a ball bigger than this radius (camera close) is t
 PORT = "/dev/ttyAMA0"       # the Pi's serial pins, to the laptop through the USB-UART adapter
 BAUD = 115200
 OUTPUT_HZ = 200
+RECORD_DIR = os.path.expanduser("~/track_ball_runs")    # --record saves frames_<date>_<time>.csv here
 
 # The --show window: every 6th frame (20 fps) at a third of full size. Drawing more makes the camera skip frames.
 SHOW_EVERY = 6
@@ -160,6 +166,35 @@ def save_reference(now):
     return ref
 
 
+def frame_time(sensor_timestamp_ns):
+    """When a frame was taken, as the time of day in seconds (time.time()), so the laptop can pair it with the
+    tunnel's readings. The camera stamps the end of the exposure on the clock that counts from boot; this gives the
+    middle of the exposure on the clock that tells the time."""
+    since_boot = time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))   # BOOTTIME on the Pi
+    return time.time() - since_boot + sensor_timestamp_ns / 1e9 - EXPOSURE_US / 2e6
+
+
+def start_recording(setup, mm_per_px, file=None):
+    """Open this run's frames file (or carry on in `file`) and note the settings the rows were made with: the
+    calibration fit needs the K and ARM_MM the speeds were sent with."""
+    if file is None:
+        os.makedirs(RECORD_DIR, exist_ok=True)
+        file = open(os.path.join(RECORD_DIR, time.strftime("frames_%Y%m%d_%H%M%S.csv")), "w")
+        file.write("time_epoch,x_px,y_px,r_px,shift_mm,speed_mps\n")
+        print(f"Recording every frame to {file.name}")
+    file.write(f"# track_ball K={K} ARM_MM={ARM_MM} BALL_MM={BALL_MM} mm_per_px={mm_per_px:.5f} "
+               f"rest_x={setup['rest_px'][0]} rest_y={setup['rest_px'][1]} ball_px={setup['ball_px']} "
+               f"fps={FPS} exposure_us={EXPOSURE_US} gain={GAIN}\n")
+    return file
+
+
+def frame_row(t, ball, shift_mm, speed):
+    """One line of the frames file. With the ball lost, only the time and the (held) speed are filled in."""
+    if ball is None:
+        return f"{t:.6f},,,,,{speed:.3f}\n"
+    return f"{t:.6f},{ball[0]:.2f},{ball[1]:.2f},{ball[2]:.2f},{shift_mm:.3f},{speed:.3f}\n"
+
+
 def speed_from_shift(shift_mm):
     """Airspeed (m/s) from how far the ball has moved from rest (mm).
 
@@ -232,6 +267,7 @@ def draw(frame, ball, rest, box, lines):
 def main():
     parser = argparse.ArgumentParser(description="Track the ball and stream the airspeed at 200 Hz.")
     parser.add_argument("--show", action="store_true", help="show the camera, the colour mask and the tracking")
+    parser.add_argument("--record", action="store_true", help=f"save every frame's reading in {RECORD_DIR}")
     args = parser.parse_args()
     sys.stdout.reconfigure(line_buffering=True)              # status lines appear at once, even in a log file
 
@@ -254,7 +290,7 @@ def main():
         cv2.namedWindow("track_ball")
         cv2.setMouseCallback("track_ball", on_click)
 
-    ball = rest = setup = None
+    ball = rest = setup = frames_file = None
     rest_samples, rest_edges, mm_per_px, shift_mm, size_pct = [], [], 0.0, 0.0, 0.0
     last_ts, n, found, skipped, proc_ms, speeds = None, 0, 0, 0, [], []
     t_status = time.time()
@@ -287,7 +323,8 @@ def main():
                 hit = find_ball(cv2.pyrDown(crop) if k == 2 else crop)
                 ball = None if hit is None else (k * hit[0] + box[0], k * hit[1] + box[1], k * hit[2])
 
-            if ball and rest is None:                        # still measuring where the ball rests
+            tracking = rest is not None
+            if ball and not tracking:                        # still measuring where the ball rests
                 rest_samples.append(ball)
                 rest_edges.append(edge_width(frame, ball))
                 if len(rest_samples) == REST_FRAMES:
@@ -305,11 +342,15 @@ def main():
                     # and K was fitted with the reference's. A real move is caught by check_setup instead.
                     mm_per_px = BALL_MM / (ref or setup)["ball_px"]
                     print(f"  1 px = {mm_per_px:.3f} mm ({'the reference' if ref else 'this run'}'s scale). Tracking.")
+                    if args.record:
+                        frames_file = start_recording(setup, mm_per_px, frames_file)
             elif ball:
                 shift_mm = math.hypot(ball[0] - rest[0], ball[1] - rest[1]) * mm_per_px
                 size_pct = 100 * (ball[2] / rest[2] - 1)     # should stay ~0 across the swing (camera square on)
                 latest["speed"] = speed_from_shift(shift_mm)
             # When the ball is lost, the last speed is held.
+            if frames_file and tracking:
+                frames_file.write(frame_row(frame_time(ts), ball, shift_mm, latest["speed"]))
             proc_ms.append((time.perf_counter() - start) * 1000)
             n += 1
             found += ball is not None
@@ -340,9 +381,14 @@ def main():
                       f"ball in {100 * found / n:3.0f} %")
                 if found == 0:
                     print("  No ball found: check LOWER and UPPER (run with --show and click the ball).")
+                if frames_file:
+                    frames_file.flush()                      # so a run that is cut short loses a second at most
                 t_status, n, found, skipped, proc_ms, speeds = time.time(), 0, 0, 0, [], []
     except KeyboardInterrupt:                                # Ctrl+C
         pass
+    if frames_file:
+        frames_file.close()
+        print(f"Saved {frames_file.name}")
     cam.stop()
     cv2.destroyAllWindows()
 
