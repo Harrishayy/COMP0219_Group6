@@ -187,6 +187,7 @@ class Session:
         self.done = 0
         self.last_result = None
         self.fits = {}                      # run id -> fit result
+        self.curve = None                   # the last Fit curve
         self.table = []                     # every run, scored (refreshed in the background)
         self.cache = {}
         self.checks, self.checks_at = [], 0.0
@@ -756,7 +757,7 @@ class Session:
         law = self.law(cal)
         d = rf.shifts(f, cal.get("MM_PER_PX"))
         edge = rf.edge_mask(f["x"], f["y"], f["r"])
-        v_cal = rf.held(np.where(np.isfinite(d), law.speed(np.nan_to_num(d)), np.nan))
+        v_cal = rf.held(np.where(np.isfinite(d), tb.correct(law.speed(np.nan_to_num(d)), cal.get("CORR")), np.nan))
         t0, t1 = max(f["t"][0], g["t"][0]), min(f["t"][-1], g["t"][-1])
         inside = (g["t"] >= t0) & (g["t"] <= t1)
         tg, vg = g["t"][inside], g["v"][inside]
@@ -767,7 +768,7 @@ class Session:
                "ran_with": {k: header.get(k) for k in ("K", "ARM_MM", "mm_per_px", "MM_PER_PX_SET")},
                "sent": rf.score(tg, vg, f["t"], f["v"]),
                "with_calibration": rf.score(tg, vg, f["t"], v_cal),
-               "calibration": {k: cal.get(k) for k in ("K", "ARM_MM", "MM_PER_PX", "BETA")},
+               "calibration": {k: cal.get(k) for k in ("K", "ARM_MM", "MM_PER_PX", "BETA", "CORR")},
                "holds": rf.holds(tg, vg, f["t"], v_cal)}
         if fit:
             out["fit"] = self.fit(f, tg, vg, d, edge, cal, law)
@@ -786,7 +787,8 @@ class Session:
             return {"error": str(e)}
         k = r["model"].k
         scale = cal.get("MM_PER_PX")
-        line = f"k={k:.3f}" + (f" mm_per_px={scale:g}" if scale else "")
+        line = f"k={k:.3f}" + (f" mm_per_px={scale:g}" if scale else "") + (" corr=none" if cal.get("CORR") else "")
+        # (a curve was fitted on top of the old K: with a new K it would bend the wrong speeds, so Use K drops it)
         return {"K": round(k, 3), "mse": round(r["mse"], 4), "bias": round(r["bias"], 3), "sigma": round(r["sigma"], 3),
                 "lag_s": round(r["shift"], 2), "n": r["n"], "arm_mm": cal["ARM_MM"], "mm_per_px": scale,
                 "set": line}
@@ -846,6 +848,59 @@ class Session:
         return bool(self.run and self.state in ("starting", "recording", "stopping")
                     and str(path) in (self.run.get("frames"), self.run.get("vdas")))
 
+    def curve_points(self, row, cal):
+        """A run's camera speeds with the calibration's K and law but no curve, paired with the tunnel as the
+        logger pairs them, true speed 2-10 m/s."""
+        f, g, _ = self.load(row["frames"], row["vdas"])
+        d = rf.shifts(f, cal.get("MM_PER_PX"))
+        cam = rf.held(np.where(np.isfinite(d), self.law(cal).speed(np.nan_to_num(d)), np.nan))
+        idx = rf.pair(g["t"], f["t"])
+        ok = (idx >= 0) & (g["v"] >= 2) & (g["v"] <= 10)
+        c, v = cam[idx[ok]], g["v"][ok]
+        keep = np.isfinite(c)
+        return c[keep], v[keep]
+
+    @staticmethod
+    def solve_curve(c, v):
+        x = np.clip(c, tb.CORR_LO, tb.CORR_HI) - tb.CORR_MID
+        w = np.linalg.lstsq(np.c_[c, c * x, c * x * x], v, rcond=None)[0]
+        return [round(float(w[0]), 4), round(float(w[1]), 5), round(float(w[2]), 5)]
+
+    def fit_curve(self, ids):
+        """Fit the speed curve on the ticked runs, with K and the law as they are. Each run is also scored with a
+        curve fitted on the OTHER ticked runs: that is what the curve will do on a run it has not seen (the demo).
+        A curve that only helps the runs it was fitted on learned their friction, not the sensor."""
+        cal = self.calibration()
+        if "error" in cal:
+            raise ValueError(cal["error"])
+        rows = [r for r in self.table if r["id"] in set(ids) and r.get("vdas")]
+        if not rows:
+            raise ValueError("tick at least one run with a VDAS file")
+        pts = {r["id"]: self.curve_points(r, cal) for r in rows}
+        c = np.concatenate([p[0] for p in pts.values()])
+        v = np.concatenate([p[1] for p in pts.values()])
+        if len(c) < 100:
+            raise ValueError("too few tunnel points at 2-10 m/s in those runs")
+        corr = self.solve_curve(c, v)
+        mse = lambda cc, vv, k=None: round(float(np.mean((tb.correct(cc, k) - vv) ** 2)), 4)
+        per = []
+        for rid, (cc, vv) in pts.items():
+            others = [p for q, p in pts.items() if q != rid]
+            row = {"id": rid, "n": int(len(cc)), "none": mse(cc, vv), "fitted_on_all": mse(cc, vv, corr),
+                   "none_8_10": mse(cc[vv >= 7.5], vv[vv >= 7.5]) if (vv >= 7.5).any() else None}
+            if others and sum(len(p[0]) for p in others) >= 100:
+                k = self.solve_curve(np.concatenate([p[0] for p in others]), np.concatenate([p[1] for p in others]))
+                row["unseen"] = mse(cc, vv, k)
+                row["unseen_8_10"] = mse(cc[vv >= 7.5], vv[vv >= 7.5], k) if (vv >= 7.5).any() else None
+            per.append(row)
+        unseen = [r for r in per if "unseen" in r]
+        verdict = ("tick two or more runs to see what it does on a run it was not fitted on" if not unseen else
+                   "helps on unseen runs" if sum(r["unseen"] for r in unseen) < sum(r["none"] for r in unseen) else
+                   "does NOT help on unseen runs: keep it off")
+        self.curve = {"corr": corr, "runs": per, "verdict": verdict, "K": cal.get("K"),
+                      "set": "corr=" + ",".join(f"{x:g}" for x in corr)}
+        return self.curve
+
     def fit_run(self, rid):
         row = next((r for r in self.table if r["id"] == rid), None)
         if not row or not row.get("vdas"):
@@ -867,7 +922,7 @@ class Session:
                 "calibration": cal, "calibration_file": str(self.cal_path), "git": self.git_status(),
                 "run": None if not run else {k: run.get(k) for k in ("id", "mode", "frames", "vdas", "vdas_zero",
                                                                       "rest", "ball_px", "setup_check")},
-                "elapsed": elapsed, "runs_dir": str(self.runs_dir),
+                "elapsed": elapsed, "runs_dir": str(self.runs_dir), "curve": getattr(self, "curve", None),
                 "zero": self.zero_state() if run else None,
                 "page_mode": self.page_mode, "live_video": Path(f"{PREVIEW}.on").exists(),
                 "lock_shot": _mtime(str(PREVIEW)[:-4] + "_lock.jpg"), "preview_at": _mtime(PREVIEW),
@@ -1077,6 +1132,18 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("no fit for that run")
                 out = {"ok": True, "calibration": s.set_calibration(
                     f"{fitr['set']} note=\"fit of run {body.get('id')}: MSE {fitr['mse']}\"", why="fit")}
+            elif action == "fitcurve":
+                out = {"ok": True, "curve": s.fit_curve(body.get("ids") or [])}
+            elif action == "applycurve":
+                s.locked()
+                c = getattr(s, "curve", None)
+                if not c:
+                    raise ValueError("Fit curve first")
+                if c["K"] != s.calibration().get("K"):
+                    raise ValueError("K changed since the curve was fitted: Fit curve again")
+                ids = ", ".join(r["id"] for r in c["runs"])
+                out = {"ok": True, "calibration": s.set_calibration(
+                    f"{c['set']} note=\"speed curve fitted on {ids}: {c['verdict']}\"", why="curve")}
             elif action == "pagemode":
                 s.set_page_mode(body.get("mode"))
                 out = {"ok": True}

@@ -61,6 +61,9 @@ import numpy as np
 FRAME_SIZE = (1332, 990)    # the HQ camera's 120 fps mode (week 6 lab, script 3.1)
 FPS = 120
 EXPOSURE_US = 8000          # [calibration.json] fixed, so the ball's colour stays put; 8000 is the most a 120 fps frame allows
+CORR = None                 # [calibration.json] the speed curve: None = off, or [g, a, b] (session.py's Fit curve).
+                            # See correct(): it bends the law's speed where the tunnel says it is off (8-10 m/s on
+                            # 10 Dec: hinge friction makes 10 m/s, always reached from below, read ~0.6 low)
 GAIN = 16.0                 # [calibration.json] higher is brighter but noisier; with a lamp on the ball, lower both
 
 # The ball's colour in HSV (OpenCV's ranges: H 0-179, S 0-255, V 0-255). Click the ball with --show to measure it.
@@ -120,7 +123,8 @@ SHOW_SCALE = 3
 # ====================================================================
 
 CALIBRATION_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "calibration.json")
-CALIBRATED = ("K", "ARM_MM", "MM_PER_PX", "BETA", "CD_FROM_RE", "CAL_REL", "LOWER", "UPPER", "EXPOSURE_US", "GAIN")
+CALIBRATED = ("K", "ARM_MM", "MM_PER_PX", "BETA", "CD_FROM_RE", "CAL_REL", "LOWER", "UPPER", "EXPOSURE_US", "GAIN",
+              "CORR")
 calibration = {}            # what load_calibration read, for the status lines
 
 
@@ -132,6 +136,8 @@ def load_calibration(path=CALIBRATION_FILE):
     for key in CALIBRATED:
         if key in cal:
             globals()[key] = tuple(cal[key]) if isinstance(cal[key], list) else cal[key]
+        elif key == "CORR":
+            globals()["CORR"] = None                         # no curve in the file: off
     calibration = dict(cal, file=path)
     return cal
 
@@ -175,7 +181,7 @@ def describe_calibration():
     c = calibration
     scale = f"{MM_PER_PX:g} mm/px" if MM_PER_PX else "from the ball's width (MM_PER_PX not measured)"
     return (f"Calibration {os.path.basename(c.get('file', '?'))} ({c.get('updated', '?')}): K {K:g}, ARM_MM {ARM_MM:g}, "
-            f"scale {scale}, BETA {BETA:g}, colour {LOWER}-{UPPER}, exposure {EXPOSURE_US} us, gain {GAIN:g}\n"
+            f"scale {scale}, BETA {BETA:g}, curve {list(CORR) if CORR else 'off'}, colour {LOWER}-{UPPER}, exposure {EXPOSURE_US} us, gain {GAIN:g}\n"
             f"  note: {c.get('note', '')}")
 
 
@@ -314,7 +320,9 @@ def start_recording(setup, mm_per_px, file=None):
     file.write(f"# track_ball K={K} ARM_MM={ARM_MM} BETA={BETA} CD_REF={CD_REF} CD_RE={int(CD_FROM_RE)} "
                f"BALL_MM={BALL_MM} mm_per_px={mm_per_px:.5f} MM_PER_PX_SET={int(bool(MM_PER_PX))} "
                f"rest_x={setup['rest_px'][0]} rest_y={setup['rest_px'][1]} ball_px={setup['ball_px']} "
-               f"fps={FPS} exposure_us={EXPOSURE_US} gain={GAIN}\n")
+               f"fps={FPS} exposure_us={EXPOSURE_US} gain={GAIN} "
+               f"curve:{','.join(f'{c:g}' for c in CORR) if CORR else 'off'}\n")    # no "=": the fit's readers
+                                                                                  # take every key=value as a number
     return file
 
 
@@ -395,7 +403,23 @@ def speed_from_shift(shift_mm):
     speed = K * math.sqrt(tan / (1 + BETA * cos))
     for _ in range(5 if CD_FROM_RE else 0):
         speed = K * math.sqrt(tan / (drag_coefficient(speed) / CD_REF + BETA * cos))
-    return speed
+    return correct(speed)
+
+
+CORR_MID, CORR_LO, CORR_HI = 6.0, 2.0, 11.0
+
+
+def correct(speed, corr=...):
+    """The speed curve: speed * (g + a*x + b*x^2), x = speed - 6 m/s, x held at 2..11 m/s so the curve never runs
+    away outside the tunnel's range. 0 stays 0 (a still ball reads 0). corr None (or CORR None): unchanged. Works on
+    a number or a numpy array."""
+    c = CORR if corr is ... else corr
+    if not c:
+        return speed
+    g, a, b = c
+    x = np.clip(speed, CORR_LO, CORR_HI) - CORR_MID
+    out = speed * (g + a * x + b * x * x)
+    return float(out) if np.ndim(out) == 0 else out
 
 
 def uncertainty(recent, speed):

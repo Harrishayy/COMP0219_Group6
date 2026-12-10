@@ -81,7 +81,7 @@
 <div id="toast"></div>
 
 <script>
-let S = null, editing = false;
+let S = null, editing = false; const ticked = {};
 const $ = id => document.getElementById(id);
 const f2 = (x, n=2) => (x === null || x === undefined || Number.isNaN(x)) ? '–' : Number(x).toFixed(n);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -92,6 +92,7 @@ const CAL = [
   ['MM_PER_PX', 'Pixel size', 'mm/px', 'mm per camera pixel at the ball (tap_test.py). Empty = from the ball width.'],
   ['BETA', 'Straw drag', '', 'Straw + hub drag compared with the ball’s (CAD).'],
   ['CD_FROM_RE', 'Drag vs speed', '', 'Sphere drag curve instead of a fixed Cd.'],
+  ['CORR', 'Speed curve', '', 'Bends the speed where the tunnel says it is off (Runs → Fit curve). Off = the law alone.'],
   ['CAL_REL', 'Cal. error', '%', 'Added to the ± sent.'],
   ['COLOUR', 'Ball colour', '', 'HSV range of the ball. Click the ball in the picture to set it.'],
   ['EXPOSURE_US', 'Exposure', 'µs', 'Fixed so the colour stays the same.'],
@@ -101,13 +102,16 @@ function calValue(k, c) {
   const v = c[k];
   if (k === 'COLOUR') { const lo = c.LOWER || [], hi = c.UPPER || [];
     return `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${(lo[1] ?? 0) < 60 ? '#fff' : `hsl(${(lo[0] + hi[0])},90%,50%)`};border:1px solid #0003"></span> H ${lo[0]}–${hi[0]} S≥${lo[1]} V≥${lo[2]}`; }
+  if (k === 'CORR') return v ? 'on: ' + [4, 6, 8, 10].map(x => x + '→' + curveAt(x, v).toFixed(2)).join(' ') : 'off';
   if (v === null || v === undefined) return k === 'MM_PER_PX' ? 'from ball' : '–';
   if (k === 'CD_FROM_RE') return v ? 'yes' : 'no';
   if (k === 'CAL_REL') return (100 * v).toFixed(1) + ' %';
   return esc(v) + (CAL.find(x => x[0] === k)[2] ? ' ' + CAL.find(x => x[0] === k)[2] : '');
 }
+function curveAt(s, [g, a, b]) { const x = Math.min(Math.max(s, 2), 11) - 6; return s * (g + a * x + b * x * x); }
 function calInput(k, c) {
   const v = c[k];
+  if (k === 'CORR') return `<input id="e-CORR" value="${v ? v.join(',') : ''}" placeholder="off">`;
   if (k === 'COLOUR') return `<input id="e-LOWER" value="${(c.LOWER || []).join(',')}"> <input id="e-UPPER" value="${(c.UPPER || []).join(',')}">`;
   if (k === 'CD_FROM_RE') return `<input type="checkbox" id="e-CD_FROM_RE" ${v ? 'checked' : ''} style="width:auto">`;
   if (k === 'CAL_REL') return `<input id="e-CAL_REL" value="${v == null ? '' : +(100 * v).toFixed(2)}">`;
@@ -235,11 +239,18 @@ function render() {
   }
 
   // runs dropdown (practice)
-  if (!demo) setHTML($('runs-dd'), `<table><tr><th>run</th><th class="n">MSE sent</th><th class="n">now</th><th class="n">fit K</th><th></th></tr>` +
-    (s.runs || []).slice(0, 15).map(r => { const fit = r.fit || {};
-      return `<tr><td class="mono">${r.id}</td><td class="n">${f2((r.sent || {}).mse, 3)}</td><td class="n"><b>${f2((r.with_calibration || {}).mse, 3)}</b></td><td class="n">${f2(fit.K, 2)}</td>
+  const cv = s.curve;
+  if (!demo) setHTML($('runs-dd'), `<table><tr><th title="use this run for Fit curve">✓</th><th>run</th><th class="n">MSE sent</th><th class="n">now</th><th class="n">fit K</th><th></th></tr>` +
+    (s.runs || []).slice(0, 15).map(r => { const fit = r.fit || {}, now = (r.with_calibration || {}).mse;
+      if (!(r.id in ticked)) ticked[r.id] = !!r.vdas && now != null && now < 1;
+      return `<tr><td>${r.vdas ? `<input type="checkbox" ${ticked[r.id] ? 'checked' : ''} onchange="ticked['${r.id}']=this.checked">` : ''}</td><td class="mono">${r.id}</td><td class="n">${f2((r.sent || {}).mse, 3)}</td><td class="n"><b>${f2((r.with_calibration || {}).mse, 3)}</b></td><td class="n">${f2(fit.K, 2)}</td>
         <td>${r.vdas ? `<button class="small" onclick="act('fit',{id:'${r.id}'})">Fit</button>${fit.K ? ` <button class="small" onclick="act('applyfit',{id:'${r.id}'})">Use K</button>` : ''}` : '<span class="note">no VDAS</span>'}</td></tr>`; }).join('') +
-    `</table><div class="row"><button class="small" onclick="copyReport()">Copy report</button><a class="note" href="/report.txt" target="_blank">report.txt</a></div>`);
+    `</table><div class="row"><button class="small" onclick="act('fitcurve',{ids:Object.keys(ticked).filter(k=>ticked[k])})" title="Fit the speed curve on the ticked runs (K and the law as they are)">Fit curve on ticked runs</button>
+      ${cv ? `<button class="small" onclick="act('applycurve')">Use curve</button>` : ''}</div>` +
+    (cv ? `<div style="margin-top:6px"><b>${esc(cv.verdict)}</b> <span class="note">curve ${cv.corr.join(', ')}: ${[4, 6, 8, 10].map(x => x + '→' + curveAt(x, cv.corr).toFixed(2)).join(' ')}</span>
+      <table><tr><th>run</th><th class="n">MSE now</th><th class="n" title="with a curve fitted on the OTHER runs: what it does on a run it has not seen">unseen</th><th class="n">8–10 now</th><th class="n">8–10 unseen</th></tr>${cv.runs.map(r =>
+        `<tr><td class="mono">${r.id}</td><td class="n">${f2(r.none, 3)}</td><td class="n"><b>${f2(r.unseen, 3)}</b></td><td class="n">${f2(r.none_8_10, 3)}</td><td class="n">${f2(r.unseen_8_10, 3)}</td></tr>`).join('')}</table></div>` : '') +
+    `<div class="row"><button class="small" onclick="copyReport()">Copy report</button><a class="note" href="/report.txt" target="_blank">report.txt</a></div>`);
 }
 
 function drawChart(ch) {
