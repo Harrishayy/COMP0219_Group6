@@ -199,7 +199,7 @@ function render() {
   $('v-camera').textContent = f2(L.camera); $('v-sigma').textContent = L.sigma != null ? '± ' + f2(L.sigma) : '';
   $('v-tunnel').textContent = f2(L.tunnel); $('v-mse').textContent = L.score && L.score.n ? f2(L.score.mse, 3) : '–';
   const tick = ok => ok === true ? '<span class="tick-ok">✓</span>' : ok === false ? '<span class="tick-bad">✗</span>' : '<span class="tick-wait">…</span>';
-  const rows = !tracking ? [] : [
+  const rows = !tracking || setup ? [] : [
     [L.lost_pct == null ? null : L.lost_pct < 5, 'Ball found ' + (L.lost_pct == null ? '–' : 100 - L.lost_pct) + ' %'],
     [z ? (z.state === 'ok' ? true : z.state === 'moved' ? false : null) : null, 'Zero ' + (z ? z.text : 'waiting')],
     [L.edge_pct == null ? null : L.edge_pct === 0, 'Ball inside the picture' + (L.edge_pct ? ' (edge ' + L.edge_pct + ' %)' : '')],
