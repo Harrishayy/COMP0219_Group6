@@ -49,14 +49,41 @@
   #toast { position:fixed; right:16px; bottom:16px; background:#222; color:#fff; padding:10px 14px; border-radius:6px;
            max-width:520px; display:none; }
   .hide { display:none !important; }
+  #steps { display:grid; grid-template-columns: repeat(5, 1fr); gap:8px; padding:10px 16px 0; }
+  #steps div { background:#fff; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; color:var(--mute); }
+  #steps b { color:var(--ink); } #steps b.h { display:block; font-size:14px; }
+  #steps div.on { border:2px solid var(--rec); background:#eef3fd; color:var(--ink); }
+  #steps div.done b.h::after { content:" ✓"; color:var(--ok); }
+  button.zero { background:#fff7e0; border-color:#b26a00; }
+  #zero { display:flex; gap:10px; align-items:center; margin:6px 0; padding:6px 8px; border-radius:6px; background:#f6f6f3; }
+  #zero.ok { background:#e8f5ec; } #zero.moved, #zero.hint { background:#fdecea; } #zero.measuring { background:#fff7e0; }
+  #zero .txt { flex:1; }
+  table.caltab td { padding:5px 6px; } table.caltab .lab { font-weight:700; }
+  table.caltab { table-layout:fixed; } table.caltab td.val { font-family: ui-monospace, monospace; font-weight:700; width:40%; }
+  table.caltab td { white-space:normal !important; }
+  table.caltab .what { color:var(--mute); font-size:12.5px; margin-top:1px; }
+  table.caltab input { width:9em; font:14px ui-monospace, monospace; padding:3px 5px; }
+  .swatch { display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:-2px; margin-right:4px; border:1px solid #0003; }
+  #versions td { font-size:13px; } #versions tr.inuse td { background:#e8f5ec; }
+  .tag { font-size:11px; padding:1px 5px; border-radius:4px; background:#eee; color:#444; white-space:nowrap; }
+  .files td:first-child { white-space:nowrap; color:var(--mute); }
+  details summary { cursor:pointer; color:var(--mute); font-size:13px; margin-top:8px; }
 </style>
 </head>
 <body>
 <div id="banner"><div class="state" id="state">…</div><div class="sub" id="sub"></div>
   <button class="go" id="b-run" onclick="act('start',{mode:'run'})" title="Tracker --record + VDAS. Fan OFF: rest 1 s, VDAS zero 5 s">Start run</button>
   <button id="b-stream" onclick="act('start',{mode:'stream'})" title="Tracker only, streaming to the laptop's logger (the demo)">Stream only</button>
+  <button class="zero" id="b-zero" onclick="act('zero')" title="Measure the ball's rest position again (1 s). Fan off, ball still.">Zero</button>
   <button id="b-view" onclick="act('start',{mode:'view'})" title="track_ball --show: the camera window, for setting up">Camera view</button>
   <button class="stop" id="b-stop" onclick="act('stop')">Stop</button>
+</div>
+<div id="steps">
+  <div id="s1"><b class="h">1 · Set up</b>Camera view: the mask shows the ball as one solid white disc, nothing else. Turn the focus ring for the smallest “edge” px. Hold the ball out: it must stay in the picture. Q closes it.</div>
+  <div id="s2"><b class="h">2 · Start</b>Fan OFF, ball still. <i>Stream only</i> sends to the laptop’s logger (the demo); <i>Start run</i> also records the VDAS here. Its first second sets the zero.</div>
+  <div id="s3"><b class="h">3 · Zero</b>Ball still, fan off, but the speed isn’t ~0? Press <b>Zero</b> (1 s). Do it before each run, and whenever the ball has been knocked.</div>
+  <div id="s4"><b class="h">4 · Log</b>Start the laptop’s Wind Tunnel Logger, then the fan. Watch camera vs tunnel live below.</div>
+  <div id="s5"><b class="h">5 · Stop &amp; files</b>Stop saves everything read-only in the runs folder (see <i>Saved files</i>). The run is scored in <i>Runs</i>.</div>
 </div>
 <div id="tabs"><button class="on" id="t-main" onclick="tab('main')">Session</button>
   <button id="t-report" onclick="tab('report')">Report (text)</button>
@@ -72,6 +99,8 @@
         <div><b id="v-diff">–</b><span>camera − tunnel</span></div>
         <div><b id="v-mse">–</b><span>run MSE (2–10)</span></div>
       </div>
+      <div id="zero" class="hide"><span class="txt" id="zero-text"></span>
+        <button class="zero" id="b-zero2" onclick="act('zero')">Zero now</button></div>
       <div class="note mono" id="v-line"></div>
       <canvas id="chart" width="900" height="220"></canvas>
       <div class="note">black: tunnel (VDAS) · blue: camera as sent · red: ball at the image edge (speed wrong there) · last 60 s</div>
@@ -88,18 +117,37 @@
   </div>
   <div style="display:grid;gap:12px;align-content:start">
     <section>
-      <h2>Calibration <span class="note" id="cal-file" style="text-transform:none;letter-spacing:0"></span></h2>
-      <div id="cal" class="calgrid"></div>
-      <div class="note" id="cal-git"></div>
-      <div class="note">In use by the tracker: <span class="mono" id="cal-using">–</span></div>
-      <div class="row"><input class="cal" id="cal-text" placeholder='k=10.8 mm_per_px=0.155 note="run 2 fit"'
-        onkeydown="if(event.key==='Enter')setcal()"></div>
-      <div class="row"><button onclick="setcal()">Apply</button><button onclick="act('undo')">Undo last change</button>
-        <span class="note">Keys: k arm_mm mm_per_px beta cd_from_re cal_rel lower upper note. A running tracker uses it within 1 s.</span></div>
+      <h2>Calibration in use <span class="note" id="cal-file" style="text-transform:none;letter-spacing:0"></span></h2>
+      <div id="cal-note" style="margin-bottom:6px"></div>
+      <table class="caltab"><tbody id="cal"></tbody></table>
+      <div id="cal-edit" class="hide">
+        <div class="row"><input class="cal" id="cal-why" placeholder="Why? e.g. fit of run 20261211_101500 (required)"></div>
+        <div class="row"><button class="go" onclick="saveEdit()">Save as a new calibration</button><button onclick="editCal(false)">Cancel</button></div>
+      </div>
+      <div class="row" id="cal-buttons"><button onclick="editCal(true)">Edit values</button>
+        <button onclick="act('undo')">Undo last change</button>
+        <span class="note">A running tracker takes a change within 1 s. Old versions stay below.</span></div>
+      <div class="note" id="cal-git" style="margin-top:6px"></div>
+      <div class="note">The tracker is using: <span class="mono" id="cal-using">–</span></div>
+      <details><summary>Type a change instead (k=10.8 mm_per_px=0.155 note="…")</summary>
+        <div class="row"><input class="cal" id="cal-text" placeholder='k=10.8 mm_per_px=0.155 note="run 2 fit"'
+          onkeydown="if(event.key==='Enter')setcal()"><button onclick="setcal()">Apply</button></div></details>
+    </section>
+    <section>
+      <h2>Calibration versions <span class="note" style="text-transform:none;letter-spacing:0">— newest first; “Use this” puts one back (and can be undone)</span></h2>
+      <table><tbody id="versions"></tbody></table>
+      <button class="small hide" id="more-versions" onclick="showAllVersions=!showAllVersions;render()" style="margin-top:6px"></button>
     </section>
     <section>
       <h2>Last run</h2>
       <div id="last" class="note">none yet</div>
+    </section>
+    <section>
+      <h2>Saved files</h2>
+      <div class="note">Every run is saved read-only (never overwritten or deleted) in<br><b class="mono" id="runs-dir"></b></div>
+      <table class="files" style="margin-top:6px"><tbody id="files"></tbody></table>
+      <div class="note" style="margin-top:6px">frames_… = every camera frame (time, ball position, speed sent) · run_…_aligned = the tunnel’s VDAS ·
+        video_… = what the camera saw · session_… = the run’s record and report. The laptop’s logger saves its own CSV on the laptop.</div>
     </section>
     <section>
       <h2>Ready? <button class="small" onclick="act('check')">Check again</button></h2>
@@ -118,7 +166,63 @@
 <div id="toast"></div>
 
 <script>
-let S = null, view = 'main';
+let S = null, view = 'main', editing = false, showAllVersions = false;
+// The calibration's values, in words: [key, name, unit, what it means]
+const CAL = [
+  ['K', 'Speed scale', 'm/s', 'Sets how fast the wind is for a given tilt: every speed is proportional to it. A tunnel run fits it (Runs → Fit → Use K).'],
+  ['ARM_MM', 'Arm length', 'mm', 'Hinge to the centre of the ball. Measure with a ruler.'],
+  ['MM_PER_PX', 'Pixel size', 'mm / pixel', 'How many mm one camera pixel covers where the ball swings (tap_test.py measures it). Empty = worked out from the ball’s width (approximate).'],
+  ['BETA', 'Straw + hub drag', '× the ball’s', 'Drag of the straw and the hub compared with the ball’s. From the CAD model.'],
+  ['CD_FROM_RE', 'Ball drag follows speed', 'yes / no', 'Use a sphere’s drag curve (Cd 0.39 at 2 m/s up to 0.47 at 10 m/s) instead of a fixed Cd.'],
+  ['CAL_REL', 'Calibration error', '% of speed', 'Added to the ± sent with each speed.'],
+  ['COLOUR', 'Ball colour', 'HSV range', 'Which pixels count as the ball: hue (colour), saturation (how strong) and brightness.'],
+  ['EXPOSURE_US', 'Exposure', 'µs', 'How long each frame collects light. Fixed so the colour stays the same; 8000 µs is the most at 120 fps.'],
+  ['GAIN', 'Camera gain', '×', 'Brightness boost. Higher = brighter but noisier.'],
+];
+const calName = k => (CAL.find(c => c[0] === k) || [k, k])[1];
+function calValue(k, c) {
+  const v = c[k];
+  if (k === 'COLOUR') {
+    const lo = c.LOWER || [], hi = c.UPPER || [], h = ((lo[0] ?? 0) + (hi[0] ?? 0)) / 2 * 2;
+    return `<span class="swatch" style="background:${(lo[1] ?? 0) < 60 ? '#fff' : `hsl(${h},90%,50%)`}"></span>hue ${lo[0]}–${hi[0]}, sat ≥ ${lo[1]}, bright ≥ ${lo[2]}`;
+  }
+  if (v === null || v === undefined) return k === 'MM_PER_PX' ? 'not measured (from ball width)' : '–';
+  if (k === 'CD_FROM_RE') return v ? 'yes' : 'no';
+  if (k === 'CAL_REL') return (100 * v).toFixed(1) + ' %';
+  return esc(v) + (k === 'K' ? ' m/s' : k === 'ARM_MM' ? ' mm' : k === 'MM_PER_PX' ? ' mm/px' : k === 'EXPOSURE_US' ? ' µs' : k === 'GAIN' ? '×' : '');
+}
+function calInput(k, c) {
+  const v = c[k];
+  if (k === 'COLOUR') return `<input id="e-LOWER" value="${(c.LOWER || []).join(',')}" title="lower: hue,sat,bright"> to <input id="e-UPPER" value="${(c.UPPER || []).join(',')}" title="upper: hue,sat,bright">`;
+  if (k === 'CD_FROM_RE') return `<input type="checkbox" id="e-CD_FROM_RE" ${v ? 'checked' : ''} style="width:auto">`;
+  if (k === 'CAL_REL') return `<input id="e-CAL_REL" value="${v == null ? '' : +(100 * v).toFixed(2)}"> %`;
+  return `<input id="e-${k}" value="${v == null ? '' : v}" placeholder="${k === 'MM_PER_PX' ? 'empty = from ball width' : ''}">`;
+}
+function editCal(on) { editing = on; render(); if (on) $('cal-why').focus(); }
+function saveEdit() {
+  const c = S.calibration, why = $('cal-why').value.trim();
+  if (!why) { toast('Say why (the note), so the version list makes sense later', true); return; }
+  const parts = [];
+  for (const [k] of CAL) {
+    if (k === 'COLOUR') { for (const kk of ['LOWER', 'UPPER']) { const t = $('e-' + kk).value.replace(/\s/g, '');
+      if (t !== (c[kk] || []).join(',')) parts.push(kk.toLowerCase() + '=' + t); } continue; }
+    let t;
+    if (k === 'CD_FROM_RE') { t = $('e-' + k).checked; if (t !== !!c[k]) parts.push('cd_from_re=' + t); continue; }
+    t = $('e-' + k).value.trim();
+    if (k === 'CAL_REL') { if (t !== '' && +t / 100 !== c[k]) parts.push('cal_rel=' + (+t / 100)); continue; }
+    if (t === '' ? c[k] != null : String(c[k]) !== t) parts.push(k.toLowerCase() + '=' + (t === '' ? 'none' : t));
+  }
+  if (!parts.length) { toast('Nothing changed', true); return; }
+  act('setcal', {text: parts.join(' ') + ' note="' + why.replace(/"/g, "'") + '"'}).then(j => {
+    if (j && j.ok) { $('cal-why').value = ''; editing = false; render(); } });
+}
+function diffText(v, older) {
+  if (!older) return '';
+  const keys = ['K','ARM_MM','MM_PER_PX','BETA','CD_FROM_RE','CAL_REL','EXPOSURE_US','GAIN'], out = [];
+  for (const k of keys) if (JSON.stringify(v[k]) !== JSON.stringify(older[k])) out.push(`${calName(k)} ${calValue(k, older)} → ${calValue(k, v)}`);
+  if (JSON.stringify([v.LOWER, v.UPPER]) !== JSON.stringify([older.LOWER, older.UPPER])) out.push('ball colour changed');
+  return out.join('; ') || 'same values';
+}
 const $ = id => document.getElementById(id);
 const f2 = (x, n=2) => (x === null || x === undefined || Number.isNaN(x)) ? '–' : Number(x).toFixed(n);
 const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -178,11 +282,60 @@ function render() {
 
   // calibration
   const cal = s.calibration || {};
-  const keys = ['K','ARM_MM','MM_PER_PX','BETA','CD_FROM_RE','CAL_REL','LOWER','UPPER','EXPOSURE_US','GAIN'];
-  $('cal').innerHTML = (cal.error ? `<div class="msg" style="grid-column:1/5">${esc(cal.error)}</div>` : '') +
-    keys.map(k => `<div class="k">${k}</div><div class="v">${esc(JSON.stringify(cal[k] ?? null))}</div>`).join('') +
-    `<div class="k">note</div><div class="v wide">${esc(cal.note)}</div><div class="k">updated</div><div class="v wide">${esc(cal.updated)}</div>`;
-  $('cal-file').textContent = s.calibration_file.split('/').slice(-2).join('/'); $('cal-git').textContent = 'git: ' + s.git;
+  if (!editing || !$('e-K')) $('cal').innerHTML = cal.error ? `<tr><td class="msg">${esc(cal.error)}</td></tr>` :
+    CAL.map(([k, name, unit, what]) => `<tr><td><span class="lab">${name}</span> <span class="tag mono">${k === 'COLOUR' ? 'LOWER / UPPER' : k}</span>
+      <div class="what">${what}</div></td><td class="val">${editing ? calInput(k, cal) : calValue(k, cal)}</td></tr>`).join('');
+  $('cal-note').innerHTML = `<b>${esc(cal.note || '')}</b> <span class="note">· saved ${esc(cal.updated || '?')}</span>`;
+  $('cal-edit').classList.toggle('hide', !editing); $('cal-buttons').classList.toggle('hide', editing);
+  $('cal-file').textContent = s.calibration_file.split('/').slice(-2).join('/');
+  $('cal-git').textContent = 'Shared with the team (git): ' + s.git;
+
+  // versions
+  const vs = s.versions || [], shown = showAllVersions ? vs : vs.slice(0, 6);
+  $('versions').innerHTML = shown.map((v, i) => {
+    const when = new Date(v.time * 1000), w = when.toLocaleDateString('en-GB', {day:'numeric', month:'short'}) + ' ' + when.toTimeString().slice(0, 5);
+    const older = vs[vs.indexOf(v) + 1];
+    return `<tr class="${v.in_use ? 'inuse' : ''}"><td class="mono" style="white-space:nowrap">${w}</td>
+      <td><span class="tag">${v.source.startsWith('git') ? 'team (' + esc(v.source) + ')' : 'changed here'}</span></td>
+      <td><b>${esc(v.what)}</b><div class="note">${diffText(v.values, older && older.values)}</div>
+        <div class="note">K ${esc(v.values.K)} · arm ${esc(v.values.ARM_MM)} mm · pixel ${v.values.MM_PER_PX ?? 'from ball'}${v.values.note ? ' · ' + esc(String(v.values.note).slice(0, 90)) : ''}</div></td>
+      <td>${v.in_use ? '<b style="color:var(--ok)">IN USE</b>' : `<button class="small" onclick="act('restore',{id:'${v.id}'})">Use this</button>`}</td></tr>`;
+  }).join('') || '<tr><td class="note">no versions yet</td></tr>';
+  $('more-versions').classList.toggle('hide', vs.length <= 6);
+  $('more-versions').textContent = showAllVersions ? 'Show fewer' : `Show all ${vs.length}`;
+
+  // zero
+  const tracking = ['starting','recording'].includes(s.state), lv0 = s.live || {};
+  $('b-zero').disabled = $('b-zero2').disabled = !tracking || s.fake;
+  const z = s.zero, zb = $('zero');
+  zb.classList.toggle('hide', !tracking);
+  if (z) {
+    let cls = z.state, text = (z.state === 'ok' ? '✓ ' : z.state === 'moved' ? '⚠ ' : '… ') + 'Zero: ' + z.text + (z.at ? ' (' + z.at + ')' : '');
+    if (z.state === 'ok' && lv0.still && lv0.camera > 0.5 && !(lv0.tunnel > 0.5)) {
+      cls = 'hint'; text = `⚠ The ball looks still but reads ${f2(lv0.camera)} m/s: with the fan off, press Zero.`; }
+    zb.className = cls; $('zero-text').textContent = text;
+  }
+
+  // steps: which one we're on
+  const zeroOk = z && z.state === 'ok', st = ['s1','s2','s3','s4','s5'];
+  let on = 's1';
+  if (s.state === 'idle') on = s.last ? 's5' : 's2';
+  if (s.run && s.run.mode === 'view') on = 's1';
+  else if (s.state === 'starting' || (tracking && z && z.state !== 'ok')) on = 's3';
+  else if (s.state === 'recording') on = 's4';
+  if (s.state === 'stopping') on = 's5';
+  st.forEach((id, i) => { $(id).classList.toggle('on', id === on); $(id).classList.toggle('done', i < st.indexOf(on) && tracking); });
+
+  // saved files
+  $('runs-dir').textContent = s.runs_dir || '';
+  const Lf = s.last, files = [];
+  if (Lf) {
+    files.push(['run', Lf.id + ' (' + Lf.mode + ')']);
+    for (const [k, label] of [['frames','camera frames'],['vdas','tunnel (VDAS)'],['video','video'],['student','for ./aircam fit'],['manifest','run record'],['report','report']])
+      if (Lf[k]) files.push([label, Lf[k].split('/').pop()]);
+  }
+  $('files').innerHTML = files.length ? files.map(([a, b]) => `<tr><td>${a}</td><td class="mono">${esc(b)}</td></tr>`).join('') :
+    '<tr><td colspan="2" class="note">no run saved since the console started; older runs are in the Runs table</td></tr>';
 
   // live
   const lv = s.live || {};

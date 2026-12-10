@@ -229,6 +229,82 @@ class Session:
                                 "after": json.loads(self.cal_path.read_text()),
                                 "run": self.run["id"] if self.run and self.state == "recording" else None}) + "\n")
 
+    def versions(self):
+        """Every calibration there has been, newest first: the ones committed in git (shared by the team) and every
+        change made here (calibration_history.jsonl). Each has an id that restore() takes."""
+        try:
+            key = (self.history.stat().st_mtime, self.cal_path.stat().st_mtime, self._git_head())
+        except OSError:
+            key = None
+        if key is not None and key == getattr(self, "_versions_key", None):
+            return self._versions
+        out = []
+        entries = [json.loads(e) for e in self.history.read_text().splitlines() if e.strip()] \
+            if self.history.exists() else []
+        if entries and entries[0].get("before"):
+            out.append({"id": f"h{entries[0]['time']:.3f}b", "time": entries[0]["time"] - 1e-3, "source": "here",
+                        "what": "as it was before the first change here", "values": entries[0]["before"]})
+        for e in entries:
+            what = {"undo": "undo of: " + str(e.get("set", "")), "restore": str(e.get("set", "")),
+                    "fit": "fit: " + str(e.get("set", ""))}.get(e.get("why"), str(e.get("set", "")))
+            out.append({"id": f"h{e['time']:.3f}", "time": e["time"], "source": "here", "what": what,
+                        "run": e.get("run"), "values": e.get("after") or {}})
+        for v in self._git_versions():
+            out.append(v)
+        out.sort(key=lambda v: v["time"], reverse=True)
+        current = self.calibration()
+        for v in out:
+            v["in_use"] = all(v["values"].get(k) == current.get(k) for k in tb.CALIBRATED)
+        self._versions_key, self._versions = key, out[:40]
+        return self._versions
+
+    def _git_head(self):
+        try:
+            r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True, timeout=3)
+            return r.stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+
+    def _git_versions(self):
+        """calibration.json as each commit left it (only for the repo's own file, not a copy)."""
+        if self.cal_path.resolve() != (HERE / "calibration.json").resolve():
+            return []
+        try:
+            log = subprocess.run(["git", "log", "-n", "25", "--format=%H%x09%at%x09%s", "--", "calibration.json"],
+                                 cwd=HERE, capture_output=True, text=True, timeout=5).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            return []
+        out = []
+        for line in log.splitlines():
+            sha, at, subject = line.split("\t", 2)
+            try:
+                text = subprocess.run(["git", "show", f"{sha}:./calibration.json"], cwd=HERE, capture_output=True,
+                                      text=True, timeout=5).stdout
+                values = json.loads(text)
+            except (OSError, subprocess.TimeoutExpired, ValueError):
+                continue
+            out.append({"id": "g" + sha[:10], "time": float(at), "source": "git " + sha[:7], "what": subject,
+                        "values": values})
+        return out
+
+    def restore(self, vid):
+        """Make an earlier calibration the one in use. Logged like any change, so it can be undone too."""
+        v = next((v for v in self.versions() if v["id"] == vid), None)
+        if v is None:
+            raise ValueError(f"no calibration version {vid}")
+        before = self.cal_path.read_text()
+        new = json.loads(before)
+        new.update({k: v["values"][k] for k in tb.CALIBRATED if k in v["values"]})
+        when = time.strftime("%d %b %H:%M", time.localtime(v["time"]))
+        new["note"] = f"Restored the version of {when} ({v['source']}). " + str(v["values"].get("note", ""))
+        new["updated"] = time.strftime("%Y-%m-%d %H:%M")
+        tb.write_calibration(new, self.cal_path)
+        with open(self.history, "a") as f:
+            f.write(json.dumps({"time": time.time(), "why": "restore", "set": f"restore the version of {when} "
+                                f"({v['source']})", "before": json.loads(before), "after": new,
+                                "run": self.run["id"] if self.run and self.state == "recording" else None}) + "\n")
+        return new
+
     def git_status(self):
         """Whether calibration.json differs from the last commit (so it still needs committing)."""
         if time.time() - self.git_at < 10:
@@ -358,6 +434,41 @@ class Session:
             if mode != "run":
                 self.vdas = None
 
+    def zero(self):
+        """The Zero button: the running tracker measures the ball's rest position again (1 s, fan off, ball still)."""
+        with self.lock:
+            if self.state not in ("starting", "recording") or not self.tracker or not self.tracker.alive():
+                raise ValueError("nothing is tracking: press Stream only, Start run or Camera view first")
+            if self.fake:
+                raise ValueError("the fake tracker replays a recording: Zero works with the camera")
+            os.kill(self.tracker.p.pid, signal.SIGUSR1)
+            self.run.setdefault("zeros", []).append(time.time())
+
+    def zero_state(self):
+        """What the tracker last said about its rest position: measuring, zeroed, or not still."""
+        t = self.tracker
+        if not t:
+            return None
+        m = t.find(r"Zero: measuring|NOT STILL: the ball moved ([0-9.]+) mm|Zeroed: the ball stayed within ([0-9.]+) mm")
+        run = self.run or {}
+        if not m:               # not said yet, or scrolled out of the last 500 lines: what it said last
+            return run.get("zero_state") or {"state": "measuring",
+                                              "text": "measuring the rest position (1 s): fan off, ball still"}
+        if m.group(0).startswith("Zero:"):
+            z = {"state": "measuring", "text": "measuring the rest position (1 s): fan off, ball still"}
+        elif m.group(1):
+            z = {"state": "moved", "text": f"the ball moved {m.group(1)} mm while it was zeroed: with the fan off "
+                                           "and the ball still, press Zero again"}
+        else:
+            rest = run.get("rest")
+            where = f" at ({rest[0]:.0f}, {rest[1]:.0f}) px" if rest else ""
+            z = {"state": "ok", "text": f"zeroed{where}: the ball stayed within {m.group(2)} mm",
+                 "at": time.strftime("%H:%M:%S")}
+            if (run.get("zero_state") or {}).get("state") == "ok":
+                z["at"] = run["zero_state"].get("at")    # same zero as before: keep its time
+        run["zero_state"] = z
+        return z
+
     def stop(self):
         with self.lock:
             if self.state not in ("starting", "recording", "failed"):
@@ -410,6 +521,8 @@ class Session:
         report = unique(self.runs_dir / f"session_{run['id']}_report.txt")
         with open(report, "x") as f:
             f.write(self.report())
+        with self.lock:
+            self.last_result["report"] = str(report)
         lock([manifest, report], immutable=not self.fake)
 
     def kill_others(self):
@@ -503,6 +616,8 @@ class Session:
             out["edge_pct"] = round(100 * sum(1 for i in range(a, len(f.t)) if not math.isnan(f.x[i])
                                               and rf.at_edge(f.x[i], f.y[i], f.r[i])) / n)
             out["using"] = f.settings
+            last = [v for v in f.v[a:] if not math.isnan(v)]
+            out["still"] = len(last) > 20 and float(np.std(last)) < 0.05     # steady reading: the ball isn't moving
         out["disk_gb"] = round(shutil.disk_usage(self.runs_dir).free / 1e9, 1)
         scored = [(t, cam - tun) for t, tun, cam in self.paired if rf.SCORED[0] <= tun <= rf.SCORED[1]]
         out["score"] = summary([e for _, e in scored])
@@ -653,13 +768,16 @@ class Session:
                 "calibration": cal, "calibration_file": str(self.cal_path), "git": self.git_status(),
                 "run": None if not run else {k: run.get(k) for k in ("id", "mode", "frames", "vdas", "vdas_zero",
                                                                       "rest", "ball_px", "setup_check")},
-                "elapsed": elapsed,
+                "elapsed": elapsed, "runs_dir": str(self.runs_dir),
+                "zero": self.zero_state() if run else None,
+                "versions": self.versions(),
                 "tracker_tail": self.tracker.tail(6) if self.tracker else [],
                 "vdas_tail": self.vdas.tail(3) if self.vdas else [],
                 "live": self.live_status() if run else None,
                 "last": None if not self.last_result else {
                     k: self.last_result.get(k) for k in ("id", "mode", "result", "manifest", "frames", "vdas",
-                                                         "video", "tracker_tail", "locked")},
+                                                         "video", "student", "report", "logs", "tracker_tail",
+                                                         "locked")},
                 "runs": self.table[:12],
             }
 
@@ -843,6 +961,11 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("no fit for that run")
                 out = {"ok": True, "calibration": s.set_calibration(
                     f"{fitr['set']} note=\"fit of run {body.get('id')}: MSE {fitr['mse']}\"", why="fit")}
+            elif action == "zero":
+                s.zero()
+                out = {"ok": True}
+            elif action == "restore":
+                out = {"ok": True, "calibration": s.restore(body.get("id"))}
             elif action == "undo":
                 s.undo()
                 out = {"ok": True}
@@ -906,6 +1029,7 @@ def fake_child(a):
               "421 mm from the camera; its edge is 21.3 px wide (smaller = sharper).")
         print("  Set-up matches the reference of 2026-12-09 16:20: same place, distance, focus and camera settings.")
         print(f"  1 px = {meta['mm_per_px']:.3f} mm (this run's ball width). Tracking.")
+        print("  Zeroed: the ball stayed within 0.3 mm while the rest was measured.")
         out = runs / f"frames_{stamp}.csv"
         print(f"Recording every frame to {out}")
     else:
