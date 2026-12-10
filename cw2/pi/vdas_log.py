@@ -5,6 +5,7 @@ Calibrate with no laptop: everything is on the Pi's clock, so the frames and the
 
     python3 track_ball.py --record          # terminal 1, fan off
     python3 -u vdas_log.py                  # terminal 2, fan off: zeroes 5 s, then records
+    python3 live_compare.py                 # terminal 3: the camera against the tunnel, live
     ... run the demo protocol (both orders), then Ctrl+C both (or pkill -f vdas_log) ...
     python3 vdas_log.py --pair              # pairs the newest VDAS run with the newest frames file, prints the fit
 

@@ -142,6 +142,9 @@ def cmd_fit(a):
     if frames:                                     # track_ball.py --record wrote down what it ran with
         m = frames["meta"]
         k, arm = m["K"], m["ARM_MM"]
+        if a.mm_per_px:                            # the shifts again, at a measured scale (MM_PER_PX)
+            frames["d"] = np.hypot(frames["x"] - m["rest_x"], frames["y"] - m["rest_y"]) * a.mm_per_px
+            print(f"shifts rescaled to {a.mm_per_px:g} mm/px (the run used {m['mm_per_px']:g})")
         shape = {"beta": m.get("BETA", 0.0), "cd_re": bool(m.get("CD_RE", 0)), "cd_ref": m.get("CD_REF", 0.47),
                  "ball_mm": m.get("BALL_MM", 40.0)}
     if k is None or arm is None:
@@ -185,10 +188,13 @@ def cmd_fit(a):
         out = Path(a.frames).with_name(Path(a.frames).stem + "_matched.csv")
         n = fit.write_matched(out, t_gt, v_gt, t_d, frames, r["shift"], new)
         print(f"matched    {n} frames, each beside the true speed: {out}")
-        print(f"in pi/track_ball.py, then pull it on the Pi:\n    K = {new.k:.3f}\n    ARM_MM = {new.arm_mm:.1f}")
+        scale = f" mm_per_px={a.mm_per_px:g}" if a.mm_per_px else ""
+        print(f"to use it (cw2/pi, then commit and git pull on the Pi):\n    python3 track_ball.py --set "
+              f"k={new.k:.3f} arm_mm={new.arm_mm:.1f}{scale} note=\"fit of {Path(a.aligned[0]).name}\"")
     else:
         print(f"on the Pi:  aircam {target} set k={new.k:.4f} arm={new.arm_mm:.2f}"
-              + (f"   (track_ball.py: K = {new.k:.3f}, ARM_MM = {new.arm_mm:.1f})" if target == "real" else ""))
+              + (f"\nor for track_ball.py:  python3 track_ball.py --set k={new.k:.3f} arm_mm={new.arm_mm:.1f}"
+                 if target == "real" else ""))
 
 
 def _sim_cfg(a):
@@ -273,6 +279,8 @@ def main(argv=None):
     p.add_argument("--k", type=float, help="the k the run used (the simulator's runs record it)")
     p.add_argument("--arm", type=float, help="the arm the run used")
     p.add_argument("--pin-arm", action="store_true", help="keep the arm, fit k only")
+    p.add_argument("--mm-per-px", type=float, help="with --frames: recompute the shifts at this scale (the measured "
+                                                    "MM_PER_PX) instead of the one the run used")
     p.add_argument("--beta", type=float, help="the run's straw drag β (track_ball.py's BETA; a frames file has it)")
     p.add_argument("--cd-re", action="store_true", help="the run followed the sphere's drag curve (CD_FROM_RE)")
     p.set_defaults(fn_=cmd_fit)
