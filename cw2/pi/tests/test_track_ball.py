@@ -11,9 +11,10 @@ WHITE = (235, 235, 235)
 
 
 @pytest.fixture
-def orange(monkeypatch):
-    monkeypatch.setattr(track_ball, "LOWER", (5, 100, 100))
-    monkeypatch.setattr(track_ball, "UPPER", (25, 255, 255))
+def white(monkeypatch):
+    """The range the white ball used until 10 Dec 2026 (calibration.json now holds the orange ball's)."""
+    monkeypatch.setattr(track_ball, "LOWER", (0, 0, 95))
+    monkeypatch.setattr(track_ball, "UPPER", (179, 70, 255))
 
 
 def frame_with_ball(x, y, r, colour=ORANGE, seed=0):
@@ -25,17 +26,17 @@ def frame_with_ball(x, y, r, colour=ORANGE, seed=0):
 
 
 @pytest.mark.parametrize("x,y,r", [(412.3, 287.6, 30.0), (900.8, 640.2, 18.0), (60.5, 930.25, 24.0)])
-def test_finds_an_orange_ball_where_it_is(orange, x, y, r):
+def test_finds_an_orange_ball_with_the_default_range(x, y, r):
     bx, by, br = track_ball.find_ball(frame_with_ball(x, y, r))
     assert abs(bx - x) < 0.3 and abs(by - y) < 0.3
     assert abs(br - r) < 1.5
 
 
-def test_no_ball_is_none(orange):
+def test_no_ball_is_none():
     assert track_ball.find_ball(frame_with_ball(-100, -100, 20)) is None
 
 
-def test_takes_the_ball_not_a_smaller_speck(orange):
+def test_takes_the_ball_not_a_smaller_speck():
     img = frame_with_ball(500, 400, 25)
     cv2.circle(img, (200, 200), 6, ORANGE, -1)
     bx, by, _ = track_ball.find_ball(img)
@@ -43,14 +44,18 @@ def test_takes_the_ball_not_a_smaller_speck(orange):
 
 
 @pytest.mark.parametrize("x,y,r", [(700.4, 300.7, 22.0), (412.3, 287.6, 30.0)])
-def test_finds_a_white_ball_with_the_default_range(x, y, r):
+def test_finds_a_white_ball_with_the_white_range(white, x, y, r):
     bx, by, br = track_ball.find_ball(frame_with_ball(x, y, r, colour=WHITE))
     assert abs(bx - x) < 0.3 and abs(by - y) < 0.3
     assert abs(br - r) < 1.5
 
 
-def test_white_range_ignores_an_orange_ball():
+def test_white_range_ignores_an_orange_ball(white):
     assert track_ball.find_ball(frame_with_ball(500, 400, 25, colour=ORANGE)) is None
+
+
+def test_default_range_ignores_a_white_ball():
+    assert track_ball.find_ball(frame_with_ball(500, 400, 25, colour=WHITE)) is None
 
 
 def test_edge_width_grows_as_the_focus_goes():
@@ -255,7 +260,7 @@ def test_the_tracker_itself_records_every_frame_with_a_stand_in_camera(tmp_path,
     import types
     from aircam import fit
     boot = time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
-    at_rest, moved = frame_with_ball(500, 600, 30, colour=WHITE), frame_with_ball(560, 600, 30, colour=WHITE)
+    at_rest, moved = frame_with_ball(500, 600, 30), frame_with_ball(560, 600, 30)
 
     class Camera:
         n = 0
@@ -290,7 +295,7 @@ def test_the_tracker_itself_records_every_frame_with_a_stand_in_camera(tmp_path,
     assert abs(fr["t"][0] - time.time()) < 60                               # on the clock that tells the time
     assert abs(fr["d"][10]) < 0.1 and abs(fr["d"][-1] - 60 * fr["meta"]["mm_per_px"]) < 0.2    # 60 px along
     assert abs(fr["v"][-1] - track_ball.speed_from_shift(fr["d"][-1])) < 0.002
-    assert fr["meta"]["K"] == track_ball.K and abs(fr["meta"]["mm_per_px"] - 40 / 60) < 0.02
+    assert fr["meta"]["K"] == track_ball.K and abs(fr["meta"]["mm_per_px"] - 40 / (2 * track_ball.find_ball(at_rest)[2])) < 0.005
 
 
 def test_line_is_speed_comma_uncertainty():
@@ -375,7 +380,7 @@ def test_a_running_tracker_takes_a_new_calibration_without_restarting(tmp_path, 
     cal = tmp_path / "calibration.json"
     shutil.copy(track_ball.CALIBRATION_FILE, cal)
     boot = time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
-    at_rest, moved = frame_with_ball(500, 600, 30, colour=WHITE), frame_with_ball(560, 600, 30, colour=WHITE)
+    at_rest, moved = frame_with_ball(500, 600, 30), frame_with_ball(560, 600, 30)
     state = {"changed": None}
 
     class Camera:
@@ -413,7 +418,7 @@ def test_a_running_tracker_takes_a_new_calibration_without_restarting(tmp_path, 
     assert len(headers) == 2 and "K=12.5" in headers[1] and "mm_per_px=0.50000" in headers[1]
     f = Frames([saved])
     f.read()
-    assert f.scale[0] == pytest.approx(40 / 60, abs=0.02) and f.scale[-1] == 0.5       # rows follow their header
+    assert f.scale[0] == pytest.approx(40 / (2 * track_ball.find_ball(at_rest)[2]), abs=0.005) and f.scale[-1] == 0.5       # rows follow their header
     assert abs(f.v[-1] - track_ball.speed_from_shift(60 * 0.5)) < 0.02               # sent with the new values
 
 

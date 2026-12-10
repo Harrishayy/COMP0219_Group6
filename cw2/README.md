@@ -72,7 +72,9 @@ cd ~/COMP0219_Group6 && git pull               # the latest code and calibration
 cd cw2/pi && python3 session.py                # the console opens in Chromium on the Pi's screen
 ```
 
-1. **Camera view** (fan off): click the ball to take its colour (the line to keep it is printed), check the whole
+1. **Camera view** (fan off): the mask (right half) should show the orange ball as one solid disc and nothing else.
+   `calibration.json` already holds its colour; only if the mask is wrong, click the lit middle of the ball to take
+   its colour again (the line to keep it is printed; a click on its shaded edge takes in the room). Check the whole
    swing stays **inside the frame** by holding the ball out to ~60° (9 Dec run 2 lost every high hold at the edge),
    press **S** to save the reference, then **Q** in that window.
 2. The banner says **READY** (green). If not, it says what isn't: fix it, or press *Stop it* for a stray tracker.
@@ -154,7 +156,7 @@ Change it on the Pi or the laptop, in `cw2/pi`:
 python3 track_ball.py --cal                                        # show it
 python3 track_ball.py --set k=10.8 note="fit of run_…_aligned"     # change values: keys in any case
 python3 track_ball.py --set mm_per_px=0.155 arm_mm=114             # several at once
-python3 track_ball.py --set lower=0,0,90 upper=179,70,255          # a list
+python3 track_ball.py --set lower=8,130,80 upper=28,255,255         # a list (the orange ball's colour)
 python3 track_ball.py --set mm_per_px=none                         # back to the ball-width scale
 python3 track_ball.py --calibration try.json                       # one run with another file (copy it first)
 ```
@@ -173,7 +175,9 @@ The order to calibrate in, after the camera is fixed and focused ([below](#keep-
 colour mask sees only the lit side of the ball, so on 9 Dec it measured 188 px for a ball ~255–275 px across: every
 shift read ~45 % too big. The pendulum's own geometry (hinge to ball, 114 mm ≈ 711–750 px) gives ~0.15 mm/px. With
 that scale and the arm held at 114 mm, run 2 fits `K` ≈ 10.8 with logger MSE 0.35 (it was 1.16 as sent). An old run
-can be refitted at a new scale: `./aircam fit … --frames … --mm-per-px 0.155 --pin-arm`.
+can be refitted at a new scale: `./aircam fit … --frames … --mm-per-px 0.155 --pin-arm`. The orange ball (since 10 Dec)
+fills its mask almost completely (99 % of its pixels pass), so its width is a much better scale than the white
+ball's was, but a measured `MM_PER_PX` is still the one to use.
 
 **What the camera's position costs.** If the camera is put back slightly differently after calibrating, from 9 Dec
 run 2 (added MSE, 2–10 m/s):

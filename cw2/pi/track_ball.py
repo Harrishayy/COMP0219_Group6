@@ -63,9 +63,9 @@ EXPOSURE_US = 8000          # [calibration.json] fixed, so the ball's colour sta
 GAIN = 16.0                 # [calibration.json] higher is brighter but noisier; with a lamp on the ball, lower both
 
 # The ball's colour in HSV (OpenCV's ranges: H 0-179, S 0-255, V 0-255). Click the ball with --show to measure it.
-LOWER = (0, 0, 95)          # [calibration.json] a white ball in the dim tunnel (V ~120, background 40-65; 9 Dec 2026)
-UPPER = (179, 70, 255)      # [calibration.json]
-# For an orange ball:  LOWER = (5, 100, 100)  and  UPPER = (25, 255, 255)
+LOWER = (8, 130, 80)        # [calibration.json] the orange ball (10 Dec 2026: H 14-23, S 143-241, V 108-179 on the Pi;
+UPPER = (28, 255, 255)      # [calibration.json]  saturation is what tells it from the background: S >= 130 drops it all)
+# The white ball used until 9 Dec:  LOWER = (0, 0, 95)  and  UPPER = (179, 70, 255)
 MIN_AREA = 50               # pixels: a smaller blob is noise, not the ball
 
 # The pendulum: speed = K * sqrt(tan(angle) / (Cd / CD_REF + BETA * cos(angle)))  (speed_from_shift() explains it).
@@ -439,8 +439,9 @@ def on_click(event, x, y, flags, param):
     h, s, v = (int(c) for c in np.median(patch, axis=0))
     if s < 60:      # white or grey: keep what is bright, whatever its hue
         LOWER, UPPER = (0, 0, max(v - 60, 0)), (179, 70, 255)
-    else:           # coloured: keep this hue, +-10
-        LOWER, UPPER = (max(h - 10, 0), max(s - 80, 40), max(v - 80, 40)), (min(h + 10, 179), 255, 255)
+    else:           # coloured: keep this hue, +-10. Saturation at least 100: a click on the ball's shaded side
+                    # once gave S 122, and S >= 42 let the whole room in (10 Dec 2026)
+        LOWER, UPPER = (max(h - 10, 0), max(s - 80, 100), max(v - 80, 40)), (min(h + 10, 179), 255, 255)
     print(f"Clicked HSV ({h}, {s}, {v}). Now LOWER = {LOWER}, UPPER = {UPPER}. To keep them:\n"
           f"  python3 track_ball.py --set lower={','.join(map(str, LOWER))} upper={','.join(map(str, UPPER))}")
 
