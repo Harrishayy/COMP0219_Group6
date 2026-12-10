@@ -617,12 +617,13 @@ class Session:
             f.write(json.dumps(run, indent=1, default=str))
         with self.lock:
             self.last_result = dict(run, manifest=str(manifest))
-            self.state, self.mode, self.tracker, self.vdas, self.live = "idle", None, None, None, None
         report = unique(self.runs_dir / f"session_{run['id']}_report.txt")
+        text = self.report()                            # before idle: whoever sees idle finds the report written
         with open(report, "x") as f:
-            f.write(self.report())
+            f.write(text)
         with self.lock:
             self.last_result["report"] = str(report)
+            self.state, self.mode, self.tracker, self.vdas, self.live = "idle", None, None, None, None
         lock([manifest, report], immutable=not self.fake)
 
     def kill_others(self):
@@ -949,7 +950,7 @@ class Session:
             L.append(f"  [{c['level']:4s}] {c['name']}: {c['text']}")
         L.append(f"CALIBRATION {Path(s['calibration_file']).name} (updated {cal.get('updated')}; {s['git']})")
         L.append("  " + "  ".join(f"{k} {cal.get(k)}" for k in ("K", "ARM_MM", "MM_PER_PX", "BETA", "CD_FROM_RE",
-                                                                "CAL_REL", "LOWER", "UPPER", "EXPOSURE_US", "GAIN")))
+                                                                "CAL_REL", "LOWER", "UPPER", "EXPOSURE_US", "GAIN", "CORR")))
         L.append(f"  note: {cal.get('note', '')}")
         if s["run"]:
             r = s["run"]
