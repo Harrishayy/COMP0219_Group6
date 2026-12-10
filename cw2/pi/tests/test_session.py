@@ -177,3 +177,14 @@ def test_confirm_ends_set_up_and_keeps_a_picked_colour_even_in_demo(console, mon
     monkeypatch.setattr(s, "stop", lambda: None)
     assert s.confirm_pick().startswith("lower=101")
     assert s.calibration()["LOWER"] == [101, 100, 40]
+
+
+def test_live_video_starts_the_camera_when_nothing_runs(console, monkeypatch):
+    s, started, stopped = console, [], []
+    monkeypatch.setattr(s, "start", lambda mode: started.append(mode))
+    monkeypatch.setattr(s, "stop", lambda: stopped.append(1))
+    s.live_video(True)
+    assert started == ["setup"]
+    s.run, s.state = {"mode": "setup"}, "recording"
+    s.live_video(False)
+    assert stopped == [1]

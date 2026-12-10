@@ -221,8 +221,13 @@ class Session:
         flag = Path(f"{PREVIEW}.on")
         if on:
             flag.touch()
-        elif flag.exists():
-            flag.unlink()                               # a switch, not data
+            if self.state == "idle":                    # nothing running: start the camera to show (nothing logged)
+                self.start("setup")
+        else:
+            if flag.exists():
+                flag.unlink()                           # a switch, not data
+            if self.run and self.run.get("mode") == "setup" and self.state in ("starting", "recording"):
+                self.stop()
 
     def set_calibration(self, text, why="typed"):
         """`k=10.8 mm_per_px=0.155 note="…"` -> calibration.json, logged in calibration_history.jsonl."""
