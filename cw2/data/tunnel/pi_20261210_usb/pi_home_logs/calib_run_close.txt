@@ -1,0 +1,36 @@
+No windows: the pictures are saved in the output folder.
+Image folder: /home/comp0219/COMP0219_Tutorials/tutorials/week07_calibration/calibration_images
+Found 8 photos (.jpg, .jpeg or .png).
+  calibration_image_00.jpg: chessboard found
+  calibration_image_01.jpg: chessboard found
+  calibration_image_02.jpg: chessboard found
+  calibration_image_03.jpg: chessboard found
+  calibration_image_04.jpg: chessboard found
+  calibration_image_05.jpg: chessboard found
+  calibration_image_06.jpg: chessboard found
+  calibration_image_07.jpg: chessboard found
+The photos with the detected corners are saved as: /home/comp0219/COMP0219_Tutorials/tutorials/week07_calibration/calibration_output/calibration_images/*_corners_detected.jpg
+The chessboard was found in 8 of 8 photos.
+Note: this is enough to test the script, but a real calibration needs the chessboard in at least 12 photos (see the shot list in the README).
+
+Camera Matrix:
+ [[2.03692094e+03 0.00000000e+00 6.62886894e+02]
+ [0.00000000e+00 2.04619773e+03 4.98796424e+02]
+ [0.00000000e+00 0.00000000e+00 1.00000000e+00]]
+
+Distortion Coefficients:
+ [[-0.44560194 -0.07284218  0.00205501 -0.00555752  0.        ]]
+
+Results saved in: /home/comp0219/COMP0219_Tutorials/tutorials/week07_calibration/calibration_output/calibration_images
+
+RMS reprojection error over all photos: 0.930 px
+  calibration_image_00.jpg: 1.065 px
+  calibration_image_01.jpg: 0.849 px
+  calibration_image_02.jpg: 0.648 px
+  calibration_image_03.jpg: 0.789 px
+  calibration_image_04.jpg: 1.130 px
+  calibration_image_05.jpg: 0.897 px
+  calibration_image_06.jpg: 0.810 px
+  calibration_image_07.jpg: 1.133 px
+
+Undistorted photo saved as: /home/comp0219/COMP0219_Tutorials/tutorials/week07_calibration/calibration_output/calibration_images/calibration_image_00_undistorted.jpg

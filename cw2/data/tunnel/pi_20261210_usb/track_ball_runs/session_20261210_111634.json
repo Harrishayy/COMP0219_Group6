@@ -1,0 +1,151 @@
+{
+ "id": "20261210_111634",
+ "mode": "run",
+ "started": 1796901394.062928,
+ "frames": "/home/comp0219/track_ball_runs/frames_20261210_111637.csv",
+ "vdas": "/home/comp0219/track_ball_runs/run_20261210_111634_aligned.csv",
+ "calibration_at_start": {
+  "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+  "updated": "2026-12-10 10:59",
+  "note": "Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)",
+  "K": 9.11,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 0.42,
+  "CD_FROM_RE": true,
+  "CAL_REL": 0.05,
+  "LOWER": [
+   8,
+   130,
+   80
+  ],
+  "UPPER": [
+   24,
+   255,
+   255
+  ],
+  "EXPOSURE_US": 8000,
+  "GAIN": 16.0
+ },
+ "logs": {
+  "tracker": "/home/comp0219/track_ball_runs/session_20261210_111634_tracker.log",
+  "vdas": "/home/comp0219/track_ball_runs/session_20261210_111634_vdas.log"
+ },
+ "vdas_zero": -0.81,
+ "setup_check": "",
+ "zero_state": {
+  "state": "ok",
+  "text": "zeroed at (710, 589) px: the ball stayed within 0.3 mm",
+  "at": "11:17:10"
+ },
+ "rest": [
+  709.7,
+  588.7
+ ],
+ "ball_px": 134.93,
+ "recording_from": 1796901399.280824,
+ "zeros": [
+  1796901429.4206793
+ ],
+ "stopped": 1796901506.8745968,
+ "tracker_tail": [
+  " 3.66 \u00b1 0.66 m/s  shift  23.4 mm  size -1.2 %  sd 0.55 m/s | 116 frames/s, skipped 2, 3.51 ms each, ball in 100 %, video dropped 3432",
+  " 3.37 \u00b1 0.17 m/s  shift  19.8 mm  size -2.3 %  sd 0.07 m/s | 120 frames/s, skipped 2, 3.48 ms each, ball in 100 %, video dropped 3474",
+  " 3.37 \u00b1 0.17 m/s  shift  19.8 mm  size -1.8 %  sd 0.01 m/s | 119 frames/s, skipped 0, 3.52 ms each, ball in 100 %, video dropped 3516",
+  " 3.35 \u00b1 0.17 m/s  shift  19.6 mm  size -1.4 %  sd 0.01 m/s | 117 frames/s, skipped 4, 3.55 ms each, ball in 100 %, video dropped 3557",
+  " 3.34 \u00b1 0.17 m/s  shift  19.4 mm  size -2.4 %  sd 0.01 m/s | 118 frames/s, skipped 2, 3.51 ms each, ball in 100 %, video dropped 3597",
+  " 2.72 \u00b1 0.23 m/s  shift  12.9 mm  size -1.2 %  sd 0.17 m/s | 118 frames/s, skipped 2, 3.51 ms each, ball in 100 %, video dropped 3638",
+  " 0.48 \u00b1 0.42 m/s  shift   0.4 mm  size -2.3 %  sd 0.42 m/s | 119 frames/s, skipped 1, 3.47 ms each, ball in 100 %, video dropped 3679",
+  " 1.12 \u00b1 0.07 m/s  shift   2.2 mm  size -1.8 %  sd 0.11 m/s | 115 frames/s, skipped 2, 3.55 ms each, ball in 100 %, video dropped 3718",
+  " 1.21 \u00b1 0.07 m/s  shift   2.5 mm  size -0.9 %  sd 0.03 m/s | 118 frames/s, skipped 5, 4.07 ms each, ball in 100 %, video dropped 3763",
+  " 1.20 \u00b1 0.13 m/s  shift   2.5 mm  size -5.2 %  sd 0.11 m/s | 118 frames/s, skipped 2, 3.72 ms each, ball in 100 %, video dropped 3805",
+  "Saved /home/comp0219/track_ball_runs/video_20261210_111637.avi: 8536 frames, 3836 dropped",
+  "Saved /home/comp0219/track_ball_runs/frames_20261210_111637.csv (read-only)"
+ ],
+ "vdas_tail": [
+  "11:18:22    2.30 m/s  dp   -3.2 Pa  n=415",
+  "11:18:23    2.64 m/s  dp   -4.2 Pa  n=419",
+  "11:18:24    2.30 m/s  dp   -3.2 Pa  n=423",
+  "11:18:25    2.64 m/s  dp   -4.2 Pa  n=427",
+  "",
+  "saved 430 samples to /home/comp0219/track_ball_runs/run_20261210_111634_aligned.csv"
+ ],
+ "video": "/home/comp0219/track_ball_runs/video_20261210_111637.avi",
+ "student": "/home/comp0219/track_ball_runs/run_20261210_111634_student.csv",
+ "result": {
+  "frames_file": "frames_20261210_111637.csv",
+  "vdas_file": "run_20261210_111634_aligned.csv",
+  "duration_s": 103.7,
+  "edge_pct": 0.0,
+  "lost_pct": 0.0,
+  "ran_with": {
+   "K": 9.11,
+   "ARM_MM": 114.0,
+   "mm_per_px": 0.29645,
+   "MM_PER_PX_SET": 0.0
+  },
+  "sent": {
+   "n": 214,
+   "mse": 1.5362029176254206,
+   "bias": -1.127048495327103,
+   "sigma": 0.5157175649581215
+  },
+  "with_calibration": {
+   "n": 214,
+   "mse": 1.5334039592204682,
+   "bias": -1.1260041750028111,
+   "sigma": 0.515284928070584
+  },
+  "calibration": {
+   "K": 9.11,
+   "ARM_MM": 114.0,
+   "MM_PER_PX": null,
+   "BETA": 0.42
+  },
+  "holds": [
+   [
+    1796901414.970637,
+    1.16,
+    0.74,
+    0.636
+   ],
+   [
+    1796901431.724955,
+    1.16,
+    0.24,
+    0.203
+   ],
+   [
+    1796901452.229446,
+    6.66,
+    5.69,
+    0.854
+   ],
+   [
+    1796901458.980631,
+    10.0,
+    7.92,
+    0.792
+   ],
+   [
+    1796901488.988189,
+    3.16,
+    1.36,
+    0.429
+   ]
+  ],
+  "fit": {
+   "K": 10.885,
+   "mse": 0.7271,
+   "bias": -0.333,
+   "sigma": 0.785,
+   "lag_s": 0.0,
+   "n": 214,
+   "arm_mm": 114.0,
+   "mm_per_px": null,
+   "set": "k=10.885"
+  }
+ },
+ "calibration_changes": [],
+ "locked": "immutable (chattr +i) and read-only"
+}

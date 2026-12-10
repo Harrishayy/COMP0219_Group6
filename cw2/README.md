@@ -212,7 +212,9 @@ scp 'comp0219@<Pi address>:track_ball_runs/*20261217*' data/tunnel/pi_20261217/
 
 Or a USB stick (`cp ~/track_ball_runs/*20261217* /media/comp0219/<stick>/`). `./aircam tunnel --fetch` copies only
 the newest frames file. Keep the `.avi` files out of git (over GitHub's size limit; `.gitignore` drops them): the
-viewer makes small MP4s in `mp4/` that are committed instead.
+viewer makes small MP4s in `mp4/` that are committed instead. The original `.avi` files are on the GitHub Release
+[`tunnel-videos-20261210`](https://github.com/Harrishayy/COMP0219_Group6/releases/tag/tunnel-videos-20261210)
+(`gh release download tunnel-videos-20261210 -D data/tunnel/videos`; check them with its `SHA256SUMS`).
 
 **Look at them:**
 
@@ -230,6 +232,7 @@ the header in `meta`, and `aircam.fit.load_run(aligned)` the truth (`t_gt`, `v_g
 | Folder | What | Notes |
 | --- | --- | --- |
 | `data/tunnel/pi_20261209_usb/` | 9 Dec, white tunnel, VDAS on the Pi | Run 1: `frames_…161431` with `run_…160815` (several frames files cover it; tracking invalid after 16:18:40, a stray click reset the colour). Run 2: `frames_…162406` with `run_…162402`. The ball leaves the frame on run 2's high holds (22 % of frames). Both used the ball-width scale (~45 % too big). The camera moved between runs. The two runs fit `K` 8.4 and 11.3 at the corrected scale: not yet a usable calibration |
+| `data/tunnel/pi_20261210_usb/` | 10 Dec, orange ball, VDAS on the Pi: everything off the Pi | `track_ball_runs/` is the Pi's folder (9 Dec files again, plus 10 Dec's sessions, logs, `calibration_history.jsonl`); `tunnel_runs_safe/` the 9 Dec safe copies; `pi_home_logs/` terminal logs. Run 1: `frames_…111428` with `run_…111425` (MSE 0.30 at CAD `K` 9.11, best `K` 8.95). Run 2: `frames_…111637` with `run_…111634` (MSE 1.54: hinge friction held the ball ~12 mm downwind at the zero; with run 1's rest, MSE 0.20 at `K` 9.11). Tap the pendulum before Zero |
 
 ## Keep the set-up the same for every run
 
