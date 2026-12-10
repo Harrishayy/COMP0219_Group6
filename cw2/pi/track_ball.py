@@ -518,6 +518,7 @@ def main():
     parser.add_argument("--record", action="store_true", help=f"save every frame's reading in {RECORD_DIR}")
     parser.add_argument("--no-video", action="store_true", help="with --record, save the frames file only, no video "
                         "(the demo: the video costs CPU and drops frames)")
+    parser.add_argument("--live", action="store_true", help="with --preview, the live picture all the time (set-up)")
     parser.add_argument("--preview", metavar="JPEG", help="save the tracking picture here: once when the rest is "
                         "measured (JPEG with _lock), and live at 10 fps while the file JPEG.on exists")
     parser.add_argument("--cal", action="store_true", help="print the calibration and stop")
@@ -568,7 +569,7 @@ def main():
         cv2.setMouseCallback("track_ball", on_click)
 
     ball = rest = setup = frames_file = video = None
-    lock_shot, live_preview = False, bool(args.preview) and os.path.exists(f"{args.preview}.on")
+    lock_shot, live_preview = False, bool(args.preview) and (args.live or os.path.exists(f"{args.preview}.on"))
     signal.signal(signal.SIGUSR2, lambda *_: pick_request.update(now=True))  # the page: the ball was clicked
     rest_samples, rest_edges, mm_per_px, shift_mm, size_pct = [], [], 0.0, 0.0, 0.0
     last_ts, n, found, skipped, proc_ms, speeds = None, 0, 0, 0, [], []
@@ -705,7 +706,7 @@ def main():
                 if found == 0:
                     print("  No ball found: check LOWER and UPPER (run with --show and click the ball).")
                 if args.preview:
-                    live_preview = os.path.exists(args.preview + ".on")      # session.py's Live video switch
+                    live_preview = args.live or os.path.exists(args.preview + ".on")   # the page's Live switch
                 if frames_file:
                     frames_file.flush()                      # so a run that is cut short loses a second at most
                 try:

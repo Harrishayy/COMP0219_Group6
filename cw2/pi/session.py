@@ -226,7 +226,8 @@ class Session:
 
     def set_calibration(self, text, why="typed"):
         """`k=10.8 mm_per_px=0.155 note="…"` -> calibration.json, logged in calibration_history.jsonl."""
-        self.locked()
+        if why != "pick":                               # a confirmed ball colour is allowed in Demo too
+            self.locked()
         pairs = shlex.split(text.replace("\n", " "))
         if not pairs:
             raise ValueError("nothing to set: type e.g. k=10.8 note=\"run 2 fit\"")
@@ -430,7 +431,8 @@ class Session:
     # ------------------------------------------------------------ runs
     def start(self, mode="run"):
         """mode: run (tracker --record + VDAS), stream (tracker --record only), demo (tracker --record, no video, the
-        picture for the page: their laptop logs), view (--show, no record)."""
+        picture for the page: their laptop logs), setup (the live picture to click the ball in, no record),
+        view (--show, no record)."""
         with self.lock:
             if self.state in ("starting", "recording", "stopping"):
                 raise ValueError(f"already {self.state}: stop first")
@@ -461,7 +463,7 @@ class Session:
                 if mode == "run":
                     self.vdas = Proc("vdas", [sys.executable, "-u", HERE / "vdas_log.py"], logs["vdas"])
                 cmd = [sys.executable, "-u", HERE / "track_ball.py", "--calibration", self.cal_path]
-                cmd += ["--show"] if mode == "view" else ["--record"]
+                cmd += ["--show"] if mode == "view" else ["--live"] if mode == "setup" else ["--record"]
                 if mode == "demo":
                     cmd += ["--no-video"]
                 if mode != "view":
@@ -504,6 +506,17 @@ class Session:
                 raise ValueError("the fake tracker replays a recording: picking works with the camera")
             Path(f"{PREVIEW}.pick").write_text(json.dumps({"fx": fx, "fy": fy}))   # a request, not data
             os.kill(self.tracker.p.pid, signal.SIGUSR2)
+
+    def confirm_pick(self):
+        """Set-up's Confirm: keep the clicked colour in calibration.json (if the ball was clicked), end set-up."""
+        with self.lock:
+            if not self.run or self.run.get("mode") != "setup":
+                raise ValueError("Confirm ends Set up: press Set up first")
+        picked = self.picked()
+        if picked:
+            self.set_calibration(f'{picked} note="ball colour picked in the page and confirmed"', why="pick")
+        self.stop()
+        return picked
 
     def picked(self):
         """The colour the last click gave, as a --set text, or None (kept: the tracker's output scrolls)."""
@@ -637,7 +650,7 @@ class Session:
         run["setup_check"] = " ".join(x.strip() for x in t.lines if "SET-UP" in x or "Set-up matches" in x
                                       or x.strip().startswith("- the"))[-300:]
         if self.state == "starting":
-            ready_t = run["frames"] or (self.mode == "view" and m)
+            ready_t = run["frames"] or (self.mode == "view" and m) or self.mode == "setup"
             ready_v = v is None or run.get("vdas_zero") is not None
             if ready_t and ready_v:
                 self.state = "recording"
@@ -1065,6 +1078,8 @@ class Handler(BaseHTTPRequestHandler):
             elif action == "livevideo":
                 s.live_video(bool(body.get("on")))
                 out = {"ok": True}
+            elif action == "confirm":
+                out = {"ok": True, "saved": s.confirm_pick()}
             elif action == "pick":
                 s.pick(body.get("fx"), body.get("fy"))
                 out = {"ok": True}

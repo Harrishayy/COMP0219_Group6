@@ -52,6 +52,8 @@
 <div id="bar">
   <span id="state">…</span><span id="sub"></span>
   <span class="seg"><button id="m-practice" onclick="act('pagemode',{mode:'practice'})" title="Calibrate: VDAS on the Pi, Fit, edit the calibration">Practice</button><button id="m-demo" onclick="act('pagemode',{mode:'demo'})" title="Hand over to their logger: stream only, calibration locked">Demo</button></span>
+  <button id="b-setup" onclick="act('start',{mode:'setup'})" title="The live camera, nothing logged: click the ball, then Confirm">Set up</button>
+  <button id="b-confirm" class="hide" onclick="act('confirm')" style="background:#e8f5ec;border-color:var(--ok)" title="Keep this ball colour and end set-up">Confirm</button>
   <button class="demo-only" id="b-demo" onclick="act('start',{mode:'demo'})" title="Fan off, ball still: the first second sets the zero">Stream to logger</button>
   <button class="practice-only" id="b-run" onclick="act('start',{mode:'run'})" title="Tracker + VDAS on the Pi. Fan off: rest 1 s, VDAS zero 5 s">Start run</button>
   <button class="practice-only" id="b-stream" onclick="act('start',{mode:'stream'})" title="Tracker only, to the laptop's logger">Stream</button>
@@ -162,9 +164,12 @@ function render() {
   // bar: what is happening, and what to do next
   let cls = 'bad', state = s.state.toUpperCase(), sub = '';
   if (s.state === 'idle') { cls = s.ready ? 'ok' : 'bad'; state = s.ready ? 'READY' : 'NOT READY';
-    sub = s.ready ? 'Fan off, ball still, then ' + (demo ? 'Stream to logger.' : 'Start run or Stream.') : s.checks.filter(c => c.level === 'bad').map(c => c.name + ': ' + c.text).join(' · '); }
-  if (s.state === 'starting') { cls = 'warn'; state = 'FAN OFF'; sub = 'Measuring the rest… If the green circle is not on the ball, click the ball.'; }
-  if (s.state === 'recording') { cls = 'rec'; const m = Math.floor(s.elapsed / 60), sec = String(Math.floor(s.elapsed % 60)).padStart(2, '0');
+    sub = s.ready ? 'Set up to check the ball, then fan off, ball still, ' + (demo ? 'Stream to logger.' : 'Start run or Stream.') : s.checks.filter(c => c.level === 'bad').map(c => c.name + ': ' + c.text).join(' · '); }
+  if (s.state === 'starting' && !(s.run && s.run.mode === 'setup')) { cls = 'warn'; state = 'FAN OFF'; sub = 'Measuring the rest… If the green circle is not on the ball, click the ball.'; }
+  const setup = s.run && s.run.mode === 'setup' && busy;
+  if (setup) { cls = 'warn'; state = 'SET UP';
+    sub = s.picked ? 'Green circle on the ball, mask one white disc? Confirm. If not, click the ball again.' : 'Click the middle of the ball in the picture. Happy with it? Confirm.'; }
+  else if (s.state === 'recording') { cls = 'rec'; const m = Math.floor(s.elapsed / 60), sec = String(Math.floor(s.elapsed % 60)).padStart(2, '0');
     state = (s.run.mode === 'run' ? 'RECORDING ' : 'STREAMING ') + m + ':' + sec;
     sub = !L.lost_pct && z && z.state === 'ok' ? (demo ? 'Locked. Their turn: tunnel zero, fan, Start Logging. Stop after their Stop & Save.' : 'Locked. Run the protocol; Stop when done.')
         : 'Not locked: click the ball in the picture (fan off, ball still).'; }
@@ -172,14 +177,15 @@ function render() {
   if (s.state === 'failed') { cls = 'bad'; state = 'FAILED'; sub = s.message + ' — press Stop.'; }
   if (s.fake) sub = '[FAKE replay] ' + sub;
   $('bar').className = cls; $('state').textContent = state; $('sub').textContent = sub;
-  $('b-run').disabled = $('b-stream').disabled = $('b-demo').disabled = busy || s.state === 'failed' || !s.ready;
+  $('b-run').disabled = $('b-stream').disabled = $('b-demo').disabled = $('b-setup').disabled = busy || s.state === 'failed' || !s.ready;
+  $('b-confirm').classList.toggle('hide', !setup); $('b-setup').classList.toggle('hide', setup);
   $('b-stop').disabled = !(busy || s.state === 'failed') || s.state === 'stopping';
   $('b-zero').disabled = !tracking || s.fake;
   if (document.activeElement !== $('live-sw')) $('live-sw').checked = !!s.live_video;
 
   // picture: live while setting up or with Live on, else the one taken at the zero
   const fresh = tracking && s.preview_at && Date.now() / 1000 - s.preview_at < 3;
-  const live = fresh && (s.live_video || !s.lock_shot || (z && z.state !== 'ok'));
+  const live = fresh && (setup || s.live_video || !s.lock_shot || (z && z.state !== 'ok'));
   const src = live ? 'live' : s.lock_shot ? '/preview_lock.jpg?' + s.lock_shot : '';
   const pic = $('pic');
   if (pic.dataset.src !== src) { pic.dataset.src = src; if (src && src !== 'live') pic.src = src; }
@@ -202,7 +208,7 @@ function render() {
   ];
   if (tracking && z && z.state === 'ok' && L.still && L.camera > 0.5 && !(L.tunnel > 0.5))
     rows.push([false, `Still but reads ${f2(L.camera)} m/s: tap the pendulum, then Zero`]);
-  if (s.picked && !demo) rows.push([null, `Colour picked for this run. <button class="small" onclick="act('setcal',{text:'${s.picked} note=&quot;picked in the page&quot;'})">Keep it</button>`]);
+  if (s.picked && !demo && !setup) rows.push([null, `Colour picked for this run. <button class="small" onclick="act('setcal',{text:'${s.picked} note=&quot;picked in the page&quot;'})">Keep it</button>`]);
   $('checks').innerHTML = rows.map(([ok, t]) => `<tr><td>${tick(ok)}</td><td>${t}</td></tr>`).join('');
   $('tail').textContent = (s.tracker_tail || []).slice(-1)[0] || '';
   drawChart(L.chart);
