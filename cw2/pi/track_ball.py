@@ -63,8 +63,8 @@ EXPOSURE_US = 8000          # [calibration.json] fixed, so the ball's colour sta
 GAIN = 16.0                 # [calibration.json] higher is brighter but noisier; with a lamp on the ball, lower both
 
 # The ball's colour in HSV (OpenCV's ranges: H 0-179, S 0-255, V 0-255). Click the ball with --show to measure it.
-LOWER = (8, 130, 80)        # [calibration.json] the orange ball (10 Dec 2026: H 14-23, S 143-241, V 108-179 on the Pi;
-UPPER = (28, 255, 255)      # [calibration.json]  saturation is what tells it from the background: S >= 130 drops it all)
+LOWER = (8, 130, 80)        # [calibration.json] the orange ball (10 Dec 2026: H 14-24, S 143-241, V 108-179 on the Pi;
+UPPER = (24, 255, 255)      # [calibration.json]  S >= 130 drops a grey room, H <= 24 a yellow wall or window (H 24-28))
 # The white ball used until 9 Dec:  LOWER = (0, 0, 95)  and  UPPER = (179, 70, 255)
 MIN_AREA = 50               # pixels: a smaller blob is noise, not the ball
 

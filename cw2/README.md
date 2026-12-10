@@ -156,7 +156,7 @@ Change it on the Pi or the laptop, in `cw2/pi`:
 python3 track_ball.py --cal                                        # show it
 python3 track_ball.py --set k=10.8 note="fit of run_…_aligned"     # change values: keys in any case
 python3 track_ball.py --set mm_per_px=0.155 arm_mm=114             # several at once
-python3 track_ball.py --set lower=8,130,80 upper=28,255,255         # a list (the orange ball's colour)
+python3 track_ball.py --set lower=8,130,80 upper=24,255,255         # a list (the orange ball's colour)
 python3 track_ball.py --set mm_per_px=none                         # back to the ball-width scale
 python3 track_ball.py --calibration try.json                       # one run with another file (copy it first)
 ```
