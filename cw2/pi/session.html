@@ -51,7 +51,7 @@
 <body>
 <div id="bar">
   <span id="state">…</span><span id="sub"></span>
-  <span class="seg"><button id="m-practice" onclick="act('pagemode',{mode:'practice'})" title="Calibrate: VDAS on the Pi, Fit, edit the calibration">Practice</button><button id="m-demo" onclick="act('pagemode',{mode:'demo'})" title="Hand over to their logger: stream only, calibration locked">Demo</button></span>
+  <span class="seg"><button id="m-practice" onclick="act('pagemode',{mode:'practice'})" title="Calibrate: VDAS on the Pi, Fit, edit the calibration">Practice</button><button id="m-demo" onclick="act('pagemode',{mode:'demo'})" title="The assessed run: their laptop logs and scores; stream only, calibration locked">Final run demo</button></span>
   <button id="b-setup" onclick="act('start',{mode:'setup'})" title="The live camera, nothing logged: click the ball, then Confirm">Set up</button>
   <button id="b-confirm" class="hide" onclick="act('confirm')" style="background:#e8f5ec;border-color:var(--ok)" title="Keep this ball colour and end set-up">Confirm</button>
   <button class="demo-only" id="b-demo" onclick="act('start',{mode:'demo'})" title="Fan off, ball still: the first second sets the zero">Stream to logger</button>
@@ -59,7 +59,7 @@
   <button class="practice-only" id="b-stream" onclick="act('start',{mode:'stream'})" title="Tracker only, to the laptop's logger">Stream</button>
   <button id="b-zero" onclick="act('zero')" title="Measure the rest again (1 s). Fan off, ball still.">Zero</button>
   <button id="b-stop" onclick="act('stop')">Stop</button>
-  <label class="sw" title="The camera in the picture, live (10 fps)"><input type="checkbox" id="live-sw" onchange="act('livevideo',{on:this.checked})">Live</label>
+  <button id="b-live" onclick="act('livevideo',{on:!S.live_video})" title="Show the camera live with the tracking drawn on it (10 fps), during any run">Live video: off</button>
   <details class="dd"><summary>Calibration</summary><div id="cal-dd"></div></details>
   <details class="dd practice-only"><summary>Runs</summary><div id="runs-dd"></div></details>
   <details class="dd"><summary id="checks-sum">Checks</summary><div id="checks-dd"></div></details>
@@ -181,7 +181,8 @@ function render() {
   $('b-confirm').classList.toggle('hide', !setup); $('b-setup').classList.toggle('hide', setup);
   $('b-stop').disabled = !(busy || s.state === 'failed') || s.state === 'stopping';
   $('b-zero').disabled = !tracking || s.fake;
-  if (document.activeElement !== $('live-sw')) $('live-sw').checked = !!s.live_video;
+  $('b-live').textContent = 'Live video: ' + (s.live_video ? 'on' : 'off');
+  $('b-live').style.background = s.live_video ? '#222' : ''; $('b-live').style.color = s.live_video ? '#fff' : '';
 
   // picture: live while setting up or with Live on, else the one taken at the zero
   const fresh = tracking && s.preview_at && Date.now() / 1000 - s.preview_at < 3;
@@ -226,7 +227,7 @@ function render() {
     setHTML($('cal-dd'), c.error ? `<b class="tick-bad">${esc(c.error)}</b>` :
       `<table>${CAL.map(([k, name, , what]) => `<tr title="${esc(what)}"><td>${name}</td><td class="mono">${editing ? calInput(k, c) : calValue(k, c)}</td></tr>`).join('')}</table>
       <div class="note" style="margin-top:6px;white-space:normal">${esc(c.note || '')} · ${esc(c.updated || '')}</div>` +
-      (demo ? '<div class="note" style="margin-top:6px"><b>Locked in Demo.</b></div>' : editing ?
+      (demo ? '<div class="note" style="margin-top:6px"><b>Locked in Final run demo.</b></div>' : editing ?
         `<div class="row"><input id="cal-why" placeholder="Why? (note)" style="flex:1;padding:4px"><button class="small" onclick="saveEdit()">Save</button><button class="small" onclick="editing=false;render()">Cancel</button></div>` :
         `<div class="row"><button class="small" onclick="editing=true;render()">Edit</button><button class="small" onclick="act('undo')">Undo</button>
           <select id="ver" style="flex:1;font-size:12px">${vs.map(v => `<option value="${v.id}" ${v.in_use ? 'selected' : ''}>${new Date(v.time * 1000).toLocaleDateString('en-GB', {day:'numeric', month:'short'})} ${new Date(v.time * 1000).toTimeString().slice(0, 5)} · K ${esc(v.values.K)} · ${esc(String(v.what).slice(0, 40))}${v.in_use ? ' (in use)' : ''}</option>`).join('')}</select>

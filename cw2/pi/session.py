@@ -206,7 +206,7 @@ class Session:
 
     def locked(self):
         if self.page_mode == "demo":
-            raise ValueError("Demo mode: the calibration is locked. Switch to Practice to change it.")
+            raise ValueError("Final run demo: the calibration is locked. Switch to Practice to change it.")
 
     def set_page_mode(self, mode):
         if mode not in ("practice", "demo"):
@@ -441,7 +441,7 @@ class Session:
             if bad:
                 raise ValueError("not ready: " + "; ".join(f"{c['name']}: {c['text']}" for c in bad))
             if mode == "demo" and self.fake:
-                raise ValueError("Demo mode streams the real camera to their logger: not with --fake")
+                raise ValueError("Final run demo streams the real camera to their logger: not with --fake")
             if mode == "run" and not self.fake and find_vdas()[0] is None:
                 raise ValueError("no VDAS box on USB: plug it into the Pi, or use Stream only")
             rid = time.strftime("%Y%m%d_%H%M%S")
@@ -1195,7 +1195,7 @@ def main():
     ap.add_argument("--runs", default=tb.RECORD_DIR, help="where runs are saved (default %(default)s)")
     ap.add_argument("--calibration", default=tb.CALIBRATION_FILE)
     ap.add_argument("--no-browser", action="store_true", help="don't open the page")
-    ap.add_argument("--demo", action="store_true", help="open in Demo mode (the calibration locked, Stream to the "
+    ap.add_argument("--demo", action="store_true", help="open in Final run demo (the calibration locked, Stream to the "
                     "logger); the page can switch back to Practice")
     ap.add_argument("--fake", action="store_true", help="replay the 9 Dec run 2 instead of the camera and VDAS "
                     "(runs saved in a scratch folder, calibration in a copy)")
