@@ -491,6 +491,29 @@ class Session:
             os.kill(self.tracker.p.pid, signal.SIGUSR1)
             self.run.setdefault("zeros", []).append(time.time())
 
+    def pick(self, fx, fy):
+        """The page's picture was clicked on the ball: the tracker takes its colour there and zeroes again."""
+        fx, fy = float(fx), float(fy)
+        if not (0 <= fx <= 1 and 0 <= fy <= 1):
+            raise ValueError("click inside the camera picture (the left half)")
+        with self.lock:
+            if self.state not in ("starting", "recording") or not self.tracker or not self.tracker.alive() \
+                    or self.run.get("mode") == "view":
+                raise ValueError("start first (Stream), then click the ball in the picture")
+            if self.fake:
+                raise ValueError("the fake tracker replays a recording: picking works with the camera")
+            Path(f"{PREVIEW}.pick").write_text(json.dumps({"fx": fx, "fy": fy}))   # a request, not data
+            os.kill(self.tracker.p.pid, signal.SIGUSR2)
+
+    def picked(self):
+        """The colour the last click gave, as a --set text, or None (kept: the tracker's output scrolls)."""
+        t = self.tracker
+        if t and self.run:
+            m = t.find(r"--set (lower=\S+ upper=\S+)")
+            if m and t.find(r"Picked the ball at"):
+                self.run["picked"] = m.group(1)
+        return (self.run or {}).get("picked")
+
     def zero_state(self):
         """What the tracker last said about its rest position: measuring, zeroed, or not still."""
         t = self.tracker
@@ -830,7 +853,7 @@ class Session:
                 "zero": self.zero_state() if run else None,
                 "page_mode": self.page_mode, "live_video": Path(f"{PREVIEW}.on").exists(),
                 "lock_shot": _mtime(str(PREVIEW)[:-4] + "_lock.jpg"), "preview_at": _mtime(PREVIEW),
-                "serial": self.serial_state(),
+                "serial": self.serial_state(), "picked": self.picked() if run else None,
                 "versions": self.versions(),
                 "tracker_tail": self.tracker.tail(6) if self.tracker else [],
                 "vdas_tail": self.vdas.tail(3) if self.vdas else [],
@@ -1041,6 +1064,9 @@ class Handler(BaseHTTPRequestHandler):
                 out = {"ok": True}
             elif action == "livevideo":
                 s.live_video(bool(body.get("on")))
+                out = {"ok": True}
+            elif action == "pick":
+                s.pick(body.get("fx"), body.get("fy"))
                 out = {"ok": True}
             elif action == "zero":
                 s.zero()

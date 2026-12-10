@@ -484,3 +484,50 @@ def test_zero_measures_the_rest_again_where_the_ball_now_hangs(tmp_path, monkeyp
     rows = [line.split(",") for line in text.splitlines() if line[:1].isdigit()]
     assert float(rows[40][5]) > 1.0                         # settled off the old rest: a false speed
     assert abs(float(rows[-1][5])) < 0.05                   # after the zero: still reads ~0
+
+
+def test_a_click_on_the_ball_in_the_page_picks_its_colour_and_locks_on(tmp_path, monkeypatch, capsys):
+    """session.py's picture: a blue ball the orange range can't see is found once it is clicked (SIGUSR2 + the
+    .pick file); the tracker takes its colour there, measures the rest and zeroes."""
+    import json
+    import sys
+    import time
+    import types
+    boot = time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
+    blue = frame_with_ball(666, 495, 30, colour=(200, 90, 30))
+    preview = tmp_path / "preview.jpg"
+    (tmp_path / "preview.jpg.pick").write_text(json.dumps({"fx": 0.5, "fy": 0.5}))
+
+    class Camera:
+        n = 0
+
+        def configure(self, config): pass
+        def create_video_configuration(self, **kw): return kw
+        def start(self): pass
+        def stop(self): pass
+
+        def capture_request(self):
+            Camera.n += 1
+            if Camera.n == 30:
+                track_ball.pick_request["now"] = True       # what the SIGUSR2 handler does
+            if Camera.n > 200:
+                raise KeyboardInterrupt
+            return types.SimpleNamespace(make_array=lambda name: blue,
+                                         get_metadata=lambda: {"SensorTimestamp": int((boot + Camera.n / 120) * 1e9)},
+                                         release=lambda: None)
+
+    monkeypatch.setitem(sys.modules, "picamera2", types.SimpleNamespace(Picamera2=Camera))
+    monkeypatch.setattr(track_ball, "RECORD_DIR", str(tmp_path))
+    monkeypatch.setattr(track_ball, "REFERENCE_FILE", str(tmp_path / "none.json"))
+    monkeypatch.setattr(track_ball, "open_port", lambda: None)
+    monkeypatch.setattr(track_ball, "LOWER", track_ball.LOWER)
+    monkeypatch.setattr(track_ball, "UPPER", track_ball.UPPER)
+    monkeypatch.setattr(sys, "argv", ["track_ball.py", "--preview", str(preview)])
+    monkeypatch.setattr(sys.stdout, "reconfigure", lambda **kw: None, raising=False)
+    track_ball.main()
+
+    out = capsys.readouterr().out
+    assert preview.stat().st_size > 1000                    # the picture to click on, before any lock
+    assert "Picked the ball at (666, 495) px" in out and "--set lower=" in out
+    assert "Zeroed: the ball stayed within" in out
+    assert (tmp_path / "preview_lock.jpg").exists()
