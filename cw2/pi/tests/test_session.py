@@ -188,3 +188,27 @@ def test_live_video_starts_the_camera_when_nothing_runs(console, monkeypatch):
     s.run, s.state = {"mode": "setup"}, "recording"
     s.live_video(False)
     assert stopped == [1]
+
+
+def test_fit_curve_scores_unseen_runs_and_use_curve_writes_it(console):
+    s = console
+    src = session.HERE.parent / "data/tunnel/pi_20261210_usb/track_ball_runs"
+    if not src.exists():
+        pytest.skip("the 10 Dec recordings are not here")
+    for name in ("frames_20261210_111428.csv", "run_20261210_111425_aligned.csv",
+                 "frames_20261210_111637.csv", "run_20261210_111634_aligned.csv"):
+        (s.runs_dir / name).write_bytes((src / name).read_bytes())     # copies: the originals stay read-only
+    assert wait_for(lambda: any(r.get("vdas") and "with_calibration" in r for r in s.table), 30)
+    ids = [r["id"] for r in s.table if r.get("vdas")]
+    assert len(ids) == 2
+    c = s.fit_curve(ids)
+    assert len(c["corr"]) == 3 and all("unseen" in r for r in c["runs"])
+    assert c["set"].startswith("corr=")
+    s.set_calibration(c["set"] + ' note="test"', why="curve")
+    assert len(s.calibration()["CORR"]) == 3
+    row = next(r for r in s.table if r["id"] == ids[0])
+    after = s.evaluate(row["frames"], row["vdas"])
+    assert after["calibration"]["CORR"] == s.calibration()["CORR"]
+    s.set_page_mode("demo")
+    with pytest.raises(ValueError, match="locked"):
+        s.set_calibration("corr=none")

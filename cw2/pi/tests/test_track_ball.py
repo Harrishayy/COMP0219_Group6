@@ -531,3 +531,17 @@ def test_a_click_on_the_ball_in_the_page_picks_its_colour_and_locks_on(tmp_path,
     assert "Picked the ball at (666, 495) px" in out and "--set lower=" in out
     assert "Zeroed: the ball stayed within" in out
     assert (tmp_path / "preview_lock.jpg").exists()
+
+
+def test_the_speed_curve_is_off_by_default_keeps_zero_and_holds_outside_the_range(monkeypatch):
+    monkeypatch.setattr(track_ball, "CORR", None)
+    assert track_ball.correct(7.3) == 7.3
+    c = (1.0, 0.01, 0.002)
+    assert track_ball.correct(0.0, c) == 0.0
+    assert abs(track_ball.correct(6.0, c) - 6.0) < 1e-12                     # x = 0 at 6 m/s: g alone
+    assert abs(track_ball.correct(10.0, c) - 10.0 * (1 + 0.04 + 0.032)) < 1e-12
+    assert abs(track_ball.correct(20.0, c) / 20.0 - track_ball.correct(11.0, c) / 11.0) < 1e-12   # held past 11
+    arr = track_ball.correct(np.array([0.0, 6.0, 10.0]), c)
+    assert arr.shape == (3,) and arr[1] == 6.0
+    monkeypatch.setattr(track_ball, "CORR", c)
+    assert track_ball.correct(10.0) > 10.0                                   # the file's curve when none is given
