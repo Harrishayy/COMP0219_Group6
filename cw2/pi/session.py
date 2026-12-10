@@ -53,6 +53,9 @@ FAKE_FRAMES, FAKE_RUN = "frames_20261209_162406.csv", "run_20261209_162402_align
 MIN_FREE_GB = 3.0           # a 5 minute run with video is ~0.5 GB
 CHART_S = 60.0
 PREVIEW = Path(tempfile.gettempdir()) / "track_ball_preview.jpg"   # the tracker's picture for the page (--preview)
+PRESETS_DIR = HERE / "calibrations"     # saved calibrations to choose from (in git: the team shares them)
+SPEED_KEYS = ("K", "ARM_MM", "MM_PER_PX", "BETA", "CD_FROM_RE", "CORR", "CAL_REL")   # what a saved one holds: the
+                                        # speed's calibration, not the set-up (ball colour, exposure, gain)
 ZERO_MAX_MPS = 2.0          # Demo mode: above this the fan is probably on, and a zero then would spoil the run
 
 
@@ -188,6 +191,7 @@ class Session:
         self.last_result = None
         self.fits = {}                      # run id -> fit result
         self.curve = None                   # the last Fit curve
+        self.preset_scores, self._preset_key = {}, None     # saved calibration -> run id -> MSE
         self.table = []                     # every run, scored (refreshed in the background)
         self.cache = {}
         self.checks, self.checks_at = [], 0.0
@@ -246,6 +250,73 @@ class Session:
             f.write(json.dumps({"time": time.time(), "why": why, "set": text, "before": json.loads(before),
                                 "after": new, "run": self.run["id"] if self.run else None}) + "\n")
         return new
+
+    # ------------------------------------------------------------ saved calibrations
+    def presets(self):
+        """The saved calibrations in pi/calibrations/, each with whether it is the one in use."""
+        cal, out = self.calibration(), []
+        for p in sorted(PRESETS_DIR.glob("*.json")):
+            try:
+                d = json.loads(p.read_text())
+            except (OSError, ValueError) as e:
+                out.append({"id": p.stem, "name": p.stem, "error": str(e)})
+                continue
+            vals = {k: d.get(k) for k in SPEED_KEYS}
+            out.append({"id": p.stem, "name": d.get("name", p.stem), "note": d.get("note", ""), "values": vals,
+                        "saved": d.get("saved"), "in_use": all(_same(cal.get(k), vals[k]) for k in SPEED_KEYS),
+                        "scores": self.preset_scores.get(p.stem, {})})
+        return out
+
+    def use_preset(self, pid):
+        """Make a saved calibration the one in use: what the tracker sends from now on. Logged, so Undo works."""
+        self.locked()
+        p = next((x for x in self.presets() if x["id"] == pid and "values" in x), None)
+        if not p:
+            raise ValueError(f"no saved calibration {pid!r}")
+        text = " ".join(f"{k.lower()}={_setval(v)}" for k, v in p["values"].items())
+        return self.set_calibration(f'{text} note="saved calibration: {p["name"]}"', why="preset")
+
+    def save_preset(self, name, note=""):
+        """Save the speed values in use as a new named calibration (never replaces one: a taken name gets _v2)."""
+        name = " ".join(str(name).split())[:60]
+        if not name:
+            raise ValueError("give it a name")
+        cal = self.calibration()
+        if "error" in cal:
+            raise ValueError(cal["error"])
+        PRESETS_DIR.mkdir(exist_ok=True)
+        slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "calibration"
+        path = unique(PRESETS_DIR / f"{slug}.json")
+        d = {"name": name, "note": note or cal.get("note", ""), "saved": time.strftime("%Y-%m-%d %H:%M"),
+             **{k: cal.get(k) for k in SPEED_KEYS}}
+        with open(path, "x") as f:
+            f.write("{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in d.items()) + "\n}\n")
+        self._preset_key = None                         # score it
+        return path.stem
+
+    def _score_presets(self, cal):
+        """Every saved calibration scored on every run with a VDAS file, as the logger scores (MSE, 2-10 m/s)."""
+        rows = [r for r in self.table if r.get("vdas") and "error" not in r]
+        files = sorted(PRESETS_DIR.glob("*.json")) if PRESETS_DIR.exists() else []
+        key = (json.dumps({k: cal.get(k) for k in ("MM_PER_PX",)}),
+               tuple((p.name, p.stat().st_mtime) for p in files), tuple(r["id"] for r in rows))
+        if key == self._preset_key:
+            return
+        scores = {}
+        for p in files:
+            try:
+                d = json.loads(p.read_text())
+            except (OSError, ValueError):
+                continue
+            c = dict(cal, **{k: d.get(k) for k in SPEED_KEYS})
+            per = {}
+            for r in rows:
+                try:
+                    per[r["id"]] = self.evaluate(r["frames"], r["vdas"], cal=c)["with_calibration"].get("mse")
+                except Exception:                       # a run that can't be scored is left blank
+                    pass
+            scores[p.stem] = per
+        self.preset_scores, self._preset_key = scores, key
 
     def undo(self):
         """Put back the calibration from before the last change not yet undone. The history only grows: an undo is
@@ -841,6 +912,8 @@ class Session:
                                 row["error"] = f"{type(e).__name__}: {e}"
                         rows.append(row)
                     self.table, last_key = rows, key
+                if "error" not in cal:
+                    self._score_presets(cal)
             except Exception as e:                           # keep the page alive whatever a file holds
                 self.message = f"background: {type(e).__name__}: {e}"
             time.sleep(0.5)
@@ -928,7 +1001,7 @@ class Session:
                 "page_mode": self.page_mode, "live_video": Path(f"{PREVIEW}.on").exists(),
                 "lock_shot": _mtime(str(PREVIEW)[:-4] + "_lock.jpg"), "preview_at": _mtime(PREVIEW),
                 "serial": self.serial_state(), "picked": self.picked() if run else None,
-                "versions": self.versions(),
+                "versions": self.versions(), "presets": self.presets(),
                 "tracker_tail": self.tracker.tail(6) if self.tracker else [],
                 "vdas_tail": self.vdas.tail(3) if self.vdas else [],
                 "live": self.live_status() if run else None,
@@ -1005,6 +1078,23 @@ class Session:
                      f"{fmt(now.get('mse')):>7}  {fmt(now.get('bias')):>8}  {fmt(r.get('edge_pct'), 1):>5}  "
                      f"{fmt(fr.get('K')):>6}  {fmt(fr.get('mse')):>7}  {name(r.get('vdas')) or '-'}")
         return "\n".join(L) + "\n"
+
+
+def _same(a, b):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool):
+        return abs(a - b) < 1e-9
+    return (list(a) if isinstance(a, (list, tuple)) else a) == (list(b) if isinstance(b, (list, tuple)) else b)
+
+
+def _setval(v):
+    """A value in --set syntax."""
+    if v is None:
+        return "none"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (list, tuple)):
+        return ",".join(f"{x:g}" for x in v)
+    return f"{v:g}" if isinstance(v, float) else str(v)
 
 
 def _mtime(path):
@@ -1133,6 +1223,10 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("no fit for that run")
                 out = {"ok": True, "calibration": s.set_calibration(
                     f"{fitr['set']} note=\"fit of run {body.get('id')}: MSE {fitr['mse']}\"", why="fit")}
+            elif action == "usepreset":
+                out = {"ok": True, "calibration": s.use_preset(body.get("id"))}
+            elif action == "savepreset":
+                out = {"ok": True, "id": s.save_preset(body.get("name", ""), body.get("note", ""))}
             elif action == "fitcurve":
                 out = {"ok": True, "curve": s.fit_curve(body.get("ids") or [])}
             elif action == "applycurve":

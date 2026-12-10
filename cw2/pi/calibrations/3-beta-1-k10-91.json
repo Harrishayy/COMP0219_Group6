@@ -1,0 +1,12 @@
+{
+  "name": "Straw drag \u03b2 1.0, K 10.91",
+  "note": "More straw drag with K refitted on both runs: bends the top end up. Scored on 10 Dec (MSE 2-10 m/s; run 2 from run 1's zero, as its own zero was taken with the ball stuck): run 1 0.293, run 2 0.168.",
+  "saved": "2026-12-10 13:30",
+  "K": 10.91,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 1.0,
+  "CD_FROM_RE": true,
+  "CORR": null,
+  "CAL_REL": 0.05
+}

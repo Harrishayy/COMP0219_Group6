@@ -1,0 +1,12 @@
+{
+  "name": "10 Dec fit, K 9.42",
+  "note": "K fitted on both 10 Dec runs (each alone gives 9.42). Scored on 10 Dec (MSE 2-10 m/s; run 2 from run 1's zero, as its own zero was taken with the ball stuck): run 1 0.329, run 2 0.173.",
+  "saved": "2026-12-10 13:30",
+  "K": 9.42,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 0.42,
+  "CD_FROM_RE": true,
+  "CORR": null,
+  "CAL_REL": 0.05
+}

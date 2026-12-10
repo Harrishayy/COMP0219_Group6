@@ -26,6 +26,9 @@
   details.dd > summary::after { content:" ▾"; }
   details.dd > div { position:absolute; right:0; top:calc(100% + 6px); z-index:9; background:#fff; color:var(--ink); border:1px solid var(--line);
                      border-radius:8px; padding:10px; box-shadow:0 6px 24px #0003; width:min(440px, 90vw); max-height:80vh; overflow:auto; }
+  details.dd > div#cal-dd { width:min(720px, 94vw); }
+  tr.inuse td { background:#e8f5ec; } td.best { font-weight:800; color:var(--ok); }
+  h3 { margin:10px 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); }
   table { border-collapse:collapse; width:100%; font-size:13px; }
   td, th { padding:3px 5px; border-bottom:1px solid #eee; text-align:left; white-space:nowrap; }
   td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
@@ -131,6 +134,11 @@ function saveEdit() {
   if (!parts.length) { toast('Nothing changed', true); return; }
   act('setcal', {text: parts.join(' ') + ' note="' + why.replace(/"/g, "'") + '"'}).then(j => { if (j && j.ok) { editing = false; render(); } });
 }
+function savePreset() {
+  const name = $('preset-name').value.trim();
+  if (!name) { toast('Give it a name', true); return; }
+  act('savepreset', {name}).then(j => { if (j && j.ok) $('preset-name').value = ''; });
+}
 function toast(text, bad) {
   const t = $('toast'); t.textContent = text; t.style.background = bad ? '#c62828' : '#222';
   t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', bad ? 8000 : 2500);
@@ -161,6 +169,7 @@ const setHTML = (el, html) => { if (el._html !== html && !busyIn(el)) { el._html
 
 function render() {
   const s = S, demo = s.page_mode === 'demo', busy = ['starting','recording','stopping'].includes(s.state);
+  for (const r of s.runs || []) if (!(r.id in ticked)) { const now = (r.with_calibration || {}).mse; ticked[r.id] = !!r.vdas && now != null && now < 1; }
   const tracking = ['starting','recording'].includes(s.state), L = s.live || {}, z = s.zero;
   document.body.classList.toggle('demo', demo);
   $('m-practice').classList.toggle('on', !demo); $('m-demo').classList.toggle('on', demo);
@@ -224,26 +233,41 @@ function render() {
   setHTML($('checks-dd'), `<table>${s.checks.map(c => `<tr><td class="tick-${c.level === 'ok' ? 'ok' : c.level === 'bad' ? 'bad' : 'wait'}">${c.level === 'ok' ? '✓' : c.level === 'bad' ? '✗' : '·'}</td><td><b>${esc(c.name)}</b></td><td style="white-space:normal">${esc(c.text)}${c.action ? ` <button class="small" onclick="act('${c.action}')">Stop it</button>` : ''}</td></tr>`).join('')}</table>
     <div class="row"><button class="small" onclick="act('check')">Check again</button><span class="note">Runs saved read-only in <span class="mono">${esc(s.runs_dir || '')}</span></span></div>`);
 
-  // calibration dropdown
+  // calibration dropdown: the saved ones to choose from, the one in use, its history
   const c = s.calibration || {};
   {
-    const vs = s.versions || [];
+    const vs = s.versions || [], ps = s.presets || [];
+    const runIds = (s.runs || []).filter(r => r.vdas && ticked[r.id]).map(r => r.id);
+    const avg = p => { const xs = runIds.map(id => (p.scores || {})[id]).filter(x => x != null); return xs.length ? xs.reduce((a, b) => a + b) / xs.length : null; };
+    const best = Math.min(...ps.map(avg).filter(x => x != null));
+    const presetRows = ps.map(p => p.error ? `<tr><td colspan="9" class="tick-bad">${esc(p.name)}: ${esc(p.error)}</td></tr>` :
+      `<tr class="${p.in_use ? 'inuse' : ''}" title="${esc(p.note)}"><td style="white-space:normal">${esc(p.name)}</td><td class="n">${esc(p.values.K)}</td>
+        <td>${p.values.CORR ? 'curve' : ''}${p.values.MM_PER_PX ? ' ' + p.values.MM_PER_PX + ' mm/px' : ''}${p.values.BETA !== 0.42 ? ' β ' + p.values.BETA : ''}</td>
+        ${runIds.map(id => `<td class="n">${f2((p.scores || {})[id], 3)}</td>`).join('')}
+        <td class="n ${avg(p) === best ? 'best' : ''}">${f2(avg(p), 3)}</td>
+        <td>${p.in_use ? '<b class="tick-ok">IN USE</b>' : demo ? '' : `<button class="small" onclick="act('usepreset',{id:'${p.id}'})">Use</button>`}</td></tr>`).join('');
     setHTML($('cal-dd'), c.error ? `<b class="tick-bad">${esc(c.error)}</b>` :
-      `<table>${CAL.map(([k, name, , what]) => `<tr title="${esc(what)}"><td>${name}</td><td class="mono">${editing ? calInput(k, c) : calValue(k, c)}</td></tr>`).join('')}</table>
-      <div class="note" style="margin-top:6px;white-space:normal">${esc(c.note || '')} · ${esc(c.updated || '')}</div>` +
-      (demo ? '<div class="note" style="margin-top:6px"><b>Locked in Final run demo.</b></div>' : editing ?
+      `<h3 style="margin-top:0">Saved calibrations — Use one to make it what is sent</h3>
+      <table><tr><th>name</th><th class="n">K</th><th></th>${runIds.map(id => `<th class="n" title="MSE on run ${id}, 2–10 m/s, as the logger scores">${id.slice(4, 8)} ${id.slice(9, 13)}</th>`).join('')}<th class="n">mean</th><th></th></tr>${presetRows ||
+        '<tr><td class="note">none saved yet</td></tr>'}</table>
+      <div class="note">MSE on the runs ticked in Runs (lower is better); hover a name for its note.${runIds.length ? '' : ' Tick runs in Runs to score them.'}</div>
+      <h3>In use now</h3>
+      <table>${CAL.map(([k, name, , what]) => `<tr title="${esc(what)}"><td>${name}</td><td class="mono">${editing ? calInput(k, c) : calValue(k, c)}</td></tr>`).join('')}</table>
+      <div class="note" style="margin-top:4px;white-space:normal">${esc(c.note || '')} · ${esc(c.updated || '')}</div>` +
+      (demo ? '<div class="note" style="margin-top:6px"><b>Locked in Final run demo.</b> Choose in Practice.</div>' : editing ?
         `<div class="row"><input id="cal-why" placeholder="Why? (note)" style="flex:1;padding:4px"><button class="small" onclick="saveEdit()">Save</button><button class="small" onclick="editing=false;render()">Cancel</button></div>` :
-        `<div class="row"><button class="small" onclick="editing=true;render()">Edit</button><button class="small" onclick="act('undo')">Undo</button>
+        `<div class="row"><button class="small" onclick="editing=true;render()">Edit values</button><button class="small" onclick="act('undo')">Undo</button>
+          <input id="preset-name" placeholder="name, e.g. K 9.0 + curve, 17 Dec" style="flex:1;padding:3px;font-size:12px"><button class="small" onclick="savePreset()">Save as new</button></div>
+        <details style="margin-top:6px"><summary class="note">History of every change</summary><div class="row">
           <select id="ver" style="flex:1;font-size:12px">${vs.map(v => `<option value="${v.id}" ${v.in_use ? 'selected' : ''}>${new Date(v.time * 1000).toLocaleDateString('en-GB', {day:'numeric', month:'short'})} ${new Date(v.time * 1000).toTimeString().slice(0, 5)} · K ${esc(v.values.K)} · ${esc(String(v.what).slice(0, 40))}${v.in_use ? ' (in use)' : ''}</option>`).join('')}</select>
-          <button class="small" onclick="act('restore',{id:$('ver').value})">Use</button></div>`));
+          <button class="small" onclick="act('restore',{id:$('ver').value})">Use</button></div></details>`));
   }
 
   // runs dropdown (practice)
   const cv = s.curve;
   if (!demo) setHTML($('runs-dd'), `<table><tr><th title="use this run for Fit curve">✓</th><th>run</th><th class="n">MSE sent</th><th class="n">now</th><th class="n">fit K</th><th></th></tr>` +
     (s.runs || []).slice(0, 15).map(r => { const fit = r.fit || {}, now = (r.with_calibration || {}).mse;
-      if (!(r.id in ticked)) ticked[r.id] = !!r.vdas && now != null && now < 1;
-      return `<tr><td>${r.vdas ? `<input type="checkbox" ${ticked[r.id] ? 'checked' : ''} onchange="ticked['${r.id}']=this.checked">` : ''}</td><td class="mono">${r.id}</td><td class="n">${f2((r.sent || {}).mse, 3)}</td><td class="n"><b>${f2((r.with_calibration || {}).mse, 3)}</b></td><td class="n">${f2(fit.K, 2)}</td>
+      return `<tr><td>${r.vdas ? `<input type="checkbox" ${ticked[r.id] ? 'checked' : ''} onchange="ticked['${r.id}']=this.checked;render()">` : ''}</td><td class="mono">${r.id}</td><td class="n">${f2((r.sent || {}).mse, 3)}</td><td class="n"><b>${f2((r.with_calibration || {}).mse, 3)}</b></td><td class="n">${f2(fit.K, 2)}</td>
         <td>${r.vdas ? `<button class="small" onclick="act('fit',{id:'${r.id}'})">Fit</button>${fit.K ? ` <button class="small" onclick="act('applyfit',{id:'${r.id}'})">Use K</button>` : ''}` : '<span class="note">no VDAS</span>'}</td></tr>`; }).join('') +
     `</table><div class="row"><button class="small" onclick="act('fitcurve',{ids:Object.keys(ticked).filter(k=>ticked[k])})" title="Fit the speed curve on the ticked runs (K and the law as they are)">Fit curve on ticked runs</button>
       ${cv ? `<button class="small" onclick="act('applycurve')">Use curve</button>` : ''}</div>` +
