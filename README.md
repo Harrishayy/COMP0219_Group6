@@ -29,5 +29,3 @@ its own folder, and each has its own `.venv`.
   - Rehearse the protocol in both orders.
 
   The detail is in `cw1/docs/calibration-2026-11-04.md`.
-- **CI** (`.github/workflows/ci.yml`) runs both: firmware tests and builds, host tests and the wiring check for
-  `cw1/`, and the `aircam` tests for `cw2/`.

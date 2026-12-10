@@ -190,8 +190,6 @@ cd firmware && pio test -e native     # lib/airmath unit tests
 pytest host                           # host tool tests
 ```
 
-GitHub Actions builds every firmware env and runs both test suites on each push.
-
 ## Status / next steps
 
 - [ ] Pick the transducer (prototype more than one if time allows) and set `AIRSPEED_METHOD`
