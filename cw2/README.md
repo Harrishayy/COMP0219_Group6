@@ -72,25 +72,41 @@ cd ~/COMP0219_Group6 && git pull               # the latest code and calibration
 cd cw2/pi && python3 session.py                # the console opens in Chromium on the Pi's screen
 ```
 
-1. **Camera view** (fan off): the mask (right half) should show the orange ball as one solid disc and nothing else.
-   `calibration.json` already holds its colour; only if the mask is wrong, click the lit middle of the ball to take
-   its colour again (the line to keep it is printed; a click on its shaded edge takes in the room). Check the whole
-   swing stays **inside the frame** by holding the ball out to ~60° (9 Dec run 2 lost every high hold at the edge),
-   press **S** to save the reference, then **Q** in that window.
-2. The banner says **READY** (green). If not, it says what isn't: fix it, or press *Stop it* for a stray tracker.
+(At login the Pi opens it by itself, in Final run demo: `pi/deploy/tunnel-session.desktop`, copied to
+`~/.config/autostart/`.)
+
+1. **Set up** (fan off): the camera live in the page, nothing logged. Click the middle of the ball: the tracker
+   takes its colour there. The green circle should sit on the ball and the mask (right half) be one white disc; if
+   not, click again. Hold the ball out to ~60° to check the whole swing stays **inside the frame** (9 Dec run 2 lost
+   every high hold at the edge). **Confirm** keeps the colour in `calibration.json` and ends set-up.
+2. The bar says **READY** (green). If not, it says what isn't (the **Checks** dropdown has the detail, and *Stop it*
+   for a stray tracker).
 
 In the slot, per run (each ~3–4 minutes):
 
-3. Fan off, ball still: **Start run**. The banner goes amber (FAN OFF — rest 1 s, VDAS zero 5 s), then blue
+3. Fan off, tap the pendulum and let it hang still (hinge friction can hold it off its rest: 10 Dec run 2), then
+   **Start run**. The banner goes amber (FAN OFF — rest 1 s, VDAS zero 5 s), then blue
    **RECORDING**. Run the demo protocol ([`../cw1/docs/demo-protocol.md`](../cw1/docs/demo-protocol.md)).
 4. **Stop.** Within seconds the console shows the run's logger MSE as sent, with the calibration in the file, and the
    `K` that fits it (arm held, at the file's `MM_PER_PX`). **Use this K** writes it to `calibration.json`.
 5. **Start run** again: this run uses the new `K` (a running tracker also picks a change up within a second), so its
    MSE checks the calibration on data it wasn't fitted to. Record the protocol in the other order too.
 
-After the slot: **Report (text) → Copy report**, and commit the calibration from the laptop (the report's `--set`
-line). For the demo itself: **Stream only** (tracker streaming to the laptop's Wind Tunnel Logger,
-`pnpm -C ../cw1 logger`, no VDAS on the Pi).
+After the slot: **Runs → Copy report**, and commit the calibration from the laptop (the report's `--set` line).
+
+**The final run demo** (the assessed run: the VDAS box goes into the TAs' laptop and their Wind Tunnel Logger
+records and scores it; the Pi only streams). Switch the console to **Final run demo** (it opens in it at boot):
+
+1. The serial cable on the Pi's pins 6/8/10; on their laptop the logger connects to its port.
+2. **Set up**, click the ball, **Confirm** (as above).
+3. Fan off, tap the pendulum, let it hang still: **Stream to logger**. The first second sets the zero; the picture
+   taken then shows what was locked on, and the ticks: ball found, Zero ✓, ball inside the picture, serial
+   streaming at 200 lines/s, camera fps. Zero ✗? Tap the pendulum, wait, **Zero** (refused once above 2 m/s:
+   the fan is probably on).
+4. They zero the tunnel, start the fan, Start Logging. **Stop** after their Stop & Save. The frames file is kept for
+   the report; no video is recorded (it costs frames).
+
+In Final run demo the calibration is locked (only Set up's Confirm may change the ball colour).
 
 The same by hand, without the console (three terminals on the Pi, Ctrl+C or `pkill -f` to stop):
 
@@ -107,17 +123,18 @@ to the Pi, so it needs another network).
 
 ## The session console: `pi/session.py`
 
-One page on the Pi's screen, driven by buttons, so nothing needs Ctrl+C or Shift (Pi Connect drops both). It only
-listens on the Pi itself (`http://localhost:8220`).
+One screen on the Pi, driven by buttons, so nothing needs Ctrl+C or Shift (Pi Connect drops both). It only listens
+on the Pi itself (`http://localhost:8220`). Two modes: **Practice** (calibrating, VDAS on the Pi) and **Final run
+demo** (handing over to the TAs' logger).
 
 | Part | Shows / does |
 | --- | --- |
-| Banner | READY / NOT READY (and why), FAN OFF — STARTING, RECORDING m:ss, SAVING, FAILED (and why). **Start run** (tracker `--record` + VDAS), **Stream only** (tracker `--record`, no VDAS: the demo), **Camera view** (`--show`), **Stop** |
-| Ready? | Camera free (and a *Stop it* button for a tracker started elsewhere), camera found, VDAS found and readable, serial port, disk space, clock, reference saved, clipboard tool, the calibration and whether it is committed |
-| Live | Tunnel and camera m/s, the run's logger MSE (2–10 m/s) and the last 30 s, fps, ball lost / at the image edge, VDAS zero, a 60 s chart (red where the ball touches the edge), each steady hold's camera/tunnel ratio |
-| Calibration | Every value in `calibration.json` and what the tracker is using now. A box for the `--set` syntax (`k=10.8 mm_per_px=0.155 note="..."`), **Apply**, **Undo last change** |
-| Runs | Every recording in `~/track_ball_runs`: MSE as sent, MSE with the calibration now in the file, bias, % at the edge; **Fit** (the `K` it wants), **Use K** |
-| Report (text) | All of it as plain text, to read or to copy: **Copy report** puts it on the Pi's clipboard; Pi Connect's *Copy from remote* brings it to the laptop |
+| Bar | The state (READY / NOT READY and why, SET UP, STREAMING or RECORDING m:ss, SAVING, FAILED) and what to do next. **Practice / Final run demo**. **Set up** → **Confirm**; **Stream to logger** (Final run demo: tracker `--record --no-video`); **Start run** (tracker `--record` + VDAS) and **Stream** (Practice); **Zero**; **Stop**; **Live video: on/off** |
+| Picture | The camera with the tracking drawn on it (green circle = ball, blue cross = its rest, yellow box = where it looks) beside the colour mask. Live during Set up and with Live video on, else the picture taken at the zero. Click the ball to select it |
+| Right side | The speed ± its uncertainty (Practice: also the tunnel and the run's logger MSE), the ticks, a 60 s chart (red where the ball touches the edge), the tracker's last line |
+| Calibration ▾ | The values (hover a name for its meaning), **Edit** (with a note), **Undo**, every earlier version in a list with **Use** |
+| Runs ▾ | Practice: every recording in `~/track_ball_runs`: MSE as sent, MSE with the calibration now in the file, **Fit**, **Use K**; **Copy report** (to the Pi's clipboard; Pi Connect's *Copy from remote* brings it to the laptop) |
+| Checks ▾ | Camera free (*Stop it* for a tracker started elsewhere) and found, VDAS, serial port, disk, clock, reference, the calibration and whether it is committed; where runs are saved |
 
 What each run leaves in `~/track_ball_runs/`, besides its frames, video and VDAS files:
 `session_<id>.json` (every file, the calibration at the start and each change during the run, the scores, the fit,
