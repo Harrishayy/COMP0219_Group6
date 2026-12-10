@@ -166,3 +166,14 @@ def test_picking_needs_a_running_camera(console):
         console.pick(0.5, 0.5)
     with pytest.raises(ValueError, match="left half"):
         console.pick(1.5, 0.5)
+
+
+def test_confirm_ends_set_up_and_keeps_a_picked_colour_even_in_demo(console, monkeypatch):
+    s = console
+    with pytest.raises(ValueError, match="Set up first"):
+        s.confirm_pick()
+    s.set_page_mode("demo")
+    s.run = {"id": "20261210_120000", "mode": "setup", "picked": "lower=101,100,40 upper=121,255,255"}
+    monkeypatch.setattr(s, "stop", lambda: None)
+    assert s.confirm_pick().startswith("lower=101")
+    assert s.calibration()["LOWER"] == [101, 100, 40]
