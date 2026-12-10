@@ -1,0 +1,65 @@
+{
+ "id": "20261210_115145",
+ "mode": "demo",
+ "started": 1796903505.2181964,
+ "frames": "/home/comp0219/track_ball_runs/frames_20261210_115148.csv",
+ "vdas": null,
+ "calibration_at_start": {
+  "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+  "updated": "2026-12-10 10:59",
+  "note": "Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)",
+  "K": 9.11,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 0.42,
+  "CD_FROM_RE": true,
+  "CAL_REL": 0.05,
+  "LOWER": [
+   8,
+   130,
+   80
+  ],
+  "UPPER": [
+   24,
+   255,
+   255
+  ],
+  "EXPOSURE_US": 8000,
+  "GAIN": 16.0
+ },
+ "logs": {
+  "tracker": "/home/comp0219/track_ball_runs/session_20261210_115145_tracker.log",
+  "vdas": "/home/comp0219/track_ball_runs/session_20261210_115145_vdas.log"
+ },
+ "setup_check": "",
+ "zero_state": {
+  "state": "moved",
+  "text": "the ball moved 548.4 mm while it was zeroed: with the fan off and the ball still, press Zero again"
+ },
+ "rest": [
+  123.7,
+  175.7
+ ],
+ "ball_px": 18.39,
+ "recording_from": 1796903508.5861945,
+ "stopped": 1796903551.3883429,
+ "tracker_tail": [
+  "20.57 \u00b1 1.03 m/s  shift 1824.8 mm  size -40.8 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.39 ms each, ball in 100 %",
+  "20.57 \u00b1 1.03 m/s  shift 2450.4 mm  size -42.6 %  sd 0.00 m/s | 119 frames/s, skipped 0, 0.40 ms each, ball in  90 %",
+  "20.57 \u00b1 1.03 m/s  shift 1720.1 mm  size -22.8 %  sd 0.00 m/s | 121 frames/s, skipped 0, 0.49 ms each, ball in  60 %",
+  "20.57 \u00b1 1.03 m/s  shift 1945.3 mm  size -30.5 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.40 ms each, ball in 100 %",
+  " 6.59 \u00b1 4.39 m/s  shift  67.1 mm  size +13.2 %  sd 3.16 m/s | 120 frames/s, skipped 0, 0.64 ms each, ball in  58 %",
+  "20.57 \u00b1 4.87 m/s  shift 484.0 mm  size +49.5 %  sd 1.57 m/s | 116 frames/s, skipped 3, 3.29 ms each, ball in  27 %",
+  "20.57 \u00b1 1.80 m/s  shift 1387.4 mm  size +11.6 %  sd 1.04 m/s | 121 frames/s, skipped 1, 0.54 ms each, ball in  92 %",
+  "20.57 \u00b1 1.03 m/s  shift 351.1 mm  size -31.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.56 ms each, ball in  99 %",
+  "20.57 \u00b1 1.03 m/s  shift 1691.1 mm  size -0.4 %  sd 1.31 m/s | 120 frames/s, skipped 0, 0.63 ms each, ball in 100 %",
+  "20.57 \u00b1 1.03 m/s  shift 1082.1 mm  size +35.5 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.49 ms each, ball in  99 %",
+  "20.57 \u00b1 1.03 m/s  shift 649.9 mm  size +27.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.48 ms each, ball in 100 %",
+  "Saved /home/comp0219/track_ball_runs/frames_20261210_115148.csv (read-only)"
+ ],
+ "vdas_tail": [],
+ "video": null,
+ "result": null,
+ "calibration_changes": [],
+ "locked": "immutable (chattr +i) and read-only"
+}

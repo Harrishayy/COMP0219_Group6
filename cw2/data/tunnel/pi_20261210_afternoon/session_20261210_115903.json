@@ -1,0 +1,66 @@
+{
+ "id": "20261210_115903",
+ "mode": "demo",
+ "started": 1796903943.7073505,
+ "frames": "/home/comp0219/track_ball_runs/frames_20261210_115919.csv",
+ "vdas": null,
+ "calibration_at_start": {
+  "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+  "updated": "2026-12-10 10:59",
+  "note": "Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)",
+  "K": 9.11,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 0.42,
+  "CD_FROM_RE": true,
+  "CAL_REL": 0.05,
+  "LOWER": [
+   8,
+   130,
+   80
+  ],
+  "UPPER": [
+   24,
+   255,
+   255
+  ],
+  "EXPOSURE_US": 8000,
+  "GAIN": 16.0
+ },
+ "logs": {
+  "tracker": "/home/comp0219/track_ball_runs/session_20261210_115903_tracker.log",
+  "vdas": "/home/comp0219/track_ball_runs/session_20261210_115903_vdas.log"
+ },
+ "setup_check": "",
+ "zero_state": {
+  "state": "moved",
+  "text": "the ball moved 35.9 mm while it was zeroed: with the fan off and the ball still, press Zero again"
+ },
+ "rest": [
+  224.2,
+  45.7
+ ],
+ "ball_px": 37.35,
+ "recording_from": 1796903959.36501,
+ "picked": "lower=101,100,40 upper=121,255,255",
+ "stopped": 1796904264.0547593,
+ "tracker_tail": [
+  "  No ball found: check LOWER and UPPER (run with --show and click the ball).",
+  " 4.45 \u00b1 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.32 ms each, ball in   0 %",
+  "  No ball found: check LOWER and UPPER (run with --show and click the ball).",
+  " 4.45 \u00b1 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.36 ms each, ball in   0 %",
+  "  No ball found: check LOWER and UPPER (run with --show and click the ball).",
+  " 4.45 \u00b1 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %",
+  "  No ball found: check LOWER and UPPER (run with --show and click the ball).",
+  " 4.45 \u00b1 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.34 ms each, ball in   0 %",
+  "  No ball found: check LOWER and UPPER (run with --show and click the ball).",
+  " 4.45 \u00b1 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.33 ms each, ball in   0 %",
+  "  No ball found: check LOWER and UPPER (run with --show and click the ball).",
+  "Saved /home/comp0219/track_ball_runs/frames_20261210_115919.csv (read-only)"
+ ],
+ "vdas_tail": [],
+ "video": null,
+ "result": null,
+ "calibration_changes": [],
+ "locked": "immutable (chattr +i) and read-only"
+}

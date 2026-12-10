@@ -1,0 +1,67 @@
+{
+ "id": "20261210_120507",
+ "mode": "setup",
+ "started": 1796904307.7340875,
+ "frames": null,
+ "vdas": null,
+ "calibration_at_start": {
+  "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+  "updated": "2026-12-10 10:59",
+  "note": "Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)",
+  "K": 9.11,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 0.42,
+  "CD_FROM_RE": true,
+  "CAL_REL": 0.05,
+  "LOWER": [
+   8,
+   130,
+   80
+  ],
+  "UPPER": [
+   24,
+   255,
+   255
+  ],
+  "EXPOSURE_US": 8000,
+  "GAIN": 16.0
+ },
+ "logs": {
+  "tracker": "/home/comp0219/track_ball_runs/session_20261210_120507_tracker.log",
+  "vdas": "/home/comp0219/track_ball_runs/session_20261210_120507_vdas.log"
+ },
+ "setup_check": "",
+ "recording_from": 1796904308.2128046,
+ "rest": [
+  464.1,
+  541.9
+ ],
+ "ball_px": 254.45,
+ "zero_state": {
+  "state": "moved",
+  "text": "the ball moved 3.1 mm while it was zeroed: with the fan off and the ball still, press Zero again"
+ },
+ "zeros": [
+  1796904333.0570645
+ ],
+ "stopped": 1796904339.7266495,
+ "tracker_tail": [
+  " 2.10 \u00b1 0.13 m/s  shift   7.5 mm  size +3.7 %  sd 0.09 m/s | 117 frames/s, skipped 4, 3.65 ms each, ball in 100 %",
+  "Zero: measuring the rest position again (1 s): keep the fan off and the ball still.",
+  "measuring rest  size +3.5 %  sd 0.78 m/s |  85 frames/s, skipped 34, 3.95 ms each, ball in 100 %",
+  "measuring rest  size +3.5 %  sd 0.00 m/s |  47 frames/s, skipped 71, 18.32 ms each, ball in 100 %",
+  "measuring rest  size +3.5 %  sd 0.00 m/s |  46 frames/s, skipped 78, 18.11 ms each, ball in 100 %",
+  "Rest position: (464.1, 541.9) px. The ball is 254.45 px across, 310 mm from the camera; its edge is 11.41 px wide (smaller = sharper).",
+  "  No reference saved yet: once the camera is fixed and focused, press S in the --show window.",
+  "  1 px = 0.157 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.",
+  "  NOT STILL: the ball moved 3.1 mm while the rest was measured, so the zero is off. With the fan off and the ball still, zero again (R, or Zero).",
+  " 1.47 \u00b1 0.11 m/s  shift   3.7 mm  size -0.3 %  sd 0.37 m/s | 101 frames/s, skipped 21, 3.43 ms each, ball in 100 %",
+  " 1.79 \u00b1 0.18 m/s  shift   5.4 mm  size +0.3 %  sd 0.13 m/s | 118 frames/s, skipped 2, 3.51 ms each, ball in 100 %",
+  " 1.92 \u00b1 0.10 m/s  shift   6.3 mm  size +0.5 %  sd 0.09 m/s | 116 frames/s, skipped 3, 3.51 ms each, ball in 100 %"
+ ],
+ "vdas_tail": [],
+ "result": null,
+ "calibration_changes": [],
+ "locked": "immutable (chattr +i) and read-only"
+}
