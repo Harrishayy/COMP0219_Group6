@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tunnel session (COMP0219 Group 6)
+Comment=The session console: opens in Demo mode on the Pi's screen at login
+Exec=sh -c 'sleep 8; cd "$HOME/COMP0219_Group6/cw2/pi" && exec python3 -u session.py --demo >> /tmp/session.log 2>&1'
+Terminal=false
+X-GNOME-Autostart-enabled=true
