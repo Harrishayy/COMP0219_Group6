@@ -163,11 +163,26 @@ when it starts. Each frames file's `# track_ball …` line records the values th
 | `ARM_MM` | Hinge to ball centre, mm | A ruler (CAD: 114) |
 | `MM_PER_PX` | Pixels to mm in the swing's plane. `null`: from the ball's width (approximate, below) | `tap_test.py` (arm in px) and the ruler |
 | `BETA`, `CD_FROM_RE` | Straw drag relative to the ball's; follow the sphere's Cd(Re) | CAD notes; keep unless a fit says otherwise |
+| `CORR` | The speed curve on top of the law, `[g, a, b]`: `v · (g + a·x + b·x²)`, `x = v − 6` held at 2–11 m/s (0 stays 0). `null`/absent = off | Console: Runs → **Fit curve** on several runs |
 | `CAL_REL` | The calibration's relative error, in the uncertainty sent | The fit's σ / speed |
 | `LOWER`, `UPPER` | The ball's colour range, HSV | Click the ball in `--show` |
 | `EXPOSURE_US`, `GAIN` | Fixed camera exposure and gain | By eye in `--show` |
 
-Change it on the Pi or the laptop, in `cw2/pi`:
+**The easy way is the console** (Practice mode; Final run demo locks it):
+
+- **Calibration ▾ → Edit**: change any value, write why in the note, **Save**. **Undo** takes back the last change.
+  The list at the bottom holds every earlier version; pick one and **Use** puts it back (also undoable).
+- **Runs ▾ → Fit** on a run: the `K` that fits it (arm held). **Use K** writes it (and turns a speed curve off,
+  as a curve is fitted on top of a K).
+- **Runs ▾ → tick runs → Fit curve on ticked runs**: the speed curve, with `K` and the law as they are. Each run is
+  also scored with a curve fitted on the *other* ticked runs ("unseen"): only if that beats "MSE now" does the curve
+  help on a run it hasn't seen, like the demo. **Use curve** writes it.
+- **Set up → click the ball → Confirm**: the ball's colour.
+
+A running tracker picks up any change within a second; the **Runs** table re-scores every run with the new values
+("now"), which is the check. Every change is logged in `~/track_ball_runs/calibration_history.jsonl`.
+
+Or by hand, on the Pi or the laptop, in `cw2/pi`:
 
 ```bash
 python3 track_ball.py --cal                                        # show it
@@ -175,6 +190,7 @@ python3 track_ball.py --set k=10.8 note="fit of run_…_aligned"     # change va
 python3 track_ball.py --set mm_per_px=0.155 arm_mm=114             # several at once
 python3 track_ball.py --set lower=8,130,80 upper=24,255,255         # a list (the orange ball's colour)
 python3 track_ball.py --set mm_per_px=none                         # back to the ball-width scale
+python3 track_ball.py --set corr=0.9627,0.0044,0.0017              # a speed curve; corr=none turns it off
 python3 track_ball.py --calibration try.json                       # one run with another file (copy it first)
 ```
 
@@ -187,6 +203,18 @@ The order to calibrate in, after the camera is fixed and focused ([below](#keep-
    the arm in pixels. With the arm measured by ruler, `MM_PER_PX = ARM_MM / arm_px`; it prints the `--set` line.
 2. **K (tunnel):** record a run (above), fit with `--pin-arm`, apply the printed `--set` line.
 3. **Check:** a second run with the new values, scored as is. A fit scored on its own run flatters itself.
+4. **Speed curve (optional, tunnel):** with K settled, tick the runs and **Fit curve**. Keep it only if "unseen"
+   beats "MSE now".
+
+**Why the curve, and why only a gentle one (10 Dec 2026).** The pendulum turns on a dowel with friction, and the
+friction stops the ball short in whichever direction it was moving. In every steady hold of 10 Dec run 1 the camera
+read 0.4–0.7 m/s low when the speed had risen to it and 0.2–0.7 high when it had fallen; 10 m/s, the protocol's top,
+is always reached from rising speed, so it always read ~0.6 low. That is most of the MSE (±0.5 m/s squared ≈ 0.25).
+Refitting `BETA` or the drag curve changes nothing (MSE ~0.25 for any `BETA`). A curve in speed can't tell rising from
+falling, so it only removes what is the same every time, mainly the top end: fitted on run 1 it took run 2's
+7.5–10 m/s MSE from 0.21 to 0.17, overall about the same. Curves with more freedom score 0.13–0.19 on their own run
+and worse on the other: they learn one run's friction. The real fix is a lower-friction pivot (or lubricating the
+dowel: graphite or PTFE dry lube) and tapping the pendulum before each Zero.
 
 **Why `MM_PER_PX` matters (found 10 Dec 2026).** Without it the scale is 40 mm / the ball's width in pixels. The
 colour mask sees only the lit side of the ball, so on 9 Dec it measured 188 px for a ball ~255–275 px across: every
