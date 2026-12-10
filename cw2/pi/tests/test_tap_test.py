@@ -84,4 +84,4 @@ def test_the_main_command_prints_the_arm_to_use(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["tap_test.py"])                       # the newest file in RECORD_DIR
     tap_test.main()
     out = capsys.readouterr().out
-    assert "ARM_MM = 114" in out and "zeta" in out and "uN m" in out
+    assert "mm_per_px=0.2000" in out and "zeta" in out and "uN m" in out

@@ -26,6 +26,12 @@ What the software needs from the build:
 
   Too much damping makes it slow; aim for the ball to overshoot once at most when flicked (`aircam real pluck`).
 
+As built (9 Dec 2026; CAD and bench notes, and the 9 Dec tunnel video):
+- hinge: Ø4 mm rod in two 624ZZ bearings, 145 mm above the base plate; straw Ø5 × 85 mm;
+- arm, hinge to ball centre: 114 mm (CAD; measure it with a ruler and `--set arm_mm=`);
+- weight moment ~342.8 g·mm, natural frequency ~1.5 Hz;
+- camera ~310 mm from the ball (the ball ~255–275 px across at 1332 × 990), so ~0.15 mm/px.
+
 Write down here, once it exists:
 - the straw length from the hinge to the ball centre (mm), which is `arm` in the config before the fit refines it;
 - the ball's mass and the straw's;

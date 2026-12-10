@@ -1,0 +1,15 @@
+{
+  "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+  "updated": "2026-12-10 12:00",
+  "note": "CAD values (9 Dec 2026). Not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale; that reads ~45 % too big (README: Calibration)",
+  "K": 9.11,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 0.42,
+  "CD_FROM_RE": true,
+  "CAL_REL": 0.05,
+  "LOWER": [0, 0, 95],
+  "UPPER": [179, 70, 255],
+  "EXPOSURE_US": 8000,
+  "GAIN": 16.0
+}

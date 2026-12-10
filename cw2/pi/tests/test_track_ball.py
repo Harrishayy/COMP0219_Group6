@@ -164,8 +164,8 @@ def test_fit_from_the_frames_file_finds_the_rig_whatever_the_pi_clock_says(tmp_p
 
     cli.main(["fit", aligned, "--frames", frames])                           # no --k, no --arm
     out = capsys.readouterr().out
-    k = float(out.split("K = ")[1].split()[0])
-    arm = float(out.split("ARM_MM = ")[1].split()[0])
+    k = float(out.split("--set k=")[1].split()[0])
+    arm = float(out.split(" arm_mm=")[1].split()[0])
     assert abs(k - TRUE_K) < 0.2 and abs(arm - TRUE_ARM) < 6
     before, after = (float(part.split("logger MSE ")[1].split()[0]) for part in out.split("fitted"))
     assert after < 0.25 * before
@@ -228,7 +228,7 @@ def test_aircam_tunnel_starts_the_pi_opens_the_logger_fetches_and_fits(tmp_path,
     assert (tmp_path / "pi-address").read_text().strip() == "comp0219@pi.test"      # remembered for next time
     out = capsys.readouterr().out
     assert "Set-up matches the reference" in out
-    assert abs(float(out.split("K = ")[1].split()[0]) - TRUE_K) < 0.2
+    assert abs(float(out.split("--set k=")[1].split()[0]) - TRUE_K) < 0.2
     assert list((tmp_path / "fetched").glob("frames_*_matched.csv"))
 
 
@@ -245,7 +245,7 @@ def test_aircam_tunnel_without_a_pi_fits_from_the_loggers_lines(tmp_path, monkey
     assert tunnel.main([]) == 0
     out = capsys.readouterr().out
     assert "python3 track_ball.py --record" in out
-    assert abs(float(out.split("K = ")[1].split(",")[0]) - TRUE_K) < 0.2
+    assert abs(float(out.split("--set k=")[1].split()[0]) - TRUE_K) < 0.2
 
 
 def test_the_tracker_itself_records_every_frame_with_a_stand_in_camera(tmp_path, monkeypatch, capsys):
@@ -341,3 +341,22 @@ def test_the_full_law_without_straw_or_drag_curve_is_the_plain_one():
     v = np.linspace(1.0, 12.0, 23)
     assert np.allclose(law.speed(law.reading(v)), v, rtol=1e-6)            # reading() inverts speed()
     assert np.allclose(law.dreading_dv(v)[1:-1], np.gradient(law.reading(v), v)[1:-1], rtol=0.02)   # inside
+
+
+def test_calibration_file_sets_the_values_and_set_changes_one_line(tmp_path, monkeypatch):
+    import json, shutil
+    cal = tmp_path / "calibration.json"
+    shutil.copy(track_ball.CALIBRATION_FILE, cal)
+    for key in track_ball.CALIBRATED:                      # put the repo's values back after the test
+        monkeypatch.setattr(track_ball, key, getattr(track_ball, key))
+    before = cal.read_text().splitlines()
+    track_ball.set_calibration(["k=10.5", "Mm_Per_Px=0.155", "lower=0,0,90", "note=test"], cal)
+    track_ball.load_calibration(cal)
+    assert track_ball.K == 10.5 and track_ball.MM_PER_PX == 0.155 and track_ball.LOWER == (0, 0, 90)
+    after = cal.read_text().splitlines()
+    assert len(after) == len(before)                        # one key per line, so git shows only what changed
+    assert sum(a != b for a, b in zip(before, after)) == 5  # updated, note, K, MM_PER_PX, LOWER
+    track_ball.set_calibration(["mm_per_px=none"], cal)
+    assert json.loads(cal.read_text())["MM_PER_PX"] is None
+    with pytest.raises(SystemExit):
+        track_ball.set_calibration(["focal=3"], cal)

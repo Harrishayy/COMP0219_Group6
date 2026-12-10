@@ -28,9 +28,15 @@ Each frame goes through the steps from the course (week 6 lab script 3.2, lectur
      the brief asks for 200 lines a second, so each reading is held until the next one arrives (zero-order hold:
      no added delay).
 
+The calibration (K, ARM_MM, MM_PER_PX, the ball's colour, exposure and gain) is in calibration.json beside this
+file, not in the code. Change it with:
+    python3 track_ball.py --cal                          # show it
+    python3 track_ball.py --set k=10.7 note="run 3 fit"  # change it (keys in any case), then commit and git pull
+    python3 track_ball.py --calibration other.json       # try another file for one run
+
 Calibrating: --record writes one row per frame to RECORD_DIR (when the frame was taken, where the ball was, its shift
 and the speed sent). On the laptop, `./aircam tunnel` records the tunnel's true speed with the Wind Tunnel Logger,
-fetches that file, pairs every frame with the true speed and prints the K and ARM_MM to put in the settings.
+fetches that file, pairs every frame with the true speed and prints the --set line for calibration.json.
 Before that, without the tunnel: tap_test.py measures the arm, the swing and the bearings' friction in still air.
 """
 import argparse
@@ -49,36 +55,40 @@ import cv2
 import numpy as np
 
 # ==================================================================== settings: edit these
+# The values marked [calibration.json] are only defaults: calibration.json replaces them (load_calibration below).
 # Camera
 FRAME_SIZE = (1332, 990)    # the HQ camera's 120 fps mode (week 6 lab, script 3.1)
 FPS = 120
-EXPOSURE_US = 8000          # fixed, so the ball's colour stays put; 8000 is the most a 120 fps frame allows
-GAIN = 16.0                 # higher is brighter but noisier; with a lamp on the ball, lower both
+EXPOSURE_US = 8000          # [calibration.json] fixed, so the ball's colour stays put; 8000 is the most a 120 fps frame allows
+GAIN = 16.0                 # [calibration.json] higher is brighter but noisier; with a lamp on the ball, lower both
 
 # The ball's colour in HSV (OpenCV's ranges: H 0-179, S 0-255, V 0-255). Click the ball with --show to measure it.
-LOWER = (0, 0, 95)          # a white ball in the dim tunnel (V ~120, background 40-65; 9 Dec 2026)
-UPPER = (179, 70, 255)
+LOWER = (0, 0, 95)          # [calibration.json] a white ball in the dim tunnel (V ~120, background 40-65; 9 Dec 2026)
+UPPER = (179, 70, 255)      # [calibration.json]
 # For an orange ball:  LOWER = (5, 100, 100)  and  UPPER = (25, 255, 255)
 MIN_AREA = 50               # pixels: a smaller blob is noise, not the ball
 
 # The pendulum: speed = K * sqrt(tan(angle) / (Cd / CD_REF + BETA * cos(angle)))  (speed_from_shift() explains it).
-# The values are from the CAD model and the bench notes (9 Dec 2026). Replace each with what the bench measures
-# (python3 tap_test.py measures ARM_MM), then K with the number a tunnel run fits (./aircam tunnel prints it).
+# The values are from the CAD model and the bench notes (9 Dec 2026). Change them with --set (calibration.json):
+# (tap_test.py: MM_PER_PX from the arm), then K with the number a tunnel run fits (./aircam fit prints it).
 BALL_MM = 40.0              # the ball's diameter, which turns pixels into mm
-ARM_MM = 114.0              # hinge to ball centre (straw tip glued to the ball's surface; 94 if pushed in to its centre)
+ARM_MM = 114.0              # [calibration.json] hinge to ball centre (straw tip glued to the ball's surface; 94 if pushed in to its centre)
 MOMENT_GMM = 342.8          # the pendulum's weight moment about the hinge, in g*mm: swing it to horizontal, rest the
                             # ball on a 0.01 g scale, reading x ARM_MM (CAD: ball 90 %, hub socket 6 %, straw 3 %)
 AIR_DENSITY = 1.204         # kg/m^3 at 20 C, 1013 hPa; on the day: pressure in Pa / (287.05 * temperature in K)
 CD_REF = 0.47               # the ball's drag coefficient that K and BETA are quoted at (a sphere at 10 m/s)
-BETA = 0.42                 # drag of the straw (0.34) and the hub's socket (0.08), relative to the ball's at CD_REF
-CD_FROM_RE = True           # follow the sphere's drag curve: Cd 0.39 at 2 m/s rising to 0.47 at 10 m/s
-K = math.sqrt(2 * 9.81 * MOMENT_GMM * 1e-6                  # = 9.11 m/s from the values above
+BETA = 0.42                 # [calibration.json] drag of the straw (0.34) and the hub's socket (0.08), relative to the ball's at CD_REF
+CD_FROM_RE = True           # [calibration.json] follow the sphere's drag curve: Cd 0.39 at 2 m/s rising to 0.47 at 10 m/s
+K = math.sqrt(2 * 9.81 * MOMENT_GMM * 1e-6       # [calibration.json] = 9.11 m/s from the CAD values above
               / (AIR_DENSITY * CD_REF * math.pi / 4 * (BALL_MM / 1000) ** 2 * ARM_MM / 1000))
+MM_PER_PX = None            # [calibration.json] mm per pixel in the swing's plane, measured (tap_test.py prints it).
+                            # None: from the ball's width (40 mm / its width in px), which the colour mask
+                            # underestimates when the ball is lit from one side (9 Dec 2026: 0.213, true ~0.15)
 REST_FRAMES = 120           # frames averaged for the rest position (1 s)
 
 # The uncertainty sent with each speed: sigma = sqrt(scatter^2 + (CAL_REL * speed)^2)
 UNC_FRAMES = 60             # the scatter is the standard deviation of the last 60 readings (0.5 s)
-CAL_REL = 0.05              # the calibration's relative error: set it from `aircam fit`'s residual sigma / speed
+CAL_REL = 0.05              # [calibration.json] the calibration's relative error: set it from `aircam fit`'s residual sigma / speed
 
 # Keeping the set-up the same from run to run
 FOCAL_PX = 1974.4           # the lens's focal length in pixels, from the week 7 calibration (calibration.py) at
@@ -104,6 +114,65 @@ VIDEO_QUALITY = 80          # --record also saves every frame, at half size, as 
 SHOW_EVERY = 6
 SHOW_SCALE = 3
 # ====================================================================
+
+CALIBRATION_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "calibration.json")
+CALIBRATED = ("K", "ARM_MM", "MM_PER_PX", "BETA", "CD_FROM_RE", "CAL_REL", "LOWER", "UPPER", "EXPOSURE_US", "GAIN")
+calibration = {}            # what load_calibration read, for the status lines
+
+
+def load_calibration(path=CALIBRATION_FILE):
+    """Put calibration.json's values in place of the settings above. Returns what it read."""
+    global calibration
+    with open(path) as f:
+        cal = json.load(f)
+    for key in CALIBRATED:
+        if key in cal:
+            globals()[key] = tuple(cal[key]) if isinstance(cal[key], list) else cal[key]
+    calibration = dict(cal, file=path)
+    return cal
+
+
+def write_calibration(cal, path=CALIBRATION_FILE):
+    """One key per line, so a change is one line in git."""
+    with open(path, "w") as f:
+        f.write("{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in cal.items()) + "\n}\n")
+
+
+def set_calibration(pairs, path=CALIBRATION_FILE):
+    """--set key=value ...: change calibration.json. Keys in any case (Pi Connect drops Shift); a list as
+    0,0,95; none clears MM_PER_PX; note="..." says why."""
+    with open(path) as f:
+        cal = json.load(f)
+    for pair in pairs:
+        key, sep, text = pair.partition("=")
+        name = key.strip().upper()
+        if not sep or (name != "NOTE" and name not in CALIBRATED):
+            raise SystemExit(f"--set wants key=value with key one of: note, {', '.join(k.lower() for k in CALIBRATED)}"
+                             f" (got {pair!r})")
+        if name == "NOTE":
+            cal["note"] = text
+            continue
+        text = text.strip()
+        try:
+            value = None if text.lower() in ("none", "null") else json.loads(
+                f"[{text}]" if "," in text and not text.startswith("[") else text.lower())
+        except json.JSONDecodeError:
+            raise SystemExit(f"--set {key}: {text!r} is not a number, a list (0,0,95), true/false or none")
+        cal[name] = value
+    cal["updated"] = time.strftime("%Y-%m-%d %H:%M")
+    write_calibration(cal, path)
+    return cal
+
+
+def describe_calibration():
+    c = calibration
+    scale = f"{MM_PER_PX:g} mm/px" if MM_PER_PX else "from the ball's width (MM_PER_PX not measured)"
+    return (f"Calibration {os.path.basename(c.get('file', '?'))} ({c.get('updated', '?')}): K {K:g}, ARM_MM {ARM_MM:g}, "
+            f"scale {scale}, BETA {BETA:g}, colour {LOWER}-{UPPER}, exposure {EXPOSURE_US} us, gain {GAIN:g}\n"
+            f"  note: {c.get('note', '')}")
+
+
+load_calibration()
 
 KERNEL = np.ones((3, 3), np.uint8)
 latest = {"speed": 0.0, "sent": (0.0, 0.0)}    # the camera loop writes both; send_at_200hz reads "sent", the
@@ -177,7 +246,7 @@ def check_setup(now):
         print(f"  SET-UP CHANGED since the reference of {ref['saved']}:")
         for p in problems:
             print(f"   - {p}")
-        print("  Put it back, or save a new reference (S) and calibrate again (K, ARM_MM).")
+        print("  Put it back, or save a new reference (S) and calibrate again (K, MM_PER_PX: README, Calibration).")
     else:
         print(f"  Set-up matches the reference of {ref['saved']}: same place, distance, focus and camera settings.")
     return ref
@@ -209,7 +278,7 @@ def start_recording(setup, mm_per_px, file=None):
         file.write("time_epoch,x_px,y_px,r_px,shift_mm,speed_mps,uncertainty_mps\n")
         print(f"Recording every frame to {file.name}")
     file.write(f"# track_ball K={K} ARM_MM={ARM_MM} BETA={BETA} CD_REF={CD_REF} CD_RE={int(CD_FROM_RE)} "
-               f"BALL_MM={BALL_MM} mm_per_px={mm_per_px:.5f} "
+               f"BALL_MM={BALL_MM} mm_per_px={mm_per_px:.5f} MM_PER_PX_SET={int(bool(MM_PER_PX))} "
                f"rest_x={setup['rest_px'][0]} rest_y={setup['rest_px'][1]} ball_px={setup['ball_px']} "
                f"fps={FPS} exposure_us={EXPOSURE_US} gain={GAIN}\n")
     return file
@@ -344,7 +413,8 @@ def on_click(event, x, y, flags, param):
         LOWER, UPPER = (0, 0, max(v - 60, 0)), (179, 70, 255)
     else:           # coloured: keep this hue, +-10
         LOWER, UPPER = (max(h - 10, 0), max(s - 80, 40), max(v - 80, 40)), (min(h + 10, 179), 255, 255)
-    print(f"Clicked HSV ({h}, {s}, {v}). Now LOWER = {LOWER}, UPPER = {UPPER}: put them in the settings to keep them.")
+    print(f"Clicked HSV ({h}, {s}, {v}). Now LOWER = {LOWER}, UPPER = {UPPER}. To keep them:\n"
+          f"  python3 track_ball.py --set lower={','.join(map(str, LOWER))} upper={','.join(map(str, UPPER))}")
 
 
 def draw(frame, ball, rest, box, lines):
@@ -372,7 +442,26 @@ def main():
     parser = argparse.ArgumentParser(description="Track the ball and stream the airspeed at 200 Hz.")
     parser.add_argument("--show", action="store_true", help="show the camera, the colour mask and the tracking")
     parser.add_argument("--record", action="store_true", help=f"save every frame's reading in {RECORD_DIR}")
+    parser.add_argument("--cal", action="store_true", help="print the calibration and stop")
+    parser.add_argument("--set", nargs="+", metavar="KEY=VALUE", help="change calibration.json and stop, e.g. "
+                        "--set k=10.7 arm_mm=114 mm_per_px=0.155 note=\"run 3 fit\"")
+    parser.add_argument("--calibration", default=CALIBRATION_FILE, help="a calibration file other than "
+                        "calibration.json, for this run (or with --set, to change)")
     args = parser.parse_args()
+    if args.set:
+        old = load_calibration(args.calibration)
+        new = set_calibration(args.set, args.calibration)
+        load_calibration(args.calibration)
+        for key in new:
+            if key != "updated" and old.get(key) != new[key]:
+                print(f"  {key}: {old.get(key)} -> {new[key]}")
+        print(describe_calibration())
+        print("Keep it for the team: git commit -am \"Calibrate: ...\" && git push   (and git pull on the Pi)")
+        return
+    load_calibration(args.calibration)
+    print(describe_calibration())
+    if args.cal:
+        return
     sys.stdout.reconfigure(line_buffering=True)
     def stop(*_):                                            # pkill or a closed terminal stops it as Ctrl+C does,
         raise KeyboardInterrupt                              # so the video and the frames file are closed properly
@@ -447,10 +536,15 @@ def main():
                           f"across, {setup['distance_mm']} mm from the camera; its edge is {setup['edge_px']} px "
                           f"wide (smaller = sharper).")
                     ref = check_setup(setup)
-                    # The reference's scale, not this run's: the ball's measured width wobbles with the lighting,
-                    # and K was fitted with the reference's. A real move is caught by check_setup instead.
-                    mm_per_px = BALL_MM / (ref or setup)["ball_px"]
-                    print(f"  1 px = {mm_per_px:.3f} mm ({'the reference' if ref else 'this run'}'s scale). Tracking.")
+                    if MM_PER_PX:                    # measured (tap_test.py): the same for every run
+                        mm_per_px = MM_PER_PX
+                        print(f"  1 px = {mm_per_px:.4f} mm (calibration.json's MM_PER_PX). Tracking.")
+                    else:
+                        # The reference's scale, not this run's: the ball's measured width wobbles with the
+                        # lighting, and K was fitted with the reference's. A move is caught by check_setup.
+                        mm_per_px = BALL_MM / (ref or setup)["ball_px"]
+                        print(f"  1 px = {mm_per_px:.3f} mm ({'the reference' if ref else 'this run'}'s ball width: "
+                              f"approximate, measure MM_PER_PX with tap_test.py). Tracking.")
                     if args.record:
                         frames_file = start_recording(setup, mm_per_px, frames_file)
                         if video is None:
@@ -490,7 +584,8 @@ def main():
                     if setup is None:
                         print("Wait until the rest position is measured, then press S.")
                     else:
-                        mm_per_px = BALL_MM / save_reference(setup)["ball_px"]
+                        ref = save_reference(setup)
+                        mm_per_px = MM_PER_PX or BALL_MM / ref["ball_px"]
 
             dt = time.time() - t_status
             if dt >= 1:

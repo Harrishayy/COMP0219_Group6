@@ -206,7 +206,10 @@ def main():
         s = a["settled_deg"]
         print(f"Settled at {', '.join(f'{x:+.2f}' for x in s)} degrees from rest: spread {max(s) - min(s):.2f} "
               f"(a spread like the dead band means it sticks)")
-    print(f"To use the arm:  ARM_MM = {a['arm_mm']:.1f}   in the settings at the top of track_ball.py")
+    print("Pixels to mm: the arm in px is exact, so one length fixes the other. Measure the arm (hinge pin to ball\n"
+          "centre) with a ruler, then:")
+    print(f"  python3 track_ball.py --set arm_mm=<ruler mm> mm_per_px=<ruler mm / {a['arm_px']:.1f}>"
+          f"     (with ARM_MM {tb.ARM_MM:g}: mm_per_px={tb.ARM_MM / a['arm_px']:.4f})")
 
 
 if __name__ == "__main__":
