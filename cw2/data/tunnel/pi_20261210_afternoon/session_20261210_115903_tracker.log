@@ -1,0 +1,563 @@
+$ /usr/bin/python3 -u /home/comp0219/COMP0219_Group6/cw2/pi/track_ball.py --calibration /home/comp0219/COMP0219_Group6/cw2/pi/calibration.json --record --no-video --preview /tmp/track_ball_preview.jpg
+Calibration calibration.json (2026-12-10 10:59): K 9.11, ARM_MM 114, scale from the ball's width (MM_PER_PX not measured), BETA 0.42, colour (8, 130, 80)-(24, 255, 255), exposure 8000 us, gain 16
+  note: Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)
+[0:09:50.994831338] [4010] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:330 [0mlibcamera v0.5.2+99-bfd68f78
+[0:09:51.001933570] [4025] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:720 [0mlibpisp version v1.2.1 981977ff21f3 29-04-2025 (14:13:50)
+[0:09:51.005033329] [4025] [1;32m INFO [1;37mIPAProxy [1;34mipa_proxy.cpp:180 [0mUsing tuning file /usr/share/libcamera/ipa/rpi/pisp/imx477.json
+[0:09:51.012122672] [4025] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:220 [0mAdding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a' for pipeline handler rpi/pisp
+[0:09:51.012139080] [4025] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1179 [0mRegistered camera /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a to CFE device /dev/media1 and ISP device /dev/media2 using PiSP variant BCM2712_D0
+[0:09:51.015115746] [4010] [1;32m INFO [1;37mCamera [1;34mcamera.cpp:1215 [0mconfiguring streams: (0) 1332x990-RGB888/Rec709/Rec709/None/Full (1) 1332x990-BGGR_PISP_COMP1/RAW
+[0:09:51.015204338] [4025] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1483 [0mSensor: /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a - Selected sensor format: 1332x990-SBGGR10_1X10/RAW - Selected CFE format: 1332x990-PC1B/RAW
+Streaming speed,uncertainty to /dev/ttyAMA0 at 200 lines a second (Wind Tunnel Logger 1.1.0+).
+Measuring the rest position: keep the fan off.
+measuring rest  size +0.0 %  sd 0.00 m/s |  52 frames/s, skipped 2, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 118 frames/s, skipped 1, 4.28 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 117 frames/s, skipped 3, 3.67 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 117 frames/s, skipped 4, 3.87 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 118 frames/s, skipped 2, 4.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 113 frames/s, skipped 6, 4.69 ms each, ball in   4 %
+measuring rest  size +0.0 %  sd 0.00 m/s | 115 frames/s, skipped 6, 4.47 ms each, ball in   3 %
+measuring rest  size +0.0 %  sd 0.00 m/s | 117 frames/s, skipped 3, 4.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 117 frames/s, skipped 2, 3.50 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 116 frames/s, skipped 5, 4.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 116 frames/s, skipped 4, 4.57 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s |  93 frames/s, skipped 27, 4.51 ms each, ball in  19 %
+measuring rest  size +0.0 %  sd 0.00 m/s |  84 frames/s, skipped 35, 5.78 ms each, ball in  47 %
+Rest position: (382.9, 583.3) px. The ball is 235.52 px across, 335 mm from the camera; its edge is 13.19 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.170 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  NOT STILL: the ball moved 164.7 mm while the rest was measured, so the zero is off. With the fan off and the ball still, zero again (R, or Zero).
+Recording every frame to /home/comp0219/track_ball_runs/frames_20261210_115919.csv
+ 2.98 ± 0.24 m/s  shift  15.5 mm  size +1.5 %  sd 1.18 m/s |  71 frames/s, skipped 52, 11.99 ms each, ball in 100 %
+ 4.79 ± 0.24 m/s  shift  39.5 mm  size +5.2 %  sd 0.48 m/s | 120 frames/s, skipped 0, 2.81 ms each, ball in 100 %
+ 4.53 ± 0.23 m/s  shift  35.5 mm  size +5.7 %  sd 0.09 m/s | 119 frames/s, skipped 0, 2.75 ms each, ball in 100 %
+ 4.44 ± 0.22 m/s  shift  34.2 mm  size +5.3 %  sd 0.04 m/s | 119 frames/s, skipped 1, 2.96 ms each, ball in 100 %
+ 4.47 ± 0.23 m/s  shift  34.7 mm  size +4.9 %  sd 0.04 m/s | 121 frames/s, skipped 0, 2.50 ms each, ball in 100 %
+ 4.59 ± 0.23 m/s  shift  36.5 mm  size +4.4 %  sd 0.03 m/s | 119 frames/s, skipped 0, 2.05 ms each, ball in 100 %
+ 4.61 ± 0.23 m/s  shift  36.7 mm  size +4.6 %  sd 0.02 m/s | 121 frames/s, skipped 0, 2.03 ms each, ball in 100 %
+ 4.49 ± 0.23 m/s  shift  35.0 mm  size +4.4 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.97 ms each, ball in 100 %
+ 4.50 ± 0.25 m/s  shift  35.1 mm  size +4.7 %  sd 0.13 m/s | 120 frames/s, skipped 0, 2.05 ms each, ball in 100 %
+ 4.71 ± 2.69 m/s  shift  38.2 mm  size +4.5 %  sd 2.34 m/s | 120 frames/s, skipped 0, 1.81 ms each, ball in 100 %
+ 4.24 ± 1.11 m/s  shift  31.3 mm  size +4.6 %  sd 1.59 m/s | 120 frames/s, skipped 0, 2.08 ms each, ball in 100 %
+ 4.46 ± 0.23 m/s  shift  34.5 mm  size +4.5 %  sd 0.45 m/s | 120 frames/s, skipped 0, 1.75 ms each, ball in 100 %
+ 8.79 ± 0.64 m/s  shift  95.4 mm  size -1.2 %  sd 1.40 m/s | 119 frames/s, skipped 0, 2.28 ms each, ball in 100 %
+ 8.93 ± 0.45 m/s  shift  97.0 mm  size -2.4 %  sd 0.08 m/s | 121 frames/s, skipped 0, 2.05 ms each, ball in 100 %
+ 8.99 ± 0.45 m/s  shift  97.6 mm  size -2.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.86 ms each, ball in 100 %
+ 9.23 ± 0.46 m/s  shift 100.0 mm  size -3.2 %  sd 0.10 m/s | 120 frames/s, skipped 0, 1.89 ms each, ball in 100 %
+ 9.43 ± 0.48 m/s  shift 102.0 mm  size -3.5 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.84 ms each, ball in 100 %
+ 9.63 ± 0.48 m/s  shift 103.8 mm  size -3.7 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.78 ms each, ball in 100 %
+ 9.59 ± 0.48 m/s  shift 103.4 mm  size -3.5 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.79 ms each, ball in 100 %
+ 3.27 ± 1.76 m/s  shift  18.6 mm  size +3.4 %  sd 1.33 m/s | 120 frames/s, skipped 0, 1.77 ms each, ball in 100 %
+ 6.78 ± 1.30 m/s  shift  70.0 mm  size -95.7 %  sd 1.20 m/s | 120 frames/s, skipped 0, 3.20 ms each, ball in  49 %
+ 7.81 ± 0.62 m/s  shift  84.0 mm  size -94.7 %  sd 0.59 m/s | 119 frames/s, skipped 0, 0.51 ms each, ball in  87 %
+ 7.81 ± 0.62 m/s  shift  84.0 mm  size -94.7 %  sd 0.00 m/s | 119 frames/s, skipped 2, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 7.81 ± 0.62 m/s  shift  84.0 mm  size -94.7 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.27 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 7.81 ± 0.62 m/s  shift  84.0 mm  size -94.7 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+10.47 ± 1.45 m/s  shift 111.0 mm  size -95.8 %  sd 1.28 m/s | 120 frames/s, skipped 0, 3.25 ms each, ball in  13 %
+10.47 ± 1.45 m/s  shift 111.0 mm  size -95.8 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.38 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+10.47 ± 1.45 m/s  shift 111.0 mm  size -95.8 %  sd 0.00 m/s | 121 frames/s, skipped 0, 3.41 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+10.47 ± 1.45 m/s  shift 111.0 mm  size -95.8 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.29 m/s | 119 frames/s, skipped 1, 3.29 ms each, ball in  12 %
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 121 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 117 frames/s, skipped 3, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 117 frames/s, skipped 3, 3.39 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.27 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 119 frames/s, skipped 2, 3.40 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 112 frames/s, skipped 8, 3.39 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 111 frames/s, skipped 7, 4.86 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s |  71 frames/s, skipped 52, 7.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 9.68 ± 1.47 m/s  shift 104.3 mm  size -96.2 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.38 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+Picked the ball at (431, 581) px: HSV (111, 64, 31). Now LOWER = (101, 100, 40), UPPER = (121, 255, 255). To keep them:
+  python3 track_ball.py --set lower=101,100,40 upper=121,255,255
+Zero: measuring the rest position again (1 s): keep the fan off and the ball still.
+measuring rest  size -96.2 %  sd 4.20 m/s | 115 frames/s, skipped 5, 1.27 ms each, ball in  74 %
+Rest position: (224.2, 45.7) px. The ball is 37.35 px across, 2114 mm from the camera; its edge is 1.08 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 1.071 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  NOT STILL: the ball moved 35.9 mm while the rest was measured, so the zero is off. With the fan off and the ball still, zero again (R, or Zero).
+ 2.24 ± 1.16 m/s  shift   8.7 mm  size -8.0 %  sd 1.48 m/s | 121 frames/s, skipped 0, 0.85 ms each, ball in 100 %
+ 4.71 ± 1.16 m/s  shift  38.3 mm  size -58.8 %  sd 1.19 m/s | 120 frames/s, skipped 0, 0.64 ms each, ball in 100 %
+ 4.22 ± 1.15 m/s  shift  30.9 mm  size -37.2 %  sd 1.10 m/s | 120 frames/s, skipped 0, 0.59 ms each, ball in 100 %
+ 2.46 ± 1.02 m/s  shift  10.4 mm  size -36.1 %  sd 1.06 m/s | 120 frames/s, skipped 1, 0.73 ms each, ball in 100 %
+ 2.62 ± 1.04 m/s  shift  11.9 mm  size -35.6 %  sd 0.98 m/s | 120 frames/s, skipped 0, 0.58 ms each, ball in 100 %
+20.57 ± 5.09 m/s  shift 223.8 mm  size +31.1 %  sd 3.53 m/s | 120 frames/s, skipped 0, 0.64 ms each, ball in  55 %
+20.57 ± 1.03 m/s  shift 220.8 mm  size +61.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.63 ms each, ball in 100 %
+20.57 ± 3.13 m/s  shift 669.6 mm  size +112.6 %  sd 2.57 m/s | 120 frames/s, skipped 0, 0.64 ms each, ball in  97 %
+20.57 ± 1.03 m/s  shift 671.7 mm  size +114.7 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.11 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 672.8 mm  size +95.1 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.09 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 671.8 mm  size +94.5 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.05 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 678.0 mm  size +28.5 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.90 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 677.3 mm  size +18.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.68 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 672.7 mm  size +42.8 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.92 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 672.7 mm  size +93.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.99 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 221.6 mm  size +54.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.86 ms each, ball in  99 %
+20.57 ± 1.03 m/s  shift 222.4 mm  size +55.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.72 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 220.8 mm  size +54.8 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.70 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 221.3 mm  size +60.9 %  sd 0.00 m/s | 121 frames/s, skipped 0, 0.70 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 221.3 mm  size +57.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.72 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 220.9 mm  size +59.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.73 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 221.2 mm  size +59.8 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.72 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 220.8 mm  size +58.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.72 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 220.6 mm  size +62.3 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.71 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 220.4 mm  size +66.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.72 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 221.1 mm  size +58.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.73 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 221.6 mm  size +56.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.71 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 221.2 mm  size +58.5 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.72 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 221.5 mm  size +56.1 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.57 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 221.3 mm  size +54.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.59 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 236.6 mm  size -40.5 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.55 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 209.2 mm  size -71.7 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.46 ms each, ball in  71 %
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.28 ms each, ball in  28 %
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 2, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.28 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 117 frames/s, skipped 3, 3.39 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 118 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 121 frames/s, skipped 1, 3.39 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.28 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 121 frames/s, skipped 0, 4.42 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 237.1 mm  size -70.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+20.57 ± 1.03 m/s  shift 229.3 mm  size -33.5 %  sd 0.00 m/s | 119 frames/s, skipped 1, 0.49 ms each, ball in  61 %
+20.57 ± 1.03 m/s  shift 229.6 mm  size -32.7 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.48 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 235.2 mm  size -53.3 %  sd 0.00 m/s | 119 frames/s, skipped 1, 0.57 ms each, ball in  59 %
+20.57 ± 1.03 m/s  shift 228.4 mm  size -2.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.51 ms each, ball in  91 %
+20.57 ± 1.03 m/s  shift 235.9 mm  size -66.6 %  sd 0.00 m/s | 119 frames/s, skipped 0, 0.49 ms each, ball in  87 %
+20.57 ± 1.03 m/s  shift 239.1 mm  size -69.0 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.34 ms each, ball in   6 %
+ 5.10 ± 2.87 m/s  shift  44.1 mm  size -77.6 %  sd 7.86 m/s | 120 frames/s, skipped 0, 3.25 ms each, ball in  48 %
+ 5.10 ± 2.87 m/s  shift  44.1 mm  size -77.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.68 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.10 ± 2.87 m/s  shift  44.1 mm  size -77.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.10 ± 2.87 m/s  shift  44.1 mm  size -77.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.10 ± 2.87 m/s  shift  44.1 mm  size -77.6 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.28 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.10 ± 2.87 m/s  shift  44.1 mm  size -77.6 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.10 ± 2.87 m/s  shift  44.1 mm  size -77.6 %  sd 0.00 m/s | 121 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.76 ± 0.29 m/s  shift  39.0 mm  size -49.1 %  sd 0.10 m/s | 120 frames/s, skipped 0, 3.30 ms each, ball in  32 %
+ 4.91 ± 0.27 m/s  shift  41.3 mm  size -56.0 %  sd 0.10 m/s | 120 frames/s, skipped 0, 0.48 ms each, ball in 100 %
+ 3.33 ± 1.03 m/s  shift  19.3 mm  size -20.3 %  sd 1.18 m/s | 120 frames/s, skipped 0, 0.53 ms each, ball in 100 %
+ 1.40 ± 1.06 m/s  shift   3.3 mm  size -23.5 %  sd 1.01 m/s | 120 frames/s, skipped 0, 0.58 ms each, ball in 100 %
+ 2.71 ± 0.81 m/s  shift  12.8 mm  size -38.9 %  sd 0.91 m/s | 120 frames/s, skipped 0, 0.59 ms each, ball in 100 %
+ 1.04 ± 0.65 m/s  shift   1.8 mm  size -11.1 %  sd 0.82 m/s | 120 frames/s, skipped 0, 0.74 ms each, ball in 100 %
+ 3.30 ± 0.79 m/s  shift  19.0 mm  size -12.9 %  sd 0.74 m/s | 120 frames/s, skipped 0, 0.75 ms each, ball in 100 %
+ 1.69 ± 0.94 m/s  shift   4.9 mm  size -38.2 %  sd 0.94 m/s | 120 frames/s, skipped 0, 0.68 ms each, ball in 100 %
+ 2.22 ± 0.98 m/s  shift   8.5 mm  size -35.6 %  sd 0.90 m/s | 120 frames/s, skipped 0, 0.63 ms each, ball in  97 %
+ 2.75 ± 1.13 m/s  shift  13.2 mm  size -10.3 %  sd 1.15 m/s | 120 frames/s, skipped 0, 0.64 ms each, ball in 100 %
+ 2.20 ± 0.69 m/s  shift   8.3 mm  size -26.3 %  sd 0.76 m/s | 120 frames/s, skipped 0, 0.70 ms each, ball in 100 %
+ 3.30 ± 0.77 m/s  shift  19.0 mm  size -22.8 %  sd 0.75 m/s | 120 frames/s, skipped 0, 0.70 ms each, ball in 100 %
+ 2.85 ± 1.15 m/s  shift  14.2 mm  size -8.0 %  sd 1.12 m/s | 120 frames/s, skipped 0, 0.64 ms each, ball in 100 %
+ 2.07 ± 0.94 m/s  shift   7.3 mm  size -34.4 %  sd 0.94 m/s | 120 frames/s, skipped 0, 0.68 ms each, ball in 100 %
+ 5.49 ± 1.32 m/s  shift  50.2 mm  size -76.9 %  sd 1.59 m/s | 119 frames/s, skipped 1, 0.64 ms each, ball in  76 %
+ 5.49 ± 1.32 m/s  shift  50.2 mm  size -76.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.50 ± 1.28 m/s  shift  35.0 mm  size -67.3 %  sd 1.12 m/s | 119 frames/s, skipped 0, 3.27 ms each, ball in  32 %
+20.57 ± 1.03 m/s  shift 675.7 mm  size +24.8 %  sd 8.16 m/s | 121 frames/s, skipped 0, 0.60 ms each, ball in  85 %
+20.57 ± 1.03 m/s  shift 674.5 mm  size +1.6 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.57 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 675.3 mm  size +8.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.66 ms each, ball in 100 %
+20.57 ± 1.03 m/s  shift 683.0 mm  size +20.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 0.65 ms each, ball in 100 %
+ 4.92 ± 1.08 m/s  shift  41.4 mm  size -63.4 %  sd 8.77 m/s | 120 frames/s, skipped 0, 0.58 ms each, ball in  94 %
+ 4.74 ± 1.20 m/s  shift  38.7 mm  size -59.1 %  sd 0.94 m/s | 120 frames/s, skipped 0, 3.28 ms each, ball in  33 %
+ 2.57 ± 1.17 m/s  shift  11.4 mm  size -31.8 %  sd 0.57 m/s | 120 frames/s, skipped 0, 3.32 ms each, ball in   7 %
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 1.24 m/s | 119 frames/s, skipped 1, 3.22 ms each, ball in  47 %
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.42 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 121 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 119 frames/s, skipped 2, 3.39 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 121 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 5.01 ± 1.10 m/s  shift  42.9 mm  size -68.9 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.39 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.22 m/s | 118 frames/s, skipped 2, 3.33 ms each, ball in  14 %
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.40 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 2, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.40 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 2, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 121 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.28 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.28 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 2, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.40 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.40 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 121 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 4.16 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.38 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 121 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.40 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 121 frames/s, skipped 1, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 2, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 121 frames/s, skipped 0, 3.31 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.29 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.38 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.46 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.35 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.30 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 118 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 2, 3.77 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 108 frames/s, skipped 12, 3.42 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.37 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.32 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 1, 3.36 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 119 frames/s, skipped 0, 3.34 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+ 4.45 ± 1.08 m/s  shift  34.3 mm  size -63.4 %  sd 0.00 m/s | 120 frames/s, skipped 1, 3.33 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+Saved /home/comp0219/track_ball_runs/frames_20261210_115919.csv (read-only)

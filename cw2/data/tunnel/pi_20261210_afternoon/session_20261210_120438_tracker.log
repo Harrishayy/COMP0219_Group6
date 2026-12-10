@@ -1,0 +1,46 @@
+$ /usr/bin/python3 -u /home/comp0219/COMP0219_Group6/cw2/pi/track_ball.py --calibration /home/comp0219/COMP0219_Group6/cw2/pi/calibration.json --live --preview /tmp/track_ball_preview.jpg
+Calibration calibration.json (2026-12-10 10:59): K 9.11, ARM_MM 114, scale from the ball's width (MM_PER_PX not measured), BETA 0.42, colour (8, 130, 80)-(24, 255, 255), exposure 8000 us, gain 16
+  note: Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)
+[0:15:26.295902543] [5789] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:330 [0mlibcamera v0.5.2+99-bfd68f78
+[0:15:26.302806980] [5800] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:720 [0mlibpisp version v1.2.1 981977ff21f3 29-04-2025 (14:13:50)
+[0:15:26.305781822] [5800] [1;32m INFO [1;37mIPAProxy [1;34mipa_proxy.cpp:180 [0mUsing tuning file /usr/share/libcamera/ipa/rpi/pisp/imx477.json
+[0:15:26.312605610] [5800] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:220 [0mAdding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a' for pipeline handler rpi/pisp
+[0:15:26.312623740] [5800] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1179 [0mRegistered camera /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a to CFE device /dev/media1 and ISP device /dev/media2 using PiSP variant BCM2712_D0
+[0:15:26.315696786] [5789] [1;32m INFO [1;37mCamera [1;34mcamera.cpp:1215 [0mconfiguring streams: (0) 1332x990-RGB888/Rec709/Rec709/None/Full (1) 1332x990-BGGR_PISP_COMP1/RAW
+[0:15:26.315781325] [5800] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1483 [0mSensor: /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a - Selected sensor format: 1332x990-SBGGR10_1X10/RAW - Selected CFE format: 1332x990-PC1B/RAW
+Streaming speed,uncertainty to /dev/ttyAMA0 at 200 lines a second (Wind Tunnel Logger 1.1.0+).
+Measuring the rest position: keep the fan off.
+measuring rest  size +0.0 %  sd 0.00 m/s |  51 frames/s, skipped 1, 3.44 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 110 frames/s, skipped 9, 4.81 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 104 frames/s, skipped 17, 5.41 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 104 frames/s, skipped 16, 5.53 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 105 frames/s, skipped 14, 5.38 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 112 frames/s, skipped 10, 4.87 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 114 frames/s, skipped 5, 4.53 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s |  99 frames/s, skipped 18, 4.79 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 108 frames/s, skipped 16, 5.20 ms each, ball in   0 %
+  No ball found: check LOWER and UPPER (run with --show and click the ball).
+measuring rest  size +0.0 %  sd 0.00 m/s | 106 frames/s, skipped 14, 5.46 ms each, ball in   7 %
+measuring rest  size +0.0 %  sd 0.00 m/s |  55 frames/s, skipped 62, 15.37 ms each, ball in 100 %
+Rest position: (428.4, 626.5) px. The ball is 244.12 px across, 324 mm from the camera; its edge is 12.4 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.164 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  NOT STILL: the ball moved 69.5 mm while the rest was measured, so the zero is off. With the fan off and the ball still, zero again (R, or Zero).
+ 0.00 ± 0.00 m/s  shift   0.0 mm  size +0.0 %  sd 0.00 m/s |  56 frames/s, skipped 67, 14.41 ms each, ball in 100 %
+ 2.51 ± 0.29 m/s  shift  10.8 mm  size +0.6 %  sd 0.36 m/s | 118 frames/s, skipped 6, 2.86 ms each, ball in 100 %
+ 1.83 ± 0.21 m/s  shift   5.7 mm  size +3.0 %  sd 0.33 m/s | 117 frames/s, skipped 3, 3.16 ms each, ball in 100 %
+ 2.00 ± 0.13 m/s  shift   6.8 mm  size +1.9 %  sd 0.10 m/s | 119 frames/s, skipped 0, 3.10 ms each, ball in 100 %
+ 2.34 ± 0.15 m/s  shift   9.4 mm  size +3.2 %  sd 0.08 m/s | 113 frames/s, skipped 7, 3.35 ms each, ball in 100 %
+ 2.15 ± 0.11 m/s  shift   7.9 mm  size +2.1 %  sd 0.09 m/s | 115 frames/s, skipped 6, 3.34 ms each, ball in 100 %
+ 2.19 ± 0.13 m/s  shift   8.2 mm  size +3.2 %  sd 0.07 m/s | 115 frames/s, skipped 4, 3.43 ms each, ball in 100 %
+ 2.17 ± 0.12 m/s  shift   8.1 mm  size +3.0 %  sd 0.05 m/s | 119 frames/s, skipped 2, 3.50 ms each, ball in 100 %
+ 2.21 ± 0.12 m/s  shift   8.4 mm  size +3.8 %  sd 0.03 m/s | 118 frames/s, skipped 2, 3.40 ms each, ball in 100 %
+ 2.30 ± 0.12 m/s  shift   9.1 mm  size +3.5 %  sd 0.04 m/s | 112 frames/s, skipped 6, 3.40 ms each, ball in 100 %

@@ -1,0 +1,55 @@
+{
+ "id": "20261210_121309",
+ "mode": "setup",
+ "started": 1796904789.317695,
+ "frames": null,
+ "vdas": null,
+ "calibration_at_start": {
+  "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+  "updated": "2026-12-10 10:59",
+  "note": "Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)",
+  "K": 9.11,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 0.42,
+  "CD_FROM_RE": true,
+  "CAL_REL": 0.05,
+  "LOWER": [
+   8,
+   130,
+   80
+  ],
+  "UPPER": [
+   24,
+   255,
+   255
+  ],
+  "EXPOSURE_US": 8000,
+  "GAIN": 16.0
+ },
+ "logs": {
+  "tracker": "/home/comp0219/track_ball_runs/session_20261210_121309_tracker.log",
+  "vdas": "/home/comp0219/track_ball_runs/session_20261210_121309_vdas.log"
+ },
+ "setup_check": "",
+ "recording_from": 1796904789.613539,
+ "stopped": 1796904793.6110682,
+ "tracker_tail": [
+  "[0:23:56.927909668] [8890] \u001b[1;32m INFO \u001b[1;37mRPI \u001b[1;34mpisp.cpp:720 \u001b[0mlibpisp version v1.2.1 981977ff21f3 29-04-2025 (14:13:50)",
+  "[0:23:56.931852568] [8890] \u001b[1;32m INFO \u001b[1;37mIPAProxy \u001b[1;34mipa_proxy.cpp:180 \u001b[0mUsing tuning file /usr/share/libcamera/ipa/rpi/pisp/imx477.json",
+  "[0:23:56.939731514] [8890] \u001b[1;32m INFO \u001b[1;37mCamera \u001b[1;34mcamera_manager.cpp:220 \u001b[0mAdding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a' for pipeline handler rpi/pisp",
+  "[0:23:56.939762459] [8890] \u001b[1;32m INFO \u001b[1;37mRPI \u001b[1;34mpisp.cpp:1179 \u001b[0mRegistered camera /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a to CFE device /dev/media1 and ISP device /dev/media2 using PiSP variant BCM2712_D0",
+  "[0:23:56.943626968] [8866] \u001b[1;32m INFO \u001b[1;37mCamera \u001b[1;34mcamera.cpp:1215 \u001b[0mconfiguring streams: (0) 1332x990-RGB888/Rec709/Rec709/None/Full (1) 1332x990-BGGR_PISP_COMP1/RAW",
+  "[0:23:56.944115588] [8890] \u001b[1;32m INFO \u001b[1;37mRPI \u001b[1;34mpisp.cpp:1483 \u001b[0mSensor: /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a - Selected sensor format: 1332x990-SBGGR10_1X10/RAW - Selected CFE format: 1332x990-PC1B/RAW",
+  "Streaming speed,uncertainty to /dev/ttyAMA0 at 200 lines a second (Wind Tunnel Logger 1.1.0+).",
+  "Measuring the rest position: keep the fan off.",
+  "measuring rest  size +0.0 %  sd 0.00 m/s |  95 frames/s, skipped 12, 5.16 ms each, ball in   0 %",
+  "  No ball found: check LOWER and UPPER (run with --show and click the ball).",
+  "measuring rest  size +0.0 %  sd 0.00 m/s | 105 frames/s, skipped 17, 5.24 ms each, ball in   0 %",
+  "  No ball found: check LOWER and UPPER (run with --show and click the ball)."
+ ],
+ "vdas_tail": [],
+ "result": null,
+ "calibration_changes": [],
+ "locked": "immutable (chattr +i) and read-only"
+}

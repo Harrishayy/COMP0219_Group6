@@ -1,0 +1,69 @@
+{
+ "id": "20261210_121134",
+ "mode": "setup",
+ "started": 1796904694.5527916,
+ "frames": null,
+ "vdas": null,
+ "calibration_at_start": {
+  "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+  "updated": "2026-12-10 10:59",
+  "note": "Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)",
+  "K": 9.11,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 0.42,
+  "CD_FROM_RE": true,
+  "CAL_REL": 0.05,
+  "LOWER": [
+   8,
+   130,
+   80
+  ],
+  "UPPER": [
+   24,
+   255,
+   255
+  ],
+  "EXPOSURE_US": 8000,
+  "GAIN": 16.0
+ },
+ "logs": {
+  "tracker": "/home/comp0219/track_ball_runs/session_20261210_121134_tracker.log",
+  "vdas": "/home/comp0219/track_ball_runs/session_20261210_121134_vdas.log"
+ },
+ "setup_check": "",
+ "recording_from": 1796904694.7303207,
+ "rest": [
+  573.2,
+  597.4
+ ],
+ "ball_px": 307.48,
+ "zero_state": {
+  "state": "moved",
+  "text": "the ball moved 13.3 mm while it was zeroed: with the fan off and the ball still, press Zero again"
+ },
+ "zeros": [
+  1796904760.4399133,
+  1796904771.2475123,
+  1796904772.5579355
+ ],
+ "stopped": 1796904788.9722478,
+ "tracker_tail": [
+  " 3.85 \u00b1 0.36 m/s  shift  26.0 mm  size -0.3 %  sd 0.50 m/s | 115 frames/s, skipped 5, 3.93 ms each, ball in 100 %",
+  " 4.04 \u00b1 1.67 m/s  shift  28.5 mm  size -2.5 %  sd 1.64 m/s | 116 frames/s, skipped 4, 3.71 ms each, ball in 100 %",
+  " 4.61 \u00b1 0.69 m/s  shift  36.7 mm  size -6.3 %  sd 0.85 m/s | 118 frames/s, skipped 2, 3.97 ms each, ball in 100 %",
+  " 6.65 \u00b1 0.42 m/s  shift  68.0 mm  size -8.3 %  sd 0.54 m/s | 120 frames/s, skipped 1, 3.37 ms each, ball in 100 %",
+  " 7.73 \u00b1 0.39 m/s  shift  83.0 mm  size -10.8 %  sd 0.37 m/s | 118 frames/s, skipped 2, 2.74 ms each, ball in 100 %",
+  " 6.77 \u00b1 0.34 m/s  shift  69.8 mm  size -13.0 %  sd 0.44 m/s | 118 frames/s, skipped 2, 3.00 ms each, ball in 100 %",
+  " 7.45 \u00b1 0.38 m/s  shift  79.3 mm  size -15.1 %  sd 0.20 m/s | 121 frames/s, skipped 0, 2.80 ms each, ball in 100 %",
+  " 5.37 \u00b1 0.85 m/s  shift  48.4 mm  size -11.3 %  sd 0.64 m/s | 119 frames/s, skipped 0, 2.65 ms each, ball in 100 %",
+  " 9.07 \u00b1 1.36 m/s  shift  98.5 mm  size -95.9 %  sd 1.65 m/s | 116 frames/s, skipped 4, 2.62 ms each, ball in  59 %",
+  " 9.07 \u00b1 1.36 m/s  shift  98.5 mm  size -95.9 %  sd 0.00 m/s | 105 frames/s, skipped 16, 5.41 ms each, ball in   0 %",
+  "  No ball found: check LOWER and UPPER (run with --show and click the ball).",
+  " 7.20 \u00b1 1.49 m/s  shift  75.9 mm  size -97.1 %  sd 0.75 m/s | 105 frames/s, skipped 14, 5.36 ms each, ball in  13 %"
+ ],
+ "vdas_tail": [],
+ "result": null,
+ "calibration_changes": [],
+ "locked": "immutable (chattr +i) and read-only"
+}
