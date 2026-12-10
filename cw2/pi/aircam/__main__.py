@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from dataclasses import fields, replace
 from pathlib import Path
 
@@ -186,6 +187,8 @@ def cmd_fit(a):
           f"from {r['n']} of the {scored} true speeds in 2–10 m/s")
     if frames:
         out = Path(a.frames).with_name(Path(a.frames).stem + "_matched.csv")
+        if out.exists():                           # never over an earlier fit's file
+            out = out.with_name(Path(a.frames).stem + time.strftime("_matched_%Y%m%d_%H%M%S.csv"))
         n = fit.write_matched(out, t_gt, v_gt, t_d, frames, r["shift"], new)
         print(f"matched    {n} frames, each beside the true speed: {out}")
         scale = f" mm_per_px={a.mm_per_px:g}" if a.mm_per_px else ""

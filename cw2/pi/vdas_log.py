@@ -42,7 +42,14 @@ def record(a):
         raise SystemExit(f"no access to {dev}: sudo chmod a+rw {dev} (or add the udev rule)")
     RUNS.mkdir(exist_ok=True)
     path = RUNS / time.strftime("run_%Y%m%d_%H%M%S_aligned.csv")
-    f = open(path, "w", newline="")
+    n_try = 1
+    while True:                                 # never over an old run's file
+        try:
+            f = open(path, "x", newline="")
+            break
+        except FileExistsError:
+            n_try += 1
+            path = RUNS / time.strftime(f"run_%Y%m%d_%H%M%S_{n_try}_aligned.csv")
     w = csv.writer(f)
     w.writerow(["timestamp_epoch", "ground_truth_mps", "student_mps", "cell", "pa_raw", "pa_corrected"])
     print(f"{dev}  rho {rho:.4f} kg/m3  -> {path}\nFAN OFF: zeroing {a.zero:g} s ...", flush=True)
@@ -101,6 +108,7 @@ def record(a):
         except OSError:
             pass
         f.close()
+        os.chmod(path, 0o444)                   # finished: read-only, so nothing writes over it
         print(f"\nsaved {n} samples to {path}")
 
 
@@ -117,8 +125,10 @@ def pair(a):
     run = Path(a.run) if a.run else newest("run_*_aligned.csv")
     frames = Path(a.frames) if a.frames else newest("frames_*.csv")
     student = Path(str(run)[: -len("_aligned.csv")] + "_student.csv")
+    if student.exists():
+        raise SystemExit(f"{student} already exists: left as it is (it is never overwritten)")
     n = 0
-    with open(frames) as src, open(student, "w", newline="") as dst:
+    with open(frames) as src, open(student, "x", newline="") as dst:
         w = csv.writer(dst)
         w.writerow(["timestamp_epoch", "value_mps"])
         for line in src:

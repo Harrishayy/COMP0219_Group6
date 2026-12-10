@@ -30,90 +30,11 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+from runfiles import Frames, Tunnel, at_edge, nearest_frame, stats, PAIR_S, SCORED, HOLD_S, HOLD_SPREAD  # noqa: F401
+
 RUNS = Path.home() / "track_ball_runs"
-FRAME_W, FRAME_H = 1332, 990    # track_ball.py's FRAME_SIZE
 WINDOW = 60.0           # seconds shown
-PAIR_S = 0.150          # a tunnel sample is paired with the nearest frame within this (the logger's rule)
-SCORED = (2.0, 10.0)    # tunnel speeds that are scored
-HOLD_S = 3.0            # a hold: the tunnel speed stayed within HOLD_SPREAD for this long
-HOLD_SPREAD = 0.3
-EDGE_PX = 4             # the ball touches the edge if its circle comes this close to it
 REDRAW_S = 0.25
-
-
-class Tail:
-    """New complete lines of a file that may still be growing."""
-
-    def __init__(self, path):
-        self.path = Path(path)
-        self.file = open(self.path)
-        self.rest = ""
-
-    def lines(self):
-        self.rest += self.file.read()
-        *done, self.rest = self.rest.split("\n")
-        return done
-
-
-class Frames:
-    """The camera's rows from track_ball.py --record: time, speed, uncertainty, ball centre and radius."""
-
-    def __init__(self, paths):
-        self.tails = [Tail(p) for p in paths]
-        self.t, self.v, self.sigma, self.x, self.y, self.r = [], [], [], [], [], []
-        self.settings = ""
-
-    def read(self):
-        rows = []
-        for tail in self.tails:
-            for line in tail.lines():
-                if line.startswith("# track_ball"):
-                    self.settings = line[2:]
-                elif line[:1].isdigit():
-                    c = line.split(",")
-                    lost = c[1] == ""
-                    rows.append((float(c[0]), float(c[5]), float(c[6]),
-                                 math.nan if lost else float(c[1]), math.nan if lost else float(c[2]),
-                                 math.nan if lost else float(c[3])))
-        for row in sorted(rows):        # several files (replay): keep the frames in time order
-            for column, value in zip((self.t, self.v, self.sigma, self.x, self.y, self.r), row):
-                column.append(value)
-
-
-class Tunnel:
-    """The VDAS rows from vdas_log.py: time, true speed, and the zero offset that was taken off."""
-
-    def __init__(self, path):
-        self.tail = Tail(path)
-        self.t, self.v, self.zero = [], [], math.nan
-
-    def read(self):
-        for line in self.tail.lines():
-            c = line.split(",")
-            if line[:1].isdigit() and len(c) >= 6:
-                self.t.append(float(c[0]))
-                self.v.append(float(c[1]))
-                self.zero = float(c[4]) - float(c[5])
-
-
-def at_edge(x, y, r):
-    return x - r < EDGE_PX or y - r < EDGE_PX or x + r > FRAME_W - EDGE_PX or y + r > FRAME_H - EDGE_PX
-
-
-def nearest_frame(frames, t, upto):
-    """Index of the frame nearest t, among the first `upto`, if within PAIR_S; else None."""
-    i = bisect.bisect_left(frames.t, t, 0, upto)
-    best = min((j for j in (i - 1, i) if 0 <= j < upto), key=lambda j: abs(frames.t[j] - t), default=None)
-    return best if best is not None and abs(frames.t[best] - t) <= PAIR_S else None
-
-
-def stats(errors):
-    if not errors:
-        return "   n 0"
-    n = len(errors)
-    bias = sum(errors) / n
-    mse = sum(e * e for e in errors) / n
-    return f"   n {n:4d}  MSE {mse:5.2f}  bias {bias:+5.2f}  sigma {math.sqrt(max(mse - bias * bias, 0)):4.2f}"
 
 
 def newest(pattern, since):

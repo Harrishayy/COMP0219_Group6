@@ -133,9 +133,12 @@ def load_calibration(path=CALIBRATION_FILE):
 
 
 def write_calibration(cal, path=CALIBRATION_FILE):
-    """One key per line, so a change is one line in git."""
-    with open(path, "w") as f:
+    """One key per line, so a change is one line in git. Written whole, then swapped in, so a tracker reloading it
+    never reads half a file."""
+    tmp = f"{path}.tmp"
+    with open(tmp, "w") as f:
         f.write("{\n" + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in cal.items()) + "\n}\n")
+    os.replace(tmp, path)
 
 
 def set_calibration(pairs, path=CALIBRATION_FILE):
@@ -252,10 +255,35 @@ def check_setup(now):
     return ref
 
 
+def new_file(path):
+    """Open a new file for writing, never over an old one: if the name is taken, name_2, name_3, ..."""
+    stem, ext = os.path.splitext(path)
+    for n in range(1, 1000):
+        try:
+            return open(path if n == 1 else f"{stem}_{n}{ext}", "x")
+        except FileExistsError:
+            continue
+    raise OSError(f"no free name for {path}")
+
+
+def protect(*paths):
+    """A finished recording becomes read-only, so no program can write over it by mistake."""
+    for p in paths:
+        try:
+            os.chmod(p, 0o444)
+        except OSError:
+            pass
+
+
 def save_reference(now):
     ref = dict(now, saved=time.strftime("%Y-%m-%d %H:%M"))
-    with open(REFERENCE_FILE, "w") as f:
+    os.makedirs(RECORD_DIR, exist_ok=True)
+    with open(os.path.join(RECORD_DIR, "reference_history.jsonl"), "a") as f:     # every reference ever saved
+        f.write(json.dumps(ref) + "\n")
+    tmp = REFERENCE_FILE + ".tmp"
+    with open(tmp, "w") as f:
         json.dump(ref, f, indent=2)
+    os.replace(tmp, REFERENCE_FILE)
     print(f"Saved the reference to {REFERENCE_FILE}: ball {ref['ball_px']} px across, {ref['distance_mm']} mm "
           f"away, edge {ref['edge_px']} px. From now on every run is checked against it.")
     return ref
@@ -274,7 +302,7 @@ def start_recording(setup, mm_per_px, file=None):
     calibration fit needs the law (K, ARM_MM, BETA, the drag curve) the speeds were sent with."""
     if file is None:
         os.makedirs(RECORD_DIR, exist_ok=True)
-        file = open(os.path.join(RECORD_DIR, time.strftime("frames_%Y%m%d_%H%M%S.csv")), "w")
+        file = new_file(os.path.join(RECORD_DIR, time.strftime("frames_%Y%m%d_%H%M%S.csv")))
         file.write("time_epoch,x_px,y_px,r_px,shift_mm,speed_mps,uncertainty_mps\n")
         print(f"Recording every frame to {file.name}")
     file.write(f"# track_ball K={K} ARM_MM={ARM_MM} BETA={BETA} CD_REF={CD_REF} CD_RE={int(CD_FROM_RE)} "
@@ -292,7 +320,7 @@ class VideoRecorder:
     def __init__(self, path):
         self.path, self.dropped, self.written = path, 0, 0
         self.queue = queue.Queue(maxsize=240)              # 2 s of half-size frames, ~240 MB at most
-        self.times = open(path[:-4] + ".csv", "w")
+        self.times = new_file(path[:-4] + ".csv")
         self.times.write("frame,time_epoch\n")
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
@@ -462,6 +490,7 @@ def main():
     print(describe_calibration())
     if args.cal:
         return
+    cal_mtime = os.path.getmtime(args.calibration)     # a change to the file is picked up within a second
     sys.stdout.reconfigure(line_buffering=True)
     def stop(*_):                                            # pkill or a closed terminal stops it as Ctrl+C does,
         raise KeyboardInterrupt                              # so the video and the frames file are closed properly
@@ -596,14 +625,33 @@ def main():
                     print("  No ball found: check LOWER and UPPER (run with --show and click the ball).")
                 if frames_file:
                     frames_file.flush()                      # so a run that is cut short loses a second at most
+                try:
+                    changed = os.path.getmtime(args.calibration) != cal_mtime
+                except OSError:
+                    changed = False
+                if changed:                                  # session.py or --set changed it: use it from now on
+                    cal_mtime = os.path.getmtime(args.calibration)
+                    try:
+                        load_calibration(args.calibration)
+                    except (OSError, ValueError) as e:
+                        print(f"  CALIBRATION NOT RELOADED ({e}): keeping the values in use")
+                    else:
+                        if rest and MM_PER_PX:
+                            mm_per_px = MM_PER_PX
+                        print("Calibration reloaded. " + describe_calibration().replace("\n", " "))
+                        if frames_file and setup:
+                            start_recording(setup, mm_per_px, frames_file)   # a new # track_ball line: the rows
+                                                                             # after it use the new values
                 t_status, n, found, skipped, proc_ms, speeds = time.time(), 0, 0, 0, [], []
     except KeyboardInterrupt:                                # Ctrl+C
         pass
     if video:
         video.close()
+        protect(video.path, video.path[:-4] + ".csv")
     if frames_file:
         frames_file.close()
-        print(f"Saved {frames_file.name}")
+        protect(frames_file.name)
+        print(f"Saved {frames_file.name} (read-only)")
     cam.stop()
     cv2.destroyAllWindows()
 

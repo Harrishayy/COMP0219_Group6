@@ -8,8 +8,9 @@ Demo 17 Dec 2026, report 21 Dec 16:00. The brief, as requirements: [`docs/brief.
 its numbers: [`docs/algorithms.md`](docs/algorithms.md).
 
 **New here? Read [Where everything is](#where-everything-is), then [A tunnel session](#a-tunnel-session).** The
-tracker is one file, [`pi/track_ball.py`](pi/track_ball.py), and its calibration is one file,
-[`pi/calibration.json`](pi/calibration.json).
+tracker is one file, [`pi/track_ball.py`](pi/track_ball.py), its calibration is one file,
+[`pi/calibration.json`](pi/calibration.json), and a tunnel session runs from one page on the Pi:
+`python3 session.py` ([the session console](#the-session-console-pisessionpy)).
 
 ## Where everything is
 
@@ -19,6 +20,8 @@ In this repo (`cw2/`):
 | --- | --- |
 | `pi/track_ball.py` | **The tracker.** Runs on the Pi: finds the ball, turns its shift into m/s, streams it, and with `--record` saves every frame. Settings at the top |
 | `pi/calibration.json` | **The calibration** the tracker loads at start: `K`, `ARM_MM`, `MM_PER_PX`, the ball's colour, exposure, gain. See [Calibration](#calibration) |
+| `pi/session.py` + `session.html` | **The session console** on the Pi: readiness checks, Start/Stop run, live scores, every run scored, fit and apply calibration, a copyable text report. See [below](#the-session-console-pisessionpy) |
+| `pi/runfiles.py` | Reads and scores the run files (shared by the console and `live_compare.py`) |
 | `pi/vdas_log.py` | Reads the tunnel's VDAS box (the true speed) on the Pi, so the camera and the truth share one clock |
 | `pi/live_compare.py` | Plots the camera against the tunnel live while both record, with the logger's MSE, or replays a finished run |
 | `pi/tap_test.py` | Still-air tap test: hinge, arm in pixels (so the pixel scale), natural frequency, damping, friction |
@@ -36,7 +39,7 @@ On the Pi (user `comp0219`):
 | Path | What it is |
 | --- | --- |
 | `~/COMP0219_Group6/cw2/pi/` | This repo. `git pull` here to get new code **and** a new calibration |
-| `~/track_ball_runs/` | Everything `--record` and `vdas_log.py` write: `frames_*.csv`, `video_*.avi` + `video_*.csv`, `run_*_aligned.csv` |
+| `~/track_ball_runs/` | Everything `--record` and `vdas_log.py` write: `frames_*.csv`, `video_*.avi` + `video_*.csv`, `run_*_aligned.csv`; and the console's `session_<id>.json`, `session_<id>_report.txt`, `session_<id>_{tracker,vdas}.log`, `calibration_history.jsonl` |
 | `~/track_ball_reference.json` | The saved set-up (rest position, ball size, focus) each run is checked against. Press **S** in `--show` |
 | `~/comp0219` | The week 6 venv (apt packages). `python3` works too |
 
@@ -46,7 +49,7 @@ On the Pi (user `comp0219`):
 # Pi
 git clone https://github.com/Harrishayy/COMP0219_Group6.git ~/COMP0219_Group6
 cd ~/COMP0219_Group6/cw2 && ./aircam install   # apt packages, the venv, the serial port
-sudo apt install python3-matplotlib            # for live_compare.py
+sudo apt install python3-matplotlib wl-clipboard   # live_compare.py; the console's Copy report
 sudo reboot                                    # first time only: turns on the serial port
 rpicam-hello --list-cameras                    # must list imx477; if not, power off and reseat the cable
 # VDAS box on the Pi's USB: let vdas_log.py open it without sudo
@@ -61,57 +64,74 @@ Wiring: the Pi's header pin 8 (TXD) to the USB–UART adapter's RX, pin 6 (GND) 
 
 ## A tunnel session
 
-**1. Set up the ball (Pi, fan off).**
+Tunnel time is short (about 10 minutes), so everything before the fan is done beforehand, and the runs are driven
+from the [session console](#the-session-console-pisessionpy). Before the slot:
 
 ```bash
-cd ~/COMP0219_Group6 && git pull               # the latest code and calibration
-cd cw2/pi
-python3 track_ball.py --show                   # the camera, the colour mask and the tracking
+cd ~/COMP0219_Group6 && git pull               # the latest code and calibration (Pi)
+cd cw2/pi && python3 session.py                # the console opens in Chromium on the Pi's screen
 ```
 
-| In the window | Does |
+1. **Camera view** (fan off): click the ball to take its colour (the line to keep it is printed), check the whole
+   swing stays **inside the frame** by holding the ball out to ~60° (9 Dec run 2 lost every high hold at the edge),
+   press **S** to save the reference, then **Q** in that window.
+2. The banner says **READY** (green). If not, it says what isn't: fix it, or press *Stop it* for a stray tracker.
+
+In the slot, per run (each ~3–4 minutes):
+
+3. Fan off, ball still: **Start run**. The banner goes amber (FAN OFF — rest 1 s, VDAS zero 5 s), then blue
+   **RECORDING**. Run the demo protocol ([`../cw1/docs/demo-protocol.md`](../cw1/docs/demo-protocol.md)).
+4. **Stop.** Within seconds the console shows the run's logger MSE as sent, with the calibration in the file, and the
+   `K` that fits it (arm held, at the file's `MM_PER_PX`). **Use this K** writes it to `calibration.json`.
+5. **Start run** again: this run uses the new `K` (a running tracker also picks a change up within a second), so its
+   MSE checks the calibration on data it wasn't fitted to. Record the protocol in the other order too.
+
+After the slot: **Report (text) → Copy report**, and commit the calibration from the laptop (the report's `--set`
+line). For the demo itself: **Stream only** (tracker streaming to the laptop's Wind Tunnel Logger,
+`pnpm -C ../cw1 logger`, no VDAS on the Pi).
+
+The same by hand, without the console (three terminals on the Pi, Ctrl+C or `pkill -f` to stop):
+
+```bash
+python3 track_ball.py --record     # waits 1 s for the rest position, then tracks and saves every frame
+python3 -u vdas_log.py             # zeroes the VDAS for 5 s with the fan off, then records the true speed
+python3 live_compare.py            # the camera against the tunnel, live (matplotlib)
+python3 vdas_log.py --pair         # after: the _student.csv that ./aircam fit pairs with
+```
+
+Then on the laptop: `./aircam fit data/tunnel/<session>/run_…_aligned.csv --frames data/tunnel/<session>/frames_….csv
+--pin-arm`. `./aircam tunnel comp0219@<Pi address>` is the ssh version, with VDAS on the laptop (eduroam blocks ssh
+to the Pi, so it needs another network).
+
+## The session console: `pi/session.py`
+
+One page on the Pi's screen, driven by buttons, so nothing needs Ctrl+C or Shift (Pi Connect drops both). It only
+listens on the Pi itself (`http://localhost:8220`).
+
+| Part | Shows / does |
 | --- | --- |
-| Click the ball | Takes its colour, and prints the `--set lower=… upper=…` line to keep it |
-| **R** | Measures the rest position again |
-| **S** | Saves this set-up as the reference later runs are checked against |
-| **Q** | Quits (only one program can use the camera) |
+| Banner | READY / NOT READY (and why), FAN OFF — STARTING, RECORDING m:ss, SAVING, FAILED (and why). **Start run** (tracker `--record` + VDAS), **Stream only** (tracker `--record`, no VDAS: the demo), **Camera view** (`--show`), **Stop** |
+| Ready? | Camera free (and a *Stop it* button for a tracker started elsewhere), camera found, VDAS found and readable, serial port, disk space, clock, reference saved, clipboard tool, the calibration and whether it is committed |
+| Live | Tunnel and camera m/s, the run's logger MSE (2–10 m/s) and the last 30 s, fps, ball lost / at the image edge, VDAS zero, a 60 s chart (red where the ball touches the edge), each steady hold's camera/tunnel ratio |
+| Calibration | Every value in `calibration.json` and what the tracker is using now. A box for the `--set` syntax (`k=10.8 mm_per_px=0.155 note="..."`), **Apply**, **Undo last change** |
+| Runs | Every recording in `~/track_ball_runs`: MSE as sent, MSE with the calibration now in the file, bias, % at the edge; **Fit** (the `K` it wants), **Use K** |
+| Report (text) | All of it as plain text, to read or to copy: **Copy report** puts it on the Pi's clipboard; Pi Connect's *Copy from remote* brings it to the laptop |
 
-Before you quit, check the whole swing stays **inside the frame**: hold the ball out to about 60° by hand. If the ball
-touches the image edge, the speed is wrong there (9 Dec run 2 lost every high hold this way).
+What each run leaves in `~/track_ball_runs/`, besides its frames, video and VDAS files:
+`session_<id>.json` (every file, the calibration at the start and each change during the run, the scores, the fit,
+the holds, the tracker's last lines), `session_<id>_report.txt`, `session_<id>_tracker.log` and `_vdas.log`
+(their whole terminal output), and `calibration_history.jsonl` (every change and undo, with the run it happened in).
 
-**2. Record a calibration run (Pi: three terminals, fan off to start).** VDAS box on the Pi's USB, so one clock:
+**No recording is ever deleted or written over.** Nothing in the code deletes a file. New files never replace old
+ones (a taken name gets `_2`, `_3` …; a fit's `_matched.csv` gets a time stamp). A finished frames, video and VDAS
+file is made read-only by the scripts themselves. The console also makes each finished run's files immutable
+(`chattr +i`, where the Pi's passwordless sudo allows: even `rm` then fails; `sudo chattr -i <file>` undoes it).
+`calibration_history.jsonl` and `reference_history.jsonl` only ever grow (`chattr +a`), and the calibration itself
+is in git. The disk is checked before each run, and the page warns if it gets below 1 GB. Copy each session to the
+USB stick too.
 
-```bash
-python3 track_ball.py --record     # 1: waits 1 s for the rest position, then tracks and saves every frame
-python3 -u vdas_log.py             # 2: zeroes the VDAS for 5 s with the fan off, then records the true speed
-python3 live_compare.py            # 3: the camera against the tunnel as they record, with the logger's MSE
-```
-
-Run the demo protocol ([`../cw1/docs/demo-protocol.md`](../cw1/docs/demo-protocol.md)), in both orders. Then Ctrl+C
-terminals 1 and 2 (or `pkill -f vdas_log`). Things to watch:
-- `vdas_log.py`'s zero should be a few Pa. It changed by 6 Pa during 9 Dec, so zero again before each run.
-- In `live_compare.py`: red dots mean the ball is at the image edge; the holds table gives camera/tunnel per step.
-  Key `s` saves a picture of the window beside the run.
-
-**3. Fit the calibration (laptop).** Copy the run off the Pi (below), then:
-
-```bash
-cd cw2
-./aircam fit data/tunnel/<session>/run_…_aligned.csv --frames data/tunnel/<session>/frames_….csv --pin-arm
-```
-
-`vdas_log.py --pair` on the Pi first writes the `_student.csv` the fit pairs with. The fit prints the logger's MSE
-before and after, and the exact line to apply it ([Calibration](#calibration)).
-
-**4. A scored run, and the demo.** The tracker streams whenever it runs. The laptop records with the course logger:
-
-```bash
-python3 track_ball.py              # Pi, fan off: streams 200 lines a second; Ctrl+C stops. No --show for scored runs
-pnpm -C ../cw1 logger              # laptop, from cw2/: the Wind Tunnel Logger; runs saved in cw1/data/tunnel/
-```
-
-`./aircam tunnel comp0219@<Pi address>` does steps 2–3 the other way round: it starts the tracker on the Pi over ssh,
-opens the logger on the laptop (with VDAS on the laptop), fetches the frames file and fits. Needs `ssh-copy-id` once.
+Try it on any machine, no camera or tunnel: `python3 session.py --fake` replays 9 Dec run 2 as if live (runs and a
+copy of the calibration go to a scratch folder).
 
 ## Calibration
 
