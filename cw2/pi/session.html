@@ -192,7 +192,7 @@ function render() {
   if (pic.dataset.src !== src) { pic.dataset.src = src; if (src && src !== 'live') pic.src = src; }
   pic.dataset.live = live ? '1' : '';
   pic.classList.toggle('hide', !src); $('picmsg').classList.toggle('hide', !!src);
-  $('picmsg').textContent = tracking ? 'Waiting for the camera…' : 'Press ' + (demo ? 'Stream to logger' : 'Stream') + ' to see the camera';
+  $('picmsg').textContent = tracking ? 'Starting the camera…' : 'Press Live video or Set up to see the camera';
   $('pic-note').innerHTML = src ? (live ? 'Live' : 'At the zero, ' + new Date(s.lock_shot * 1000).toTimeString().slice(0, 8)) +
     ' · <b>click the ball to select it</b> · green ○ ball · blue + zero · right: mask, one white disc' : '';
 
