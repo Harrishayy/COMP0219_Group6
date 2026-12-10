@@ -182,7 +182,8 @@ def describe_calibration():
 load_calibration()
 
 KERNEL = np.ones((3, 3), np.uint8)
-zero_request = {"now": False}   # set by R in the window or by SIGUSR1 (session.py's Zero button)
+zero_request = {"now": False}
+pick_request = {"now": False}   # set by R in the window or by SIGUSR1 (session.py's Zero button)
 latest = {"speed": 0.0, "sent": (0.0, 0.0)}    # the camera loop writes both; send_at_200hz reads "sent", the
                                                 # speed and its uncertainty as one pair, so it never sends a mixed one
 preview = {"hsv": None}     # the last frame shown in the window, for clicks
@@ -444,14 +445,37 @@ def on_click(event, x, y, flags, param):
     if event != cv2.EVENT_LBUTTONDOWN or hsv is None or x >= hsv.shape[1]:
         return
     patch = hsv[max(y - 2, 0):y + 3, max(x - 2, 0):x + 3].reshape(-1, 3)
-    h, s, v = (int(c) for c in np.median(patch, axis=0))
+    LOWER, UPPER = colour_range(*(int(c) for c in np.median(patch, axis=0)), "Clicked")
+
+
+def colour_range(h, s, v, what):
+    """The LOWER, UPPER range for a ball of this HSV colour."""
     if s < 60:      # white or grey: keep what is bright, whatever its hue
-        LOWER, UPPER = (0, 0, max(v - 60, 0)), (179, 70, 255)
+        lower, upper = (0, 0, max(v - 60, 0)), (179, 70, 255)
     else:           # coloured: keep this hue, +-10. Saturation at least 100: a click on the ball's shaded side
                     # once gave S 122, and S >= 42 let the whole room in (10 Dec 2026)
-        LOWER, UPPER = (max(h - 10, 0), max(s - 80, 100), max(v - 80, 40)), (min(h + 10, 179), 255, 255)
-    print(f"Clicked HSV ({h}, {s}, {v}). Now LOWER = {LOWER}, UPPER = {UPPER}. To keep them:\n"
-          f"  python3 track_ball.py --set lower={','.join(map(str, LOWER))} upper={','.join(map(str, UPPER))}")
+        lower, upper = (max(h - 10, 0), max(s - 80, 100), max(v - 80, 40)), (min(h + 10, 179), 255, 255)
+    print(f"{what} HSV ({h}, {s}, {v}). Now LOWER = {lower}, UPPER = {upper}. To keep them:\n"
+          f"  python3 track_ball.py --set lower={','.join(map(str, lower))} upper={','.join(map(str, upper))}")
+    return lower, upper
+
+
+def pick_ball(frame, path):
+    """session.py's page: the ball was clicked in the picture. Take its colour there and look for it there.
+    Returns (x, y) in frame pixels, or None."""
+    global LOWER, UPPER
+    try:
+        with open(path) as f:
+            p = json.load(f)
+        x, y = int(p["fx"] * frame.shape[1]), int(p["fy"] * frame.shape[0])
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"  pick not read: {e}")
+        return None
+    patch = cv2.cvtColor(frame[max(y - 4, 0):y + 5, max(x - 4, 0):x + 5], cv2.COLOR_BGR2HSV).reshape(-1, 3)
+    if not len(patch):
+        return None
+    LOWER, UPPER = colour_range(*(int(c) for c in np.median(patch, axis=0)), f"Picked the ball at ({x}, {y}) px:")
+    return x, y
 
 
 def draw(frame, ball, rest, box, lines):
@@ -545,6 +569,7 @@ def main():
 
     ball = rest = setup = frames_file = video = None
     lock_shot, live_preview = False, bool(args.preview) and os.path.exists(f"{args.preview}.on")
+    signal.signal(signal.SIGUSR2, lambda *_: pick_request.update(now=True))  # the page: the ball was clicked
     rest_samples, rest_edges, mm_per_px, shift_mm, size_pct = [], [], 0.0, 0.0, 0.0
     last_ts, n, found, skipped, proc_ms, speeds = None, 0, 0, 0, [], []
     recent, sigma = collections.deque(maxlen=UNC_FRAMES), 0.0     # the last readings, for the uncertainty
@@ -648,7 +673,7 @@ def main():
                         ref = save_reference(setup)
                         mm_per_px = MM_PER_PX or BALL_MM / ref["ball_px"]
 
-            if args.preview and ((lock_shot and ball and rest) or (live_preview and n % PREVIEW_EVERY == 0)):
+            if args.preview and ((lock_shot and ball and rest) or ((live_preview or rest is None) and n % PREVIEW_EVERY == 0)):
                 text = [status.replace("±", "+-")] + ([f"locked {time.strftime('%H:%M:%S')}"] if lock_shot else [])
                 try:
                     save_preview(args.preview[:-4] + "_lock.jpg" if lock_shot else args.preview,
@@ -656,6 +681,14 @@ def main():
                 except (OSError, cv2.error) as e:
                     print(f"  preview not saved: {e}")
                 lock_shot = False
+
+            if pick_request["now"] and args.preview:         # the page: the ball was clicked: its colour, look there
+                pick_request["now"] = False
+                at = pick_ball(frame, args.preview + ".pick")
+                if at:
+                    r = rest[2] if rest else ball[2] if ball else 20
+                    ball = (at[0], at[1], r)
+                    zero_request["now"] = True               # a new lock: measure the rest again
 
             if zero_request["now"]:                          # R or the Zero button: measure the rest again
                 zero_request["now"] = False

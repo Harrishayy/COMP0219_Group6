@@ -159,3 +159,10 @@ def test_demo_mode_locks_the_calibration(console):
     s.set_page_mode("practice")
     s.set_calibration('k=10 note="practice again"')
     assert s.calibration()["K"] == 10
+
+
+def test_picking_needs_a_running_camera(console):
+    with pytest.raises(ValueError, match="start first"):
+        console.pick(0.5, 0.5)
+    with pytest.raises(ValueError, match="left half"):
+        console.pick(1.5, 0.5)
