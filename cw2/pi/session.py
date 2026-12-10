@@ -420,7 +420,8 @@ class Session:
         if "imx477" in text:
             return ("ok", "imx477 (HQ camera) found")
         if "No cameras" in text:
-            return ("bad", "no camera: power off, reseat the ribbon cable")
+            return ("bad", "no camera: it failed to start at boot (sudo reboot); if it stays missing, power off and "
+                           "reseat the ribbon cable")
         return ("warn", "camera list: " + " ".join(text.split())[:80])
 
     def ready(self):
@@ -1072,7 +1073,8 @@ class Handler(BaseHTTPRequestHandler):
 def open_browser(url):
     for exe in ("chromium-browser", "chromium", "google-chrome"):
         if shutil.which(exe):
-            subprocess.Popen([exe, f"--app={url}", "--new-window"], stdout=subprocess.DEVNULL,
+            subprocess.Popen([exe, f"--app={url}", "--new-window", "--password-store=basic",   # no keyring prompt
+                              "--start-maximized"], stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL, start_new_session=True)
             return exe
     if shutil.which("xdg-open"):
