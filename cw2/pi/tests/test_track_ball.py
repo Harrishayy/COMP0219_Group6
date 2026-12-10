@@ -430,3 +430,51 @@ def test_a_new_file_never_replaces_an_old_one(tmp_path):
     assert second.name.endswith("frames_x_2.csv")
     second.close()
     assert (tmp_path / "frames_x.csv").read_text() == "old\n"
+
+
+def test_zero_measures_the_rest_again_where_the_ball_now_hangs(tmp_path, monkeypatch, capsys):
+    """The Zero button (SIGUSR1, or R): the ball settles 60 px off its old rest, reads a speed though it is still;
+    after a zero it reads 0 again, and the frames file gets a new # track_ball line with the new rest."""
+    import sys
+    import time
+    import types
+    boot = time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
+    at_rest, settled = frame_with_ball(500, 600, 30), frame_with_ball(560, 600, 30)
+
+    class Camera:
+        n = 0
+
+        def configure(self, config): pass
+        def create_video_configuration(self, **kw): return kw
+        def start(self): pass
+        def stop(self): pass
+
+        def capture_request(self):
+            Camera.n += 1
+            n = Camera.n
+            if n == 200:
+                track_ball.zero_request["now"] = True       # what the SIGUSR1 handler does
+            if n > 360:
+                raise KeyboardInterrupt
+            return types.SimpleNamespace(
+                make_array=lambda name: at_rest if n <= 150 else settled,
+                get_metadata=lambda: {"SensorTimestamp": int((boot + n / 120) * 1e9)},
+                release=lambda: None)
+
+    monkeypatch.setitem(sys.modules, "picamera2", types.SimpleNamespace(Picamera2=Camera))
+    monkeypatch.setattr(track_ball, "RECORD_DIR", str(tmp_path))
+    monkeypatch.setattr(track_ball, "REFERENCE_FILE", str(tmp_path / "none.json"))
+    monkeypatch.setattr(track_ball, "open_port", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["track_ball.py", "--record"])
+    monkeypatch.setattr(sys.stdout, "reconfigure", lambda **kw: None, raising=False)
+    track_ball.main()
+
+    out = capsys.readouterr().out
+    assert "Zero: measuring the rest position again" in out and out.count("Zeroed:") == 2
+    (saved,) = tmp_path.glob("frames_*.csv")
+    text = saved.read_text()
+    headers = [line for line in text.splitlines() if line.startswith("# track_ball")]
+    assert len(headers) == 2 and "rest_x=500" in headers[0] and "rest_x=560" in headers[1]
+    rows = [line.split(",") for line in text.splitlines() if line[:1].isdigit()]
+    assert float(rows[40][5]) > 1.0                         # settled off the old rest: a false speed
+    assert abs(float(rows[-1][5])) < 0.05                   # after the zero: still reads ~0

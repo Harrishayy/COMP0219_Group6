@@ -7,7 +7,8 @@ Start it with the fan OFF: for its first second it measures where the ball hangs
     python3 track_ball.py --record  # also save every frame's reading on the Pi, for calibrating (below)
 
 In the --show window: click the ball to take its colour, R measures the rest position again, S saves the set-up
-as the reference (below), Q quits.
+as the reference (below), Q quits. SIGUSR1 (session.py's Zero button) measures the rest position again too, in any
+mode: `pkill -USR1 -f track_ball`.
 
 The calibration (K, ARM_MM) only holds while the camera stays where it was, at the same focus. So at rest each run
 measures the ball's distance from the camera (from its size: distance = FOCAL_PX * 40 mm / its width in pixels)
@@ -85,6 +86,8 @@ MM_PER_PX = None            # [calibration.json] mm per pixel in the swing's pla
                             # None: from the ball's width (40 mm / its width in px), which the colour mask
                             # underestimates when the ball is lit from one side (9 Dec 2026: 0.213, true ~0.15)
 REST_FRAMES = 120           # frames averaged for the rest position (1 s)
+STILL_MM = 1.0              # the ball must stay within this of its rest while it is measured: near rest a shift of
+                            # a few mm already reads ~2 m/s (the law goes as the square root of the angle)
 
 # The uncertainty sent with each speed: sigma = sqrt(scatter^2 + (CAL_REL * speed)^2)
 UNC_FRAMES = 60             # the scatter is the standard deviation of the last 60 readings (0.5 s)
@@ -178,6 +181,7 @@ def describe_calibration():
 load_calibration()
 
 KERNEL = np.ones((3, 3), np.uint8)
+zero_request = {"now": False}   # set by R in the window or by SIGUSR1 (session.py's Zero button)
 latest = {"speed": 0.0, "sent": (0.0, 0.0)}    # the camera loop writes both; send_at_200hz reads "sent", the
                                                 # speed and its uncertainty as one pair, so it never sends a mixed one
 preview = {"hsv": None}     # the last frame shown in the window, for clicks
@@ -496,7 +500,8 @@ def main():
     def stop(*_):                                            # pkill or a closed terminal stops it as Ctrl+C does,
         raise KeyboardInterrupt                              # so the video and the frames file are closed properly
     signal.signal(signal.SIGTERM, stop)
-    signal.signal(signal.SIGHUP, stop)              # status lines appear at once, even in a log file
+    signal.signal(signal.SIGHUP, stop)
+    signal.signal(signal.SIGUSR1, lambda *_: zero_request.update(now=True))   # Zero: measure the rest again              # status lines appear at once, even in a log file
 
     from picamera2 import Picamera2                          # only on the Pi
     cam = Picamera2()
@@ -575,6 +580,12 @@ def main():
                         mm_per_px = BALL_MM / (ref or setup)["ball_px"]
                         print(f"  1 px = {mm_per_px:.3f} mm ({'the reference' if ref else 'this run'}'s ball width: "
                               f"approximate, measure MM_PER_PX with tap_test.py). Tracking.")
+                    moved_mm = max(math.hypot(b[0] - rest[0], b[1] - rest[1]) for b in rest_samples) * mm_per_px
+                    if moved_mm > STILL_MM:
+                        print(f"  NOT STILL: the ball moved {moved_mm:.1f} mm while the rest was measured, so the "
+                              f"zero is off. With the fan off and the ball still, zero again (R, or Zero).")
+                    else:
+                        print(f"  Zeroed: the ball stayed within {moved_mm:.1f} mm while the rest was measured.")
                     if args.record:
                         frames_file = start_recording(setup, mm_per_px, frames_file)
                         if video is None:
@@ -606,16 +617,20 @@ def main():
                 if key == ord("q"):
                     break
                 if key == ord("r"):
-                    rest, setup, rest_samples, rest_edges, latest["speed"], shift_mm = None, None, [], [], 0.0, 0.0
-                    latest["sent"], sigma = (0.0, 0.0), 0.0
-                    recent.clear()
-                    print("Measuring the rest position again: keep the fan off.")
+                    zero_request["now"] = True
                 if key == ord("s"):
                     if setup is None:
                         print("Wait until the rest position is measured, then press S.")
                     else:
                         ref = save_reference(setup)
                         mm_per_px = MM_PER_PX or BALL_MM / ref["ball_px"]
+
+            if zero_request["now"]:                          # R or the Zero button: measure the rest again
+                zero_request["now"] = False
+                rest, setup, rest_samples, rest_edges, latest["speed"], shift_mm = None, None, [], [], 0.0, 0.0
+                latest["sent"], sigma = (0.0, 0.0), 0.0
+                recent.clear()
+                print("Zero: measuring the rest position again (1 s): keep the fan off and the ball still.")
 
             dt = time.time() - t_status
             if dt >= 1:

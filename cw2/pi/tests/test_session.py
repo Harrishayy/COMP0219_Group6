@@ -100,3 +100,33 @@ def test_the_page_answers_and_a_bad_request_says_why(console):
         assert e.value.code == 400 and "nothing is running" in e.value.read().decode()
     finally:
         server.shutdown()
+
+
+def test_old_calibrations_can_be_put_back_and_zero_needs_a_camera(console):
+    s = console
+    k0 = s.calibration()["K"]
+    s.set_calibration('k=10.8 note="first fit"')
+    s.set_calibration('k=11.5 mm_per_px=0.15 note="second fit"')
+    vs = s.versions()
+    here = [v for v in vs if v["source"] == "here"]
+    assert [v["values"]["K"] for v in here] == [11.5, 10.8, k0]          # newest first, and the one before them
+    assert here[0]["in_use"] and not here[1]["in_use"]
+    s.restore(here[1]["id"])                                               # back to the first fit
+    assert s.calibration()["K"] == 10.8 and s.calibration()["MM_PER_PX"] is None
+    assert "Restored" in s.calibration()["note"]
+    assert [v for v in s.versions() if v["in_use"]][0]["values"]["K"] == 10.8
+    s.undo()                                                               # a restore can be undone too
+    assert s.calibration()["K"] == 11.5
+    with pytest.raises(ValueError):
+        s.restore("nope")
+    with pytest.raises(ValueError):
+        s.zero()                                                           # nothing tracking
+    s.start("stream")
+    assert wait_for(lambda: s.state == "recording"), s.message
+    with pytest.raises(ValueError, match="fake"):
+        s.zero()
+    st = s.status()
+    assert st["runs_dir"] == str(s.runs_dir) and st["zero"]["state"] in ("measuring", "ok") and st["versions"]
+    s.stop()
+    assert wait_for(lambda: s.state == "idle", 40)
+    assert s.status()["last"]["report"].endswith("_report.txt")
