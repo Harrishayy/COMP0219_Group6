@@ -1,0 +1,33 @@
+SESSION 2026-12-10 11:16:25  state IDLE
+READY
+  [warn] Calibration: K 9.11, ARM_MM 114.0, MM_PER_PX not measured (ball width) — same as the last commit
+  [ok  ] Camera: imx477 (HQ camera) found
+  [ok  ] VDAS: /dev/hidraw0
+  [ok  ] Serial: /dev/ttyAMA0 at 115200 baud
+  [ok  ] Disk: 19.0 GB free in /home/comp0219/track_ball_runs
+  [ok  ] Clock: 2026-12-10 11:16:24
+  [warn] Reference: none saved (press S in Camera view once the camera is fixed)
+  [ok  ] Clipboard: wl-copy
+CALIBRATION calibration.json (updated 2026-12-10 10:59; same as the last commit)
+  K 9.11  ARM_MM 114.0  MM_PER_PX None  BETA 0.42  CD_FROM_RE True  CAL_REL 0.05  LOWER [8, 130, 80]  UPPER [24, 255, 255]  EXPOSURE_US 8000  GAIN 16.0
+  note: Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)
+LAST RUN 20261210_111425 (run): frames_20261210_111428.csv run_20261210_111425_aligned.csv video video_20261210_111428.avi  manifest session_20261210_111425.json  files immutable (chattr +i) and read-only
+  sent MSE 0.380 bias -0.166 sigma 0.594 n 321 | with calibration MSE 0.380 bias -0.166 sigma 0.594 n 321 | edge 0.0 %  lost 0.0 %
+  FIT (arm 114.0 held, scale as run, frames with the ball at the edge left out): K 9.418  MSE 0.3417  bias 0.047  sigma 0.583  lag -0.16 s  ->  k=9.418
+  hold 11:14:45 tunnel 7.36 camera 6.48 ratio 0.879
+  hold 11:14:54 tunnel 10.13 camera 8.92 ratio 0.880
+  hold 11:15:03 tunnel 8.32 camera 8.44 ratio 1.014
+  hold 11:15:08 tunnel 8.24 camera 8.21 ratio 0.996
+  hold 11:15:19 tunnel 5.41 camera 5.57 ratio 1.029
+  hold 11:15:46 tunnel 3.67 camera 4.45 ratio 1.215
+  hold 11:15:54 tunnel 10.00 camera 8.87 ratio 0.887
+  hold 11:16:08 tunnel 7.39 camera 7.33 ratio 0.991
+RUNS (logger score, 2-10 m/s; 'now' = with the calibration in the file)
+  id               dur   n    MSE sent  MSE now  bias now  edge%  fit K   fit MSE* vdas   (*edge frames left out)
+  20261210_110034    256     0         -        -         -      -       -        -  -
+  20261210_105745     18     0         -        -         -      -       -        -  -
+  20261209_162406    185   442      1.16     1.16      0.60   22.1       -        -  run_20261209_162402_aligned.csv
+  20261209_162202     40     0         -        -         -    0.0       -        -  run_20261209_162158_aligned.csv
+  20261209_161431    312   854     29.46    29.50      4.21    9.0       -        -  run_20261209_160815_aligned.csv
+  20261209_161114    192    12      2.95     2.94     -1.70    0.0       -        -  run_20261209_160815_aligned.csv
+  20261209_160825     78     0         -        -         -   33.1       -        -  run_20261209_160815_aligned.csv

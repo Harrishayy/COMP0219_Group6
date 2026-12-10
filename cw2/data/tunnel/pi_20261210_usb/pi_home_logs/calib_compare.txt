@@ -1,0 +1,5 @@
+17 photos: 00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16  size (1332, 990)
+k1,k2,p (course)   rms 0.591 px  fx  2830.2 +- 160.3  fy  2853.8  cx 637.0 cy 517.2  k1 -1.004 k2 +1.521  leave-one-out fx 2004..4969  board ~1496 mm away
+k1 only            rms 0.705 px  fx  3323.3 +- 201.4  fy  3292.4  cx 626.2 cy 506.8  k1 -1.166 k2 +0.000  leave-one-out fx 1877..4938  board ~1729 mm away
+no distortion      rms 1.156 px  fx  2517.7 +- 348.1  fy  2420.5  cx 733.2 cy 501.7  k1 +0.000 k2 +0.000  leave-one-out fx 1470..3725  board ~1335 mm away
+worst photos (course model): [(0.53, '16'), (0.58, '07'), (1.2, '03'), (1.28, '08')]

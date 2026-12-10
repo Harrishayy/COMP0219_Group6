@@ -1,0 +1,23 @@
+SESSION 2026-12-10 11:04:54  state IDLE
+READY
+  [warn] Calibration: K 9.11, ARM_MM 114.0, MM_PER_PX not measured (ball width) — same as the last commit
+  [ok  ] Camera: imx477 (HQ camera) found
+  [warn] VDAS: not found on USB: needed for calibration runs (not for Stream only)
+  [ok  ] Serial: /dev/ttyAMA0 at 115200 baud
+  [ok  ] Disk: 19.3 GB free in /home/comp0219/track_ball_runs
+  [ok  ] Clock: 2026-12-10 11:04:53
+  [warn] Reference: none saved (press S in Camera view once the camera is fixed)
+  [ok  ] Clipboard: wl-copy
+CALIBRATION calibration.json (updated 2026-12-10 10:59; same as the last commit)
+  K 9.11  ARM_MM 114.0  MM_PER_PX None  BETA 0.42  CD_FROM_RE True  CAL_REL 0.05  LOWER [8, 130, 80]  UPPER [24, 255, 255]  EXPOSURE_US 8000  GAIN 16.0
+  note: Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)
+LAST RUN 20261210_110031 (stream): frames_20261210_110034.csv None video video_20261210_110034.avi  manifest session_20261210_110031.json  files immutable (chattr +i) and read-only
+  tracker said:  2.00 ± 0.10 m/s  shift   6.8 mm  size -1.3 %  sd 0.01 m/s | 114 frames/s, skipped 3, 3.39 ms each, ball in 100 %, video dropped 10761 | Saved /home/comp0219/track_ball_runs/video_20261210_110034.avi: 19369 frames, 10790 dropped | Saved /home/comp0219/track_ball_runs/frames_20261210_110034.csv (read-only)
+RUNS (logger score, 2-10 m/s; 'now' = with the calibration in the file)
+  id               dur   n    MSE sent  MSE now  bias now  edge%  fit K   fit MSE* vdas   (*edge frames left out)
+  20261210_105745     18     0         -        -         -      -       -        -  -
+  20261209_162406    185   442      1.16     1.16      0.60   22.1       -        -  run_20261209_162402_aligned.csv
+  20261209_162202     40     0         -        -         -    0.0       -        -  run_20261209_162158_aligned.csv
+  20261209_161431    312   854     29.46    29.50      4.21    9.0       -        -  run_20261209_160815_aligned.csv
+  20261209_161114    192    12      2.95     2.94     -1.70    0.0       -        -  run_20261209_160815_aligned.csv
+  20261209_160825     78     0         -        -         -   33.1       -        -  run_20261209_160815_aligned.csv

@@ -1,0 +1,47 @@
+No windows: the pictures are saved in the output folder.
+Image folder: /home/comp0219/COMP0219_Tutorials/tutorials/week07_calibration/calibration_images
+Found 14 photos (.jpg, .jpeg or .png).
+  calibration_image_00.jpg: chessboard found
+  calibration_image_01.jpg: chessboard found
+  calibration_image_02.jpg: chessboard found
+  calibration_image_03.jpg: chessboard found
+  calibration_image_04.jpg: chessboard found
+  calibration_image_05.jpg: chessboard found
+  calibration_image_06.jpg: chessboard found
+  calibration_image_07.jpg: chessboard found
+  calibration_image_08.jpg: chessboard found
+  calibration_image_09.jpg: chessboard found
+  calibration_image_10.jpg: chessboard found
+  calibration_image_11.jpg: chessboard found
+  calibration_image_12.jpg: chessboard found
+  calibration_image_13.jpg: chessboard found
+The photos with the detected corners are saved as: /home/comp0219/COMP0219_Tutorials/tutorials/week07_calibration/calibration_output/calibration_images/*_corners_detected.jpg
+The chessboard was found in 14 of 14 photos.
+
+Camera Matrix:
+ [[1.97436165e+03 0.00000000e+00 6.47193202e+02]
+ [0.00000000e+00 1.98226024e+03 4.96281220e+02]
+ [0.00000000e+00 0.00000000e+00 1.00000000e+00]]
+
+Distortion Coefficients:
+ [[-0.42369382 -0.04317587  0.00272708 -0.00200911  0.        ]]
+
+Results saved in: /home/comp0219/COMP0219_Tutorials/tutorials/week07_calibration/calibration_output/calibration_images
+
+RMS reprojection error over all photos: 0.831 px
+  calibration_image_00.jpg: 1.073 px
+  calibration_image_01.jpg: 0.847 px
+  calibration_image_02.jpg: 0.648 px
+  calibration_image_03.jpg: 0.788 px
+  calibration_image_04.jpg: 1.131 px
+  calibration_image_05.jpg: 0.896 px
+  calibration_image_06.jpg: 0.810 px
+  calibration_image_07.jpg: 1.134 px
+  calibration_image_08.jpg: 0.566 px
+  calibration_image_09.jpg: 0.518 px
+  calibration_image_10.jpg: 0.485 px
+  calibration_image_11.jpg: 1.126 px
+  calibration_image_12.jpg: 0.610 px
+  calibration_image_13.jpg: 0.532 px
+
+Undistorted photo saved as: /home/comp0219/COMP0219_Tutorials/tutorials/week07_calibration/calibration_output/calibration_images/calibration_image_00_undistorted.jpg
