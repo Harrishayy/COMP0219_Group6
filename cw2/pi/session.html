@@ -49,6 +49,9 @@
   #toast { position:fixed; right:16px; bottom:16px; background:#222; color:#fff; padding:10px 14px; border-radius:6px;
            max-width:520px; display:none; }
   .hide { display:none !important; }
+  #steps-demo div { background:#fff; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; color:var(--mute); }
+  #steps-demo b { color:var(--ink); } #steps-demo b.h { display:block; font-size:14px; }
+  #steps-demo div.on { border:2px solid var(--rec); background:#eef3fd; color:var(--ink); }
   #steps { display:grid; grid-template-columns: repeat(5, 1fr); gap:8px; padding:10px 16px 0; }
   #steps div { background:#fff; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-size:13px; color:var(--mute); }
   #steps b { color:var(--ink); } #steps b.h { display:block; font-size:14px; }
@@ -67,18 +70,35 @@
   #versions td { font-size:13px; } #versions tr.inuse td { background:#e8f5ec; }
   .tag { font-size:11px; padding:1px 5px; border-radius:4px; background:#eee; color:#444; white-space:nowrap; }
   .files td:first-child { white-space:nowrap; color:var(--mute); }
+  .seg { display:inline-flex; border:2px solid #222; border-radius:6px; overflow:hidden; margin-left:12px; }
+  .seg button { border:none; border-radius:0; padding:5px 12px; background:#fff; }
+  .seg button.on { background:#222; color:#fff; }
+  .switch { display:flex; align-items:center; gap:6px; color:#fff; font-weight:600; white-space:nowrap; }
+  .switch input { width:20px; height:20px; }
+  #demo-check img { width:100%; border-radius:6px; background:#222; min-height:60px; display:block; }
+  #checklist td:first-child { width:1.6em; font-size:17px; }
+  body.demo .practice-only, body:not(.demo) .demo-only { display:none !important; }
   details summary { cursor:pointer; color:var(--mute); font-size:13px; margin-top:8px; }
 </style>
 </head>
 <body>
 <div id="banner"><div class="state" id="state">…</div><div class="sub" id="sub"></div>
-  <button class="go" id="b-run" onclick="act('start',{mode:'run'})" title="Tracker --record + VDAS. Fan OFF: rest 1 s, VDAS zero 5 s">Start run</button>
-  <button id="b-stream" onclick="act('start',{mode:'stream'})" title="Tracker only, streaming to the laptop's logger (the demo)">Stream only</button>
+  <button class="go demo-only" id="b-demo" onclick="act('start',{mode:'demo'})" title="Track and send speed,uncertainty to their logger at 200 lines/s. Fan OFF: the first second sets the zero.">Stream to logger</button>
+  <label class="switch demo-only" title="Show the camera with the tracking drawn on it, in this page (10 fps). Off by default: it costs a little CPU."><input type="checkbox" id="live-sw" onchange="act('livevideo',{on:this.checked})">Live video</label>
+  <button class="go practice-only" id="b-run" onclick="act('start',{mode:'run'})" title="Tracker --record + VDAS. Fan OFF: rest 1 s, VDAS zero 5 s">Start run</button>
+  <button class="practice-only" id="b-stream" onclick="act('start',{mode:'stream'})" title="Tracker only, streaming to the laptop's logger (the demo)">Stream only</button>
   <button class="zero" id="b-zero" onclick="act('zero')" title="Measure the ball's rest position again (1 s). Fan off, ball still.">Zero</button>
-  <button id="b-view" onclick="act('start',{mode:'view'})" title="track_ball --show: the camera window, for setting up">Camera view</button>
+  <button class="practice-only" id="b-view" onclick="act('start',{mode:'view'})" title="track_ball --show: the camera window, for setting up">Camera view</button>
   <button class="stop" id="b-stop" onclick="act('stop')">Stop</button>
 </div>
-<div id="steps">
+<div id="steps-demo" class="demo-only" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px 16px 0">
+  <div id="d1"><b class="h">1 · Cable &amp; logger</b>Adafruit cable on pins 6/8/10 (red taped). Their laptop: Wind Tunnel Logger 1.1.0, tunnel as ground truth, the cable’s port (CP210x) → <b>Connect</b>.</div>
+  <div id="d2"><b class="h">2 · Stream</b>Fan OFF. Tap the pendulum, let it hang still. Press <b>Stream to logger</b>: the first second sets the zero.</div>
+  <div id="d3"><b class="h">3 · Check the lock</b>The picture below: green circle on the ball, blue cross at its rest, mask one white disc. All ticks green, ~0 m/s. Else tap the ball and <b>Zero</b>.</div>
+  <div id="d4"><b class="h">4 · Their run</b>They zero the tunnel, start the fan and press <b>Start Logging</b>; their logger scores it. Don’t press Zero now.</div>
+  <div id="d5"><b class="h">5 · Stop</b>After their <b>Stop &amp; Save</b>, press <b>Stop</b> here. Our frames file is kept for the report (Saved files).</div>
+</div>
+<div id="steps" class="practice-only">
   <div id="s1"><b class="h">1 · Set up</b>Camera view: the mask shows the ball as one solid white disc, nothing else. Turn the focus ring for the smallest “edge” px. Hold the ball out: it must stay in the picture. Q closes it.</div>
   <div id="s2"><b class="h">2 · Start</b>Fan OFF, ball still. <i>Stream only</i> sends to the laptop’s logger (the demo); <i>Start run</i> also records the VDAS here. Its first second sets the zero.</div>
   <div id="s3"><b class="h">3 · Zero</b>Ball still, fan off, but the speed isn’t ~0? Press <b>Zero</b> (1 s). Do it before each run, and whenever the ball has been knocked.</div>
@@ -87,10 +107,17 @@
 </div>
 <div id="tabs"><button class="on" id="t-main" onclick="tab('main')">Session</button>
   <button id="t-report" onclick="tab('report')">Report (text)</button>
+  <span class="seg" style="align-self:center"><button id="m-practice" onclick="act('pagemode',{mode:'practice'})" title="Calibrate: Start run with the VDAS on the Pi, Fit, edit the calibration">Practice</button><button id="m-demo" onclick="act('pagemode',{mode:'demo'})" title="Hand over to their logger: stream only, calibration locked">Demo</button></span>
   <span class="note" style="margin-left:auto;align-self:center" id="clock"></span></div>
 
 <main id="main">
   <div style="display:grid;gap:12px;align-content:start">
+    <section class="demo-only" id="demo-check">
+      <h2>Is it tracking? <span class="note" id="pic-note" style="text-transform:none;letter-spacing:0"></span></h2>
+      <table id="checklist"></table>
+      <div style="margin-top:8px"><img id="pic" alt="the tracker's picture appears here once the rest is measured"></div>
+      <div class="note">Left: the camera, green circle = the ball it follows, blue cross = its rest (zero), yellow box = where it looks. Right: the colour mask, which should be one white disc.</div>
+    </section>
     <section>
       <h2>Live <span id="alerts"></span></h2>
       <div class="big">
@@ -124,12 +151,13 @@
         <div class="row"><input class="cal" id="cal-why" placeholder="Why? e.g. fit of run 20261211_101500 (required)"></div>
         <div class="row"><button class="go" onclick="saveEdit()">Save as a new calibration</button><button onclick="editCal(false)">Cancel</button></div>
       </div>
-      <div class="row" id="cal-buttons"><button onclick="editCal(true)">Edit values</button>
+      <div class="demo-only note" style="margin-top:6px"><b>Locked in Demo mode.</b> Switch to Practice to change it.</div>
+      <div class="row practice-only" id="cal-buttons"><button onclick="editCal(true)">Edit values</button>
         <button onclick="act('undo')">Undo last change</button>
         <span class="note">A running tracker takes a change within 1 s. Old versions stay below.</span></div>
       <div class="note" id="cal-git" style="margin-top:6px"></div>
       <div class="note">The tracker is using: <span class="mono" id="cal-using">–</span></div>
-      <details><summary>Type a change instead (k=10.8 mm_per_px=0.155 note="…")</summary>
+      <details class="practice-only"><summary>Type a change instead (k=10.8 mm_per_px=0.155 note="…")</summary>
         <div class="row"><input class="cal" id="cal-text" placeholder='k=10.8 mm_per_px=0.155 note="run 2 fit"'
           onkeydown="if(event.key==='Enter')setcal()"><button onclick="setcal()">Apply</button></div></details>
     </section>
@@ -261,18 +289,22 @@ function render() {
   const s = S, busy = ['starting','recording','stopping'].includes(s.state);
   // banner
   const b = $('banner'); let cls = 'bad', state = s.state.toUpperCase(), sub = '';
-  if (s.state === 'idle') { cls = s.ready ? 'ok' : 'bad'; state = s.ready ? 'READY' : 'NOT READY';
-    sub = s.ready ? 'Fan OFF, ball still, then Start run.' : s.checks.filter(c => c.level === 'bad').map(c => c.name + ': ' + c.text).join(' · '); }
+  const demo = s.page_mode === 'demo';
+  if (s.state === 'idle') { cls = s.ready ? 'ok' : 'bad'; state = s.ready ? (demo ? 'DEMO · READY' : 'READY') : 'NOT READY';
+    sub = s.ready ? (demo ? 'Fan OFF, tap the pendulum and let it hang still, then Stream to logger.' : 'Fan OFF, ball still, then Start run.') : s.checks.filter(c => c.level === 'bad').map(c => c.name + ': ' + c.text).join(' · '); }
   if (s.state === 'starting') { cls = 'warn'; state = 'FAN OFF — STARTING';
     sub = (s.run.mode === 'run' ? 'measuring rest (1 s) and zeroing the VDAS (5 s)… ' : 'measuring rest (1 s)… ') + f2(s.elapsed, 0) + ' s'; }
   if (s.state === 'recording') { cls = 'rec'; const m = Math.floor(s.elapsed / 60), sec = Math.floor(s.elapsed % 60);
-    state = (s.run.mode === 'view' ? 'CAMERA VIEW ' : s.run.mode === 'stream' ? 'STREAMING ' : 'RECORDING ') + m + ':' + String(sec).padStart(2, '0');
-    sub = s.run.mode === 'run' ? 'Run the protocol. Stop when done.' : s.run.mode === 'stream' ? 'Streaming to the laptop logger (and recording frames).' : 'Set up the ball; Q in its window or Stop here.'; }
+    state = (s.run.mode === 'view' ? 'CAMERA VIEW ' : s.run.mode === 'demo' ? 'STREAMING TO LOGGER ' : s.run.mode === 'stream' ? 'STREAMING ' : 'RECORDING ') + m + ':' + String(sec).padStart(2, '0');
+    sub = s.run.mode === 'demo' ? 'Their laptop logs and scores. Zero only with the fan off; Stop after their Stop & Save.' : s.run.mode === 'run' ? 'Run the protocol. Stop when done.' : s.run.mode === 'stream' ? 'Streaming to the laptop logger (and recording frames).' : 'Set up the ball; Q in its window or Stop here.'; }
   if (s.state === 'stopping') { cls = 'warn'; state = 'SAVING'; sub = 'closing the video and files…'; }
   if (s.state === 'failed') { cls = 'bad'; state = 'FAILED'; sub = s.message + '  — press Stop to reset.'; }
   if (s.fake) sub = '[FAKE: replaying 9 Dec run 2] ' + sub;
   b.className = cls; $('state').textContent = state; $('sub').textContent = sub;
-  $('b-run').disabled = $('b-stream').disabled = $('b-view').disabled = busy || s.state === 'failed' || !s.ready;
+  $('b-run').disabled = $('b-stream').disabled = $('b-view').disabled = $('b-demo').disabled = busy || s.state === 'failed' || !s.ready;
+  document.body.classList.toggle('demo', demo);
+  $('m-practice').classList.toggle('on', !demo); $('m-demo').classList.toggle('on', demo);
+  if (document.activeElement !== $('live-sw')) $('live-sw').checked = !!s.live_video;
   $('b-stop').disabled = !(busy || s.state === 'failed') || s.state === 'stopping';
   $('clock').textContent = 'Pi time ' + s.time + (s.message && s.state !== 'failed' ? '  ·  ' + s.message : '');
 
@@ -314,6 +346,30 @@ function render() {
     if (z.state === 'ok' && lv0.still && lv0.camera > 0.5 && !(lv0.tunnel > 0.5)) {
       cls = 'hint'; text = `⚠ The ball looks still but reads ${f2(lv0.camera)} m/s: with the fan off, press Zero.`; }
     zb.className = cls; $('zero-text').textContent = text;
+  }
+
+  // demo: is it tracking?
+  if (demo) {
+    const L = s.live || {}, tick = ok => ok === true ? '<span style="color:var(--ok)">✓</span>' : ok === false ? '<span style="color:var(--bad)">✗</span>' : '<span style="color:var(--warn)">…</span>';
+    const rows = !tracking ? [[null, 'Press <b>Stream to logger</b> (fan off, ball still)']] : [
+      [L.lost_pct == null ? null : L.lost_pct < 5, 'Ball found in ' + (L.lost_pct == null ? '–' : (100 - L.lost_pct)) + ' % of frames'],
+      [z ? (z.state === 'ok' ? true : z.state === 'moved' ? false : null) : null, z ? 'Zero: ' + z.text : 'Zero: waiting'],
+      [L.edge_pct == null ? null : L.edge_pct === 0, 'Ball inside the picture' + (L.edge_pct ? ' (at the edge ' + L.edge_pct + ' %)' : '')],
+      [s.serial ? s.serial.ok : null, s.serial ? 'Serial: ' + s.serial.text : 'Serial: –'],
+      [L.fps == null ? null : L.fps >= 100, 'Camera ' + (L.fps ?? '–') + ' frames/s'],
+      [null, 'Speed now <b>' + f2(L.camera) + ' m/s</b> ± ' + f2(L.sigma) + ' (≈0 with the fan off)'],
+    ];
+    $('checklist').innerHTML = rows.map(([ok, t]) => `<tr><td>${tick(ok)}</td><td>${t}</td></tr>`).join('');
+    const live = s.live_video && tracking && s.preview_at && (Date.now() / 1000 - s.preview_at < 5);
+    if (!live) {
+      const src = s.lock_shot ? '/preview_lock.jpg?' + s.lock_shot : '';
+      if ($('pic').dataset.src !== src) { $('pic').dataset.src = src; if (src) $('pic').src = src; else $('pic').removeAttribute('src'); }
+    }
+    $('pic').dataset.live = live ? '1' : '';
+    $('pic-note').textContent = live ? '— live, 10 fps' : s.lock_shot ? '— the picture when the zero was taken, ' +
+      new Date(s.lock_shot * 1000).toTimeString().slice(0, 8) + (s.live_video ? '' : ' (Live video is off)') : tracking ? '— waiting for the zero…' : '';
+    const dz = z && z.state === 'ok', on2 = !tracking ? 'd2' : (s.state === 'starting' || !dz) ? 'd3' : 'd4';
+    ['d1','d2','d3','d4','d5'].forEach(id => $(id).classList.toggle('on', id === (s.state === 'stopping' ? 'd5' : on2)));
   }
 
   // steps: which one we're on
@@ -401,7 +457,8 @@ async function poll() {
   try { S = await (await fetch('/api/status')).json(); render(); }
   catch (e) { $('banner').className = 'bad'; $('state').textContent = 'NO CONNECTION'; $('sub').textContent = 'session.py is not answering: start it again (python3 session.py)'; }
 }
-setInterval(poll, 700); setInterval(() => { if (view === 'report') loadReport(); }, 2000); poll();
+setInterval(poll, 700);
+setInterval(() => { const p = $('pic'); if (p && p.dataset.live) p.src = '/preview.jpg?' + Date.now(); }, 150); setInterval(() => { if (view === 'report') loadReport(); }, 2000); poll();
 if (location.hash === '#report') tab('report');
 </script>
 </body>

@@ -130,3 +130,32 @@ def test_old_calibrations_can_be_put_back_and_zero_needs_a_camera(console):
     s.stop()
     assert wait_for(lambda: s.state == "idle", 40)
     assert s.status()["last"]["report"].endswith("_report.txt")
+
+
+def test_a_fake_run_is_marked_and_never_reaches_the_real_runs_or_the_logger(console, monkeypatch):
+    s = console
+    with pytest.raises(ValueError, match="not with --fake"):
+        s.start("demo")                                     # Demo streams the real camera only
+    s.start("stream")
+    assert wait_for(lambda: s.state == "recording"), s.message
+    frames = s.runs_dir / s.run["frames"].split("/")[-1]
+    first = frames.read_text().splitlines()
+    assert first[0].startswith("# FAKE replay") and any("FAKE=1" in x for x in first if x.startswith("# track_ball"))
+    s.stop()
+    assert wait_for(lambda: s.state == "idle", 40)
+    import sys
+    monkeypatch.setattr(sys, "argv", ["session.py", "--fake", "--no-browser", "--runs", session.tb.RECORD_DIR + "/x"])
+    with pytest.raises(SystemExit, match="never writes"):
+        session.main()
+
+
+def test_demo_mode_locks_the_calibration(console):
+    s = console
+    s.set_page_mode("demo")
+    for change in (lambda: s.set_calibration("k=10"), s.undo, lambda: s.restore("h0b")):
+        with pytest.raises(ValueError, match="locked"):
+            change()
+    assert s.status()["page_mode"] == "demo"
+    s.set_page_mode("practice")
+    s.set_calibration('k=10 note="practice again"')
+    assert s.calibration()["K"] == 10
