@@ -360,3 +360,68 @@ def test_calibration_file_sets_the_values_and_set_changes_one_line(tmp_path, mon
     assert json.loads(cal.read_text())["MM_PER_PX"] is None
     with pytest.raises(SystemExit):
         track_ball.set_calibration(["focal=3"], cal)
+
+
+def test_a_running_tracker_takes_a_new_calibration_without_restarting(tmp_path, monkeypatch):
+    """session.py's Apply (or --set) rewrites calibration.json mid-run: within a second the tracker uses the new K
+    and MM_PER_PX, and notes them in the frames file before the rows they apply to."""
+    import shutil
+    import sys
+    import time
+    import types
+    from runfiles import Frames
+    for key in track_ball.CALIBRATED:
+        monkeypatch.setattr(track_ball, key, getattr(track_ball, key))
+    cal = tmp_path / "calibration.json"
+    shutil.copy(track_ball.CALIBRATION_FILE, cal)
+    boot = time.clock_gettime(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
+    at_rest, moved = frame_with_ball(500, 600, 30, colour=WHITE), frame_with_ball(560, 600, 30, colour=WHITE)
+    state = {"changed": None}
+
+    class Camera:
+        n = 0
+
+        def configure(self, config): pass
+        def create_video_configuration(self, **kw): return kw
+        def start(self): pass
+        def stop(self): pass
+
+        def capture_request(self):
+            Camera.n += 1
+            n = Camera.n
+            time.sleep(1 / 240)
+            if n == 200:
+                track_ball.set_calibration(["k=12.5", "mm_per_px=0.5"], cal)
+                state["changed"] = time.time()
+            if state["changed"] and time.time() - state["changed"] > 2.5:
+                raise KeyboardInterrupt
+            return types.SimpleNamespace(
+                make_array=lambda name: at_rest if n <= 150 else moved,
+                get_metadata=lambda: {"SensorTimestamp": int((boot + n / 120) * 1e9)},
+                release=lambda: None)
+
+    monkeypatch.setitem(sys.modules, "picamera2", types.SimpleNamespace(Picamera2=Camera))
+    monkeypatch.setattr(track_ball, "RECORD_DIR", str(tmp_path))
+    monkeypatch.setattr(track_ball, "REFERENCE_FILE", str(tmp_path / "none.json"))
+    monkeypatch.setattr(track_ball, "open_port", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["track_ball.py", "--record", "--calibration", str(cal)])
+    monkeypatch.setattr(sys.stdout, "reconfigure", lambda **kw: None, raising=False)
+    track_ball.main()
+
+    (saved,) = tmp_path.glob("frames_*.csv")
+    headers = [line for line in saved.read_text().splitlines() if line.startswith("# track_ball")]
+    assert len(headers) == 2 and "K=12.5" in headers[1] and "mm_per_px=0.50000" in headers[1]
+    f = Frames([saved])
+    f.read()
+    assert f.scale[0] == pytest.approx(40 / 60, abs=0.02) and f.scale[-1] == 0.5       # rows follow their header
+    assert abs(f.v[-1] - track_ball.speed_from_shift(60 * 0.5)) < 0.02               # sent with the new values
+
+
+def test_a_new_file_never_replaces_an_old_one(tmp_path):
+    first = track_ball.new_file(str(tmp_path / "frames_x.csv"))
+    first.write("old\n")
+    first.close()
+    second = track_ball.new_file(str(tmp_path / "frames_x.csv"))
+    assert second.name.endswith("frames_x_2.csv")
+    second.close()
+    assert (tmp_path / "frames_x.csv").read_text() == "old\n"
