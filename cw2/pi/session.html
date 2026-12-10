@@ -35,7 +35,7 @@
   main { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr); gap:10px; padding:10px; min-height:0; }
   .pane { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px; min-height:0; display:flex; flex-direction:column; }
   #picbox { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#222; border-radius:6px; }
-  #pic { max-width:100%; max-height:100%; display:block; cursor:crosshair; }
+  #pic { width:100%; height:100%; object-fit:contain; display:block; cursor:crosshair; }
   #picmsg { color:#bbb; padding:20px; text-align:center; }
   .big { display:flex; gap:16px; align-items:baseline; }
   .big b { font-size:40px; font-variant-numeric:tabular-nums; }
@@ -137,7 +137,10 @@ async function act(action, body) {
   } catch (e) { toast('session.py is not answering', true); }
 }
 function pick(ev) {   // the picture is [camera | mask]: a click on the camera half picks the ball there
-  const r = $('pic').getBoundingClientRect(), fx = (ev.clientX - r.left) / (r.width / 2), fy = (ev.clientY - r.top) / r.height;
+  const p = $('pic'), r = p.getBoundingClientRect(), k = Math.min(r.width / p.naturalWidth, r.height / p.naturalHeight);
+  const w = p.naturalWidth * k, h = p.naturalHeight * k, left = r.left + (r.width - w) / 2, top = r.top + (r.height - h) / 2;
+  const fx = (ev.clientX - left) / (w / 2), fy = (ev.clientY - top) / h;   // object-fit: contain leaves margins
+  if (fx < 0 || fy < 0 || fy > 1) return;
   if (fx > 1) { toast('Click the ball in the left (camera) half', true); return; }
   act('pick', {fx, fy});
 }
