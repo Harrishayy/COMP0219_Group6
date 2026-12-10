@@ -32,6 +32,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -51,6 +52,8 @@ FAKE_SOURCE = HERE.parent / "data" / "tunnel" / "pi_20261209_usb"
 FAKE_FRAMES, FAKE_RUN = "frames_20261209_162406.csv", "run_20261209_162402_aligned.csv"
 MIN_FREE_GB = 3.0           # a 5 minute run with video is ~0.5 GB
 CHART_S = 60.0
+PREVIEW = Path(tempfile.gettempdir()) / "track_ball_preview.jpg"   # the tracker's picture for the page (--preview)
+ZERO_MAX_MPS = 2.0          # Demo mode: above this the fan is probably on, and a zero then would spoil the run
 
 
 # ================================================================ processes
@@ -175,6 +178,8 @@ class Session:
             subprocess.run(["sudo", "-n", "chattr", "+a", str(self.history)], capture_output=True, timeout=10)
         self.lock = threading.RLock()
         self.state, self.mode, self.message = "idle", None, ""
+        self.page_mode = "demo" if getattr(a, "demo", False) else "practice"   # demo: their laptop logs; locked
+        self._zero_refused_at = 0.0
         self.tracker = self.vdas = None
         self.run = None                     # the run in progress: id, paths, times
         self.live = None                    # rf.Frames / rf.Tunnel readers of the run in progress
@@ -199,8 +204,29 @@ class Session:
         return Pendulum(k=float(cal["K"]), arm_mm=float(cal["ARM_MM"]), beta=float(cal.get("BETA", 0.0)),
                         cd_re=bool(cal.get("CD_FROM_RE", False)), cd_ref=tb.CD_REF, ball_mm=tb.BALL_MM)
 
+    def locked(self):
+        if self.page_mode == "demo":
+            raise ValueError("Demo mode: the calibration is locked. Switch to Practice to change it.")
+
+    def set_page_mode(self, mode):
+        if mode not in ("practice", "demo"):
+            raise ValueError("mode is practice or demo")
+        with self.lock:
+            if self.state in ("starting", "recording", "stopping"):
+                raise ValueError("stop first, then switch mode")
+            self.page_mode = mode
+
+    def live_video(self, on):
+        """The page's Live video switch: the tracker writes its picture at 10 fps while this file exists."""
+        flag = Path(f"{PREVIEW}.on")
+        if on:
+            flag.touch()
+        elif flag.exists():
+            flag.unlink()                               # a switch, not data
+
     def set_calibration(self, text, why="typed"):
         """`k=10.8 mm_per_px=0.155 note="…"` -> calibration.json, logged in calibration_history.jsonl."""
+        self.locked()
         pairs = shlex.split(text.replace("\n", " "))
         if not pairs:
             raise ValueError("nothing to set: type e.g. k=10.8 note=\"run 2 fit\"")
@@ -217,6 +243,7 @@ class Session:
     def undo(self):
         """Put back the calibration from before the last change not yet undone. The history only grows: an undo is
         logged too, so every run's calibration can still be traced."""
+        self.locked()
         entries = [json.loads(e) for e in self.history.read_text().splitlines()] if self.history.exists() else []
         undone = {e.get("undoes") for e in entries if e.get("why") == "undo"}
         todo = [e for e in entries if e.get("why") != "undo" and e["time"] not in undone]
@@ -242,12 +269,12 @@ class Session:
         entries = [json.loads(e) for e in self.history.read_text().splitlines() if e.strip()] \
             if self.history.exists() else []
         if entries and entries[0].get("before"):
-            out.append({"id": f"h{entries[0]['time']:.3f}b", "time": entries[0]["time"] - 1e-3, "source": "here",
+            out.append({"id": "h0b", "time": entries[0]["time"] - 1e-3, "source": "here",
                         "what": "as it was before the first change here", "values": entries[0]["before"]})
-        for e in entries:
+        for i, e in enumerate(entries):              # the line number: unique, as the history only grows
             what = {"undo": "undo of: " + str(e.get("set", "")), "restore": str(e.get("set", "")),
                     "fit": "fit: " + str(e.get("set", ""))}.get(e.get("why"), str(e.get("set", "")))
-            out.append({"id": f"h{e['time']:.3f}", "time": e["time"], "source": "here", "what": what,
+            out.append({"id": f"h{i}", "time": e["time"] + i * 1e-6, "source": "here", "what": what,
                         "run": e.get("run"), "values": e.get("after") or {}})
         for v in self._git_versions():
             out.append(v)
@@ -289,6 +316,7 @@ class Session:
 
     def restore(self, vid):
         """Make an earlier calibration the one in use. Logged like any change, so it can be undone too."""
+        self.locked()
         v = next((v for v in self.versions() if v["id"] == vid), None)
         if v is None:
             raise ValueError(f"no calibration version {vid}")
@@ -400,7 +428,8 @@ class Session:
 
     # ------------------------------------------------------------ runs
     def start(self, mode="run"):
-        """mode: run (tracker --record + VDAS), stream (tracker --record only: the demo), view (--show, no record)."""
+        """mode: run (tracker --record + VDAS), stream (tracker --record only), demo (tracker --record, no video, the
+        picture for the page: their laptop logs), view (--show, no record)."""
         with self.lock:
             if self.state in ("starting", "recording", "stopping"):
                 raise ValueError(f"already {self.state}: stop first")
@@ -408,6 +437,8 @@ class Session:
             bad = [c for c in checks if c["level"] == "bad"]
             if bad:
                 raise ValueError("not ready: " + "; ".join(f"{c['name']}: {c['text']}" for c in bad))
+            if mode == "demo" and self.fake:
+                raise ValueError("Demo mode streams the real camera to their logger: not with --fake")
             if mode == "run" and not self.fake and find_vdas()[0] is None:
                 raise ValueError("no VDAS box on USB: plug it into the Pi, or use Stream only")
             rid = time.strftime("%Y%m%d_%H%M%S")
@@ -430,6 +461,13 @@ class Session:
                     self.vdas = Proc("vdas", [sys.executable, "-u", HERE / "vdas_log.py"], logs["vdas"])
                 cmd = [sys.executable, "-u", HERE / "track_ball.py", "--calibration", self.cal_path]
                 cmd += ["--show"] if mode == "view" else ["--record"]
+                if mode == "demo":
+                    cmd += ["--no-video"]
+                if mode != "view":
+                    lock_shot = Path(str(PREVIEW)[:-4] + "_lock.jpg")
+                    if lock_shot.exists():
+                        lock_shot.unlink()              # the last run's picture: a scratch file, not data
+                    cmd += ["--preview", PREVIEW]
                 self.tracker = Proc("tracker", cmd, logs["tracker"])
             if mode != "run":
                 self.vdas = None
@@ -441,6 +479,14 @@ class Session:
                 raise ValueError("nothing is tracking: press Stream only, Start run or Camera view first")
             if self.fake:
                 raise ValueError("the fake tracker replays a recording: Zero works with the camera")
+            lv = self.live_status() or {}
+            v = lv.get("camera")
+            if self.page_mode == "demo" and v is not None and v > ZERO_MAX_MPS \
+                    and time.time() - self._zero_refused_at > 8:
+                self._zero_refused_at = time.time()
+                raise ValueError(f"the ball reads {v:.1f} m/s: is the fan on? A zero in wind spoils the run. Fan off, "
+                                 "tap the pendulum, let it settle. If the fan really is off, press Zero again.")
+            self._zero_refused_at = 0.0
             os.kill(self.tracker.p.pid, signal.SIGUSR1)
             self.run.setdefault("zeros", []).append(time.time())
 
@@ -468,6 +514,17 @@ class Session:
                 z["at"] = run["zero_state"].get("at")    # same zero as before: keep its time
         run["zero_state"] = z
         return z
+
+    def serial_state(self):
+        """Whether the running tracker opened the serial port to the laptop's logger."""
+        t = self.tracker
+        if not t:
+            return None
+        if t.find(r"NOT STREAMING"):
+            return {"ok": False, "text": "NOT streaming: " + t.find(r"NOT STREAMING.*").group(0)[:120]}
+        if t.find(r"Streaming speed,uncertainty to"):
+            return {"ok": True, "text": f"streaming to {tb.PORT} at {tb.OUTPUT_HZ} lines/s"}
+        return {"ok": None, "text": "opening the serial port…"}
 
     def stop(self):
         with self.lock:
@@ -770,6 +827,9 @@ class Session:
                                                                       "rest", "ball_px", "setup_check")},
                 "elapsed": elapsed, "runs_dir": str(self.runs_dir),
                 "zero": self.zero_state() if run else None,
+                "page_mode": self.page_mode, "live_video": Path(f"{PREVIEW}.on").exists(),
+                "lock_shot": _mtime(str(PREVIEW)[:-4] + "_lock.jpg"), "preview_at": _mtime(PREVIEW),
+                "serial": self.serial_state(),
                 "versions": self.versions(),
                 "tracker_tail": self.tracker.tail(6) if self.tracker else [],
                 "vdas_tail": self.vdas.tail(3) if self.vdas else [],
@@ -847,6 +907,13 @@ class Session:
                      f"{fmt(now.get('mse')):>7}  {fmt(now.get('bias')):>8}  {fmt(r.get('edge_pct'), 1):>5}  "
                      f"{fmt(fr.get('K')):>6}  {fmt(fr.get('mse')):>7}  {name(r.get('vdas')) or '-'}")
         return "\n".join(L) + "\n"
+
+
+def _mtime(path):
+    try:
+        return os.path.getmtime(path)
+    except OSError:
+        return None
 
 
 def rf_index(ts, t):
@@ -933,6 +1000,12 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, (HERE / "session.html").read_text(), "text/html")
         elif self.path.startswith("/api/status"):
             self._send(200, json.dumps(s.status(), default=float))
+        elif self.path.startswith(("/preview.jpg", "/preview_lock.jpg")):
+            path = PREVIEW if self.path.startswith("/preview.jpg") else Path(str(PREVIEW)[:-4] + "_lock.jpg")
+            try:
+                self._send(200, path.read_bytes(), "image/jpeg")
+            except OSError:
+                self._send(404, "no picture yet", "text/plain")
         elif self.path.startswith("/report.txt"):
             self._send(200, s.report(), "text/plain")
         else:
@@ -956,11 +1029,18 @@ class Handler(BaseHTTPRequestHandler):
             elif action == "setcal":
                 out = {"ok": True, "calibration": s.set_calibration(body.get("text", ""))}
             elif action == "applyfit":
+                s.locked()
                 fitr = s.fits.get(body.get("id")) or s.fit_run(body.get("id"))
                 if not fitr or not fitr.get("set"):
                     raise ValueError("no fit for that run")
                 out = {"ok": True, "calibration": s.set_calibration(
                     f"{fitr['set']} note=\"fit of run {body.get('id')}: MSE {fitr['mse']}\"", why="fit")}
+            elif action == "pagemode":
+                s.set_page_mode(body.get("mode"))
+                out = {"ok": True}
+            elif action == "livevideo":
+                s.live_video(bool(body.get("on")))
+                out = {"ok": True}
             elif action == "zero":
                 s.zero()
                 out = {"ok": True}
@@ -1039,10 +1119,11 @@ def fake_child(a):
         print("zero offset -5.43 Pa from 21 samples. Recording.")
     begin = wall0 + 6.0 / speed             # both feeders map source time t_src0 to this wall time
     with open(out, "w") as f:
+        f.write(f"# FAKE replay of {src.name} by session.py --fake (rehearsal): not a real run\n")   # readers skip it
         f.write(lines[0] + "\n" if not lines[0].startswith("#") else "time_epoch,x_px,y_px,r_px,shift_mm,speed_mps,"
                                                                      "uncertainty_mps\n")
         if a.fake_tracker:
-            f.write(next(x for x in lines if x.startswith("# track_ball")) + "\n")
+            f.write(next(x for x in lines if x.startswith("# track_ball")) + " FAKE=1\n")
         todo = [x for x in rows if float(x.split(",")[0]) >= t_src0]
         i, last_print = 0, time.time()
         while i < len(todo) and not stop["now"]:
@@ -1071,6 +1152,8 @@ def main():
     ap.add_argument("--runs", default=tb.RECORD_DIR, help="where runs are saved (default %(default)s)")
     ap.add_argument("--calibration", default=tb.CALIBRATION_FILE)
     ap.add_argument("--no-browser", action="store_true", help="don't open the page")
+    ap.add_argument("--demo", action="store_true", help="open in Demo mode (the calibration locked, Stream to the "
+                    "logger); the page can switch back to Practice")
     ap.add_argument("--fake", action="store_true", help="replay the 9 Dec run 2 instead of the camera and VDAS "
                     "(runs saved in a scratch folder, calibration in a copy)")
     ap.add_argument("--fake-speed", type=float, default=1.0)
@@ -1086,6 +1169,9 @@ def main():
         scratch.mkdir(exist_ok=True)
         if a.runs == tb.RECORD_DIR:
             a.runs = str(scratch / "runs")
+        real = [Path(tb.RECORD_DIR).resolve(), (HERE.parent / "data").resolve()]
+        if any(Path(a.runs).resolve() == r or r in Path(a.runs).resolve().parents for r in real):
+            raise SystemExit(f"--fake never writes into {a.runs}: that is where real runs are kept")
             Path(a.runs).mkdir(exist_ok=True)
             for name_ in (FAKE_FRAMES, FAKE_RUN):          # 9 Dec run 2, as if recorded earlier
                 if not (Path(a.runs) / name_).exists():

@@ -115,6 +115,7 @@ VIDEO_QUALITY = 80          # --record also saves every frame, at half size, as 
 
 # The --show window: every 6th frame (20 fps) at a third of full size. Drawing more makes the camera skip frames.
 SHOW_EVERY = 6
+PREVIEW_EVERY = 12          # --preview's live picture: every 12th frame (10 fps), ~2 ms each
 SHOW_SCALE = 3
 # ====================================================================
 
@@ -406,8 +407,11 @@ def uncertainty(recent, speed):
 
 
 def line(speed, sigma):
-    """One line for the logger: the speed and its uncertainty in m/s, 3 decimals each, no spaces."""
-    return f"{speed:.3f},{max(sigma, 0.0):.3f}\n".encode()
+    """One line for the logger: the speed and its uncertainty in m/s, 3 decimals each, no spaces. The logger
+    (1.1.0) counts a line as bad if the uncertainty is negative or nan, so a non-finite value is sent as 0."""
+    speed = speed if math.isfinite(speed) else 0.0
+    sigma = sigma if math.isfinite(sigma) and sigma > 0 else 0.0
+    return f"{speed:.3f},{sigma:.3f}\n".encode()
 
 
 def send_at_200hz(port):
@@ -452,6 +456,19 @@ def on_click(event, x, y, flags, param):
 
 def draw(frame, ball, rest, box, lines):
     """Show the frame (with the tracking drawn on it) beside the colour mask."""
+    cv2.imshow("track_ball", annotate(frame, ball, rest, box, lines))
+
+
+def save_preview(path, frame, ball, rest, box, lines):
+    """The same picture as the --show window, as a JPEG for session.py's page (written whole, then swapped in, so
+    the page never reads half a file)."""
+    tmp = path + ".tmp.jpg"
+    cv2.imwrite(tmp, annotate(frame, ball, rest, box, lines), [cv2.IMWRITE_JPEG_QUALITY, 70])
+    os.replace(tmp, path)
+
+
+def annotate(frame, ball, rest, box, lines):
+    """The frame at a third of its size with the tracking drawn on it, beside the colour mask."""
     small = cv2.resize(frame, (frame.shape[1] // SHOW_SCALE, frame.shape[0] // SHOW_SCALE))
     preview["hsv"] = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
     mask = cv2.inRange(preview["hsv"], np.array(LOWER, np.uint8), np.array(UPPER, np.uint8))
@@ -468,13 +485,17 @@ def draw(frame, ball, rest, box, lines):
             cv2.line(small, p(rest[0], rest[1]), p(ball[0], ball[1]), (0, 255, 0), 1)
     for i, text in enumerate(lines):
         cv2.putText(small, text, (10, 25 + 25 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
-    cv2.imshow("track_ball", np.hstack([small, cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)]))
+    return np.hstack([small, cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)])
 
 
 def main():
     parser = argparse.ArgumentParser(description="Track the ball and stream the airspeed at 200 Hz.")
     parser.add_argument("--show", action="store_true", help="show the camera, the colour mask and the tracking")
     parser.add_argument("--record", action="store_true", help=f"save every frame's reading in {RECORD_DIR}")
+    parser.add_argument("--no-video", action="store_true", help="with --record, save the frames file only, no video "
+                        "(the demo: the video costs CPU and drops frames)")
+    parser.add_argument("--preview", metavar="JPEG", help="save the tracking picture here: once when the rest is "
+                        "measured (JPEG with _lock), and live at 10 fps while the file JPEG.on exists")
     parser.add_argument("--cal", action="store_true", help="print the calibration and stop")
     parser.add_argument("--set", nargs="+", metavar="KEY=VALUE", help="change calibration.json and stop, e.g. "
                         "--set k=10.7 arm_mm=114 mm_per_px=0.155 note=\"run 3 fit\"")
@@ -496,12 +517,12 @@ def main():
     if args.cal:
         return
     cal_mtime = os.path.getmtime(args.calibration)     # a change to the file is picked up within a second
-    sys.stdout.reconfigure(line_buffering=True)
+    sys.stdout.reconfigure(line_buffering=True)             # status lines appear at once, even in a log file
     def stop(*_):                                            # pkill or a closed terminal stops it as Ctrl+C does,
         raise KeyboardInterrupt                              # so the video and the frames file are closed properly
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGHUP, stop)
-    signal.signal(signal.SIGUSR1, lambda *_: zero_request.update(now=True))   # Zero: measure the rest again              # status lines appear at once, even in a log file
+    signal.signal(signal.SIGUSR1, lambda *_: zero_request.update(now=True))   # Zero: measure the rest again
 
     from picamera2 import Picamera2                          # only on the Pi
     cam = Picamera2()
@@ -523,6 +544,7 @@ def main():
         cv2.setMouseCallback("track_ball", on_click)
 
     ball = rest = setup = frames_file = video = None
+    lock_shot, live_preview = False, bool(args.preview) and os.path.exists(f"{args.preview}.on")
     rest_samples, rest_edges, mm_per_px, shift_mm, size_pct = [], [], 0.0, 0.0, 0.0
     last_ts, n, found, skipped, proc_ms, speeds = None, 0, 0, 0, [], []
     recent, sigma = collections.deque(maxlen=UNC_FRAMES), 0.0     # the last readings, for the uncertainty
@@ -562,6 +584,7 @@ def main():
                 rest_edges.append(edge_width(frame, ball))
                 if len(rest_samples) == REST_FRAMES:
                     rest = tuple(statistics.median(b[i] for b in rest_samples) for i in range(3))
+                    lock_shot = True                         # the page's picture of what was locked on
                     setup = {"rest_px": [round(rest[0], 1), round(rest[1], 1)],
                              "ball_px": round(2 * rest[2], 2),
                              "distance_mm": round(distance_mm(rest[2])),
@@ -588,7 +611,7 @@ def main():
                         print(f"  Zeroed: the ball stayed within {moved_mm:.1f} mm while the rest was measured.")
                     if args.record:
                         frames_file = start_recording(setup, mm_per_px, frames_file)
-                        if video is None:
+                        if video is None and not args.no_video:
                             video = VideoRecorder(frames_file.name.replace("frames_", "video_")[:-4] + ".avi")
             elif ball:
                 shift_mm = math.hypot(ball[0] - rest[0], ball[1] - rest[1]) * mm_per_px
@@ -625,6 +648,15 @@ def main():
                         ref = save_reference(setup)
                         mm_per_px = MM_PER_PX or BALL_MM / ref["ball_px"]
 
+            if args.preview and ((lock_shot and ball and rest) or (live_preview and n % PREVIEW_EVERY == 0)):
+                text = [status.replace("±", "+-")] + ([f"locked {time.strftime('%H:%M:%S')}"] if lock_shot else [])
+                try:
+                    save_preview(args.preview[:-4] + "_lock.jpg" if lock_shot else args.preview,
+                                 frame, ball, rest, box, text)
+                except (OSError, cv2.error) as e:
+                    print(f"  preview not saved: {e}")
+                lock_shot = False
+
             if zero_request["now"]:                          # R or the Zero button: measure the rest again
                 zero_request["now"] = False
                 rest, setup, rest_samples, rest_edges, latest["speed"], shift_mm = None, None, [], [], 0.0, 0.0
@@ -639,6 +671,8 @@ def main():
                       f"ball in {100 * found / n:3.0f} %" + (f", video dropped {video.dropped}" if video else ""))
                 if found == 0:
                     print("  No ball found: check LOWER and UPPER (run with --show and click the ball).")
+                if args.preview:
+                    live_preview = os.path.exists(args.preview + ".on")      # session.py's Live video switch
                 if frames_file:
                     frames_file.flush()                      # so a run that is cut short loses a second at most
                 try:

@@ -303,6 +303,8 @@ def test_line_is_speed_comma_uncertainty():
     assert track_ball.line(5.2374, 0.0841) == b"5.237,0.084\n"
     assert track_ball.line(-0.012, 0.03) == b"-0.012,0.030\n"          # a negative speed at rest is kept
     assert track_ball.line(3.0, -1e-9) == b"3.000,0.000\n"             # never a negative uncertainty (a bad line)
+    assert track_ball.line(4.0, float("nan")) == b"4.000,0.000\n"      # nan is a bad line for the logger too
+    assert track_ball.line(float("inf"), 0.1) == b"0.000,0.100\n"
 
 
 def test_uncertainty_adds_scatter_and_calibration(monkeypatch):
@@ -465,11 +467,15 @@ def test_zero_measures_the_rest_again_where_the_ball_now_hangs(tmp_path, monkeyp
     monkeypatch.setattr(track_ball, "RECORD_DIR", str(tmp_path))
     monkeypatch.setattr(track_ball, "REFERENCE_FILE", str(tmp_path / "none.json"))
     monkeypatch.setattr(track_ball, "open_port", lambda: None)
-    monkeypatch.setattr(sys, "argv", ["track_ball.py", "--record"])
+    preview = tmp_path / "preview.jpg"
+    (tmp_path / "preview.jpg.on").touch()                   # the page's Live video switch, on
+    monkeypatch.setattr(sys, "argv", ["track_ball.py", "--record", "--no-video", "--preview", str(preview)])
     monkeypatch.setattr(sys.stdout, "reconfigure", lambda **kw: None, raising=False)
     track_ball.main()
 
     out = capsys.readouterr().out
+    assert (tmp_path / "preview_lock.jpg").stat().st_size > 1000 and preview.stat().st_size > 1000
+    assert not list(tmp_path.glob("video_*"))               # --no-video: the frames file only
     assert "Zero: measuring the rest position again" in out and out.count("Zeroed:") == 2
     (saved,) = tmp_path.glob("frames_*.csv")
     text = saved.read_text()
