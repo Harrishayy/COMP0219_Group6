@@ -62,8 +62,8 @@ FRAME_SIZE = (1332, 990)    # the HQ camera's 120 fps mode (week 6 lab, script 3
 FPS = 120
 EXPOSURE_US = 8000          # [calibration.json] fixed, so the ball's colour stays put; 8000 is the most a 120 fps frame allows
 CORR = None                 # [calibration.json] the speed curve: None = off, or [g, a, b] (session.py's Fit curve).
-                            # See correct(): it bends the law's speed where the tunnel says it is off (8-10 m/s on
-                            # 10 Dec: hinge friction makes 10 m/s, always reached from below, read ~0.6 low)
+                            # See correct(): it bends the law's speed where the tunnel says it is off (9-10 m/s on
+                            # 10 Dec: 10 m/s, always reached on rising speed, read ~1.1 low in both runs)
 GAIN = 16.0                 # [calibration.json] higher is brighter but noisier; with a lamp on the ball, lower both
 
 # The ball's colour in HSV (OpenCV's ranges: H 0-179, S 0-255, V 0-255). Click the ball with --show to measure it.

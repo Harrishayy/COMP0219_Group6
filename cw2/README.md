@@ -170,6 +170,12 @@ when it starts. Each frames file's `# track_ball …` line records the values th
 
 **The easy way is the console** (Practice mode; Final run demo locks it):
 
+- **Saved calibrations** (`pi/calibrations/*.json`, in git, so the team shares them): each is a set of speed values
+  (`K`, arm, pixel size, `BETA`, drag curve, speed curve, `CAL_REL`; never the ball colour or camera settings, which
+  belong to the set-up), with a name and a note. **Calibration ▾** lists them with their MSE on every run ticked in
+  **Runs** and the mean (best in green). **Use** makes one the calibration in use, which is what the tracker sends to
+  the examiners' logger. Change values with **Edit values**, then **Save as new** with a name to keep the result as
+  another saved calibration (a taken name is never written over).
 - **Calibration ▾ → Edit**: change any value, write why in the note, **Save**. **Undo** takes back the last change.
   The list at the bottom holds every earlier version; pick one and **Use** puts it back (also undoable).
 - **Runs ▾ → Fit** on a run: the `K` that fits it (arm held). **Use K** writes it (and turns a speed curve off,
@@ -190,7 +196,7 @@ python3 track_ball.py --set k=10.8 note="fit of run_…_aligned"     # change va
 python3 track_ball.py --set mm_per_px=0.155 arm_mm=114             # several at once
 python3 track_ball.py --set lower=8,130,80 upper=24,255,255         # a list (the orange ball's colour)
 python3 track_ball.py --set mm_per_px=none                         # back to the ball-width scale
-python3 track_ball.py --set corr=0.9627,0.0044,0.0017              # a speed curve; corr=none turns it off
+python3 track_ball.py --set corr=0.99762,0.01317,0.00452           # a speed curve; corr=none turns it off
 python3 track_ball.py --calibration try.json                       # one run with another file (copy it first)
 ```
 
@@ -206,15 +212,13 @@ The order to calibrate in, after the camera is fixed and focused ([below](#keep-
 4. **Speed curve (optional, tunnel):** with K settled, tick the runs and **Fit curve**. Keep it only if "unseen"
    beats "MSE now".
 
-**Why the curve, and why only a gentle one (10 Dec 2026).** The pendulum turns on a dowel with friction, and the
-friction stops the ball short in whichever direction it was moving. In every steady hold of 10 Dec run 1 the camera
-read 0.4–0.7 m/s low when the speed had risen to it and 0.2–0.7 high when it had fallen; 10 m/s, the protocol's top,
-is always reached from rising speed, so it always read ~0.6 low. That is most of the MSE (±0.5 m/s squared ≈ 0.25).
-Refitting `BETA` or the drag curve changes nothing (MSE ~0.25 for any `BETA`). A curve in speed can't tell rising from
-falling, so it only removes what is the same every time, mainly the top end: fitted on run 1 it took run 2's
-7.5–10 m/s MSE from 0.21 to 0.17, overall about the same. Curves with more freedom score 0.13–0.19 on their own run
-and worse on the other: they learn one run's friction. The real fix is a lower-friction pivot (or lubricating the
-dowel: graphite or PTFE dry lube) and tapping the pendulum before each Zero.
+**What 10 Dec showed (both runs, run 2 from run 1's zero).** With CAD `K` 9.11 the middle speeds are right but the
+top reads low: 10 m/s by ~1.1 m/s in both runs, 9 m/s by ~0.45. Holds reached from above are within ±0.1 (one
+exception); the big errors are on rising speed, where the dowel's friction holds the ball back. Both runs alone fit
+`K` 9.42 (MSE 0.33 / 0.17, from 0.38 / 0.21). More straw drag (`BETA` 1.0, `K` 10.91) bends the top up: 0.29 / 0.17.
+A speed curve on top of `K` 9.11 fitted on both: 0.28 / 0.16; fitted on one run and scored on the other it still
+helps 8-10 m/s (0.43 → 0.17, 0.50 → 0.25). All four are saved calibrations to choose from. Tap the pendulum before each
+Zero; graphite or PTFE dry lube on the dowel would lower the friction.
 
 **Why `MM_PER_PX` matters (found 10 Dec 2026).** Without it the scale is 40 mm / the ball's width in pixels. The
 colour mask sees only the lit side of the ball, so on 9 Dec it measured 188 px for a ball ~255–275 px across: every

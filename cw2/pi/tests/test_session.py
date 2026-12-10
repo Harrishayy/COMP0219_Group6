@@ -212,3 +212,36 @@ def test_fit_curve_scores_unseen_runs_and_use_curve_writes_it(console):
     s.set_page_mode("demo")
     with pytest.raises(ValueError, match="locked"):
         s.set_calibration("corr=none")
+
+
+def test_saved_calibrations_are_scored_used_and_never_replaced(console, tmp_path, monkeypatch):
+    s = console
+    monkeypatch.setattr(session, "PRESETS_DIR", tmp_path / "calibrations")
+    for f in (session.HERE / "calibrations").glob("*.json"):
+        (tmp_path / "calibrations").mkdir(exist_ok=True)
+        (tmp_path / "calibrations" / f.name).write_text(f.read_text())
+    names = {p["id"]: p for p in s.presets()}
+    assert "1-cad-k9-11" in names and names["4-k9-11-curve-10-dec"]["values"]["CORR"]
+
+    s.use_preset("2-fit-10-dec-k9-42")
+    assert s.calibration()["K"] == 9.42 and s.calibration()["LOWER"] == [8, 130, 80]   # the set-up is kept
+    assert [p["id"] for p in s.presets() if p["in_use"]] == ["2-fit-10-dec-k9-42"]
+    s.use_preset("4-k9-11-curve-10-dec")
+    assert s.calibration()["CORR"] == [0.99762, 0.01317, 0.00452]
+    s.undo()
+    assert s.calibration()["K"] == 9.42 and s.calibration()["CORR"] is None
+
+    s.set_calibration('k=9.05 note="tweak"')
+    first, second = s.save_preset("My tweak"), s.save_preset("My tweak")
+    assert first == "my-tweak" and second != first                     # a taken name is never written over
+    assert json.loads((tmp_path / "calibrations" / "my-tweak.json").read_text())["K"] == 9.05
+
+    src = session.HERE.parent / "data/tunnel/pi_20261210_usb/track_ball_runs"
+    if src.exists():
+        for name in ("frames_20261210_111428.csv", "run_20261210_111425_aligned.csv"):
+            (s.runs_dir / name).write_bytes((src / name).read_bytes())
+        assert wait_for(lambda: s.presets()[0]["scores"].get("20261210_111428") is not None, 40)
+
+    s.set_page_mode("demo")
+    with pytest.raises(ValueError, match="locked"):
+        s.use_preset("1-cad-k9-11")
