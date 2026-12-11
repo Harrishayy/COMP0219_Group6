@@ -18,14 +18,14 @@ def tag_image(side=150):
     return aruco.drawMarker(family, track_ball.TAG_ID, side)
 
 
-def scene(dx=0.0, dy=0.0, turn_deg=0.0, zoom=1.0):
-    """A grey 1332x990 picture with the tag at (300, 200), as a camera nudged by (dx, dy) px, turned and zoomed
-    about the picture's centre would see it. Returns the picture and the transform used (2x3)."""
+def scene(dx=0.0, dy=0.0, turn_deg=0.0, zoom=1.0, about=(666, 495)):
+    """A grey 1332x990 picture with the tag centred at (350, 250), as a camera nudged by (dx, dy) px, turned and
+    zoomed about `about` (the picture's centre) would see it. Returns the picture and the transform used (2x3)."""
     tag = tag_image()
     big = np.full((990, 1332), 200, np.uint8)
     big[150:150 + 200, 250:250 + 200] = 255                          # the white border round the tag
     big[175:325, 275:425] = tag                                      # 150 px: a 40 mm print at ~0.27 mm/px
-    M = cv2.getRotationMatrix2D((666, 495), turn_deg, zoom)
+    M = cv2.getRotationMatrix2D(about, turn_deg, zoom)
     M[:, 2] += (dx, dy)
     moved = cv2.warpAffine(big, M, (1332, 990), flags=cv2.INTER_CUBIC, borderValue=200)
     return cv2.cvtColor(moved, cv2.COLOR_GRAY2BGR), M
@@ -45,18 +45,28 @@ def test_the_tag_is_found_and_still_means_no_correction():
     assert math.hypot(*f.moved()) < 0.05
 
 
-@pytest.mark.parametrize("dx,dy,turn,zoom", [(6, -4, 0, 1.0), (0, 0, 0.8, 1.0), (3, 2, 0.5, 1.03)])
-def test_a_nudged_camera_is_taken_back_off_the_ball(dx, dy, turn, zoom):
+@pytest.mark.parametrize("dx,dy", [(6, -4), (-10, 3), (0, 12)])
+def test_a_nudged_camera_is_taken_back_off_the_ball(dx, dy):
     f = track_ball.TagFollower()
     follow(f, scene()[0])                                            # the zero
-    frame, M = scene(dx, dy, turn, zoom)
+    frame, M = scene(dx, dy)
     follow(f, frame, 1000)
     ball = np.array([700.0, 600.0])                                  # where the ball was at the zero
     seen = M[:, :2] @ ball + M[:, 2]                                 # where the moved camera sees it
     assert np.hypot(*(seen - ball)) > 1                              # the nudge alone moves it
     back = f.to_ref(*seen)
-    assert np.hypot(back[0] - ball[0], back[1] - ball[1]) < 0.5      # the tag takes it back (0.5 px ~ 0.13 mm,
-                                                                     # 400 px from a 150 px tag)
+    assert np.hypot(back[0] - ball[0], back[1] - ball[1]) < 0.5      # the tag takes it back (0.5 px ~ 0.13 mm)
+
+
+def test_a_tag_that_turns_on_the_spot_does_not_move_the_ball():
+    """11 Dec run 125335: a turn read off the 40 mm tag, magnified ~570 px down at the ball, put the ball ~4 px off
+    its rest (0.8 m/s, fan off). Only the tag's shift is used now, so a tag turning about its own centre (a tilt
+    misread, or the crossbar twisting) leaves the ball where it is."""
+    f = track_ball.TagFollower()
+    follow(f, scene()[0])
+    follow(f, scene(turn_deg=1.0, about=(350, 250))[0], 1000)
+    back = f.to_ref(700.0, 800.0)
+    assert np.hypot(back[0] - 700.0, back[1] - 800.0) < 0.3
 
 
 def test_a_lost_tag_keeps_its_last_correction_and_says_so():
