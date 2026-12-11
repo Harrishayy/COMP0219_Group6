@@ -224,7 +224,7 @@ function render() {
     [s.serial ? s.serial.ok : null, 'Serial ' + (s.serial ? s.serial.text : '–')],
     [L.fps == null ? null : L.fps >= 100, 'Camera ' + (L.fps ?? '–') + ' fps'],
   ];
-  if (tracking && s.tag && s.tag.on) rows.push([s.tag.ok, 'Tag ' + esc(s.tag.text)]);
+  if (tracking && s.tag && s.tag.on) rows.push([s.tag.ok, 'Tag ' + esc(s.tag.text.replace(/^tag:? /, ''))]);
   if (tracking && z && z.state === 'ok' && L.still && L.camera > 0.5 && !(L.tunnel > 0.5))
     rows.push([false, `Still but reads ${f2(L.camera)} m/s: tap the pendulum, then Zero`]);
   if (s.picked && !demo && !setup) rows.push([null, `Colour picked for this run. <button class="small" onclick="act('setcal',{text:'${s.picked} note=&quot;picked in the page&quot;'})">Keep it</button>`]);
