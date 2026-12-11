@@ -123,9 +123,10 @@ SHOW_SCALE = 3
 
 # The rig's reference: an AprilTag (family 36h11, number 0) stuck flat on the crossbar near the hinge, in the swing's
 # plane (print docs/apriltag-36h11-id0.pdf at 100 %: a 40 mm square). If the camera is nudged, the tag moves in the
-# picture as much as the rest position does, so the ball's position is taken relative to the tag: the tag's movement
-# since the zero (shift, turn and zoom, from its 4 corners) is taken back off the ball before its shift is measured,
-# so the speed sent to the logger is corrected as soon as the tag is seen moved. TAG false (Tag: off in the
+# picture as much as the rest position does, so the ball's position is taken relative to the tag: the tag's shift
+# since the zero (its centre, from its 4 corners) is taken back off the ball before its shift is measured, so the
+# speed sent to the logger is corrected as soon as the tag is seen moved. Shift only: a turn estimated from a 40 mm
+# tag is noisy, and ~570 px below it at the ball that noise was ~4 px, 0.8 m/s at rest (11 Dec run 125335). TAG false (Tag: off in the
 # console) = the ball against the picture, as before.
 TAG = False                 # [calibration.json] follow the tag
 TAG_ID = 0                  # the tag's number in the 36h11 family
@@ -260,20 +261,20 @@ def tag_finder():
 
 class TagFollower:
     """The tag on the rig, as the reference the ball is measured against. At the zero it notes where the tag's
-    corners are; afterwards, wherever the camera has moved, `to_ref` maps a point in the picture back to where it
-    would have been at the zero (cv2.estimateAffinePartial2D on the corners: shift, turn and zoom)."""
+    centre is; afterwards, wherever the camera has moved, `to_ref` moves a point in the picture back by the tag's
+    shift since the zero (the median of the last sightings). Shift only, not turn or zoom: see TAG above."""
 
     def __init__(self):
         self.find = tag_finder()
         self.ref = None                 # the corners at the zero
         self.corners = None             # the corners last seen
         self.recent = collections.deque(maxlen=TAG_SMOOTH)     # the last sightings, for the median
-        self.M = None                   # picture now -> picture at the zero (2x3), None = no correction
+        self.d = None                   # the tag's centre at the zero minus now (px), None = no correction
         self.seen = self.searched = 0.0
 
     def reset(self):
         """The zero is being measured again: the tag's position then becomes the new reference."""
-        self.ref, self.M = None, None
+        self.ref, self.d = None, None
         self.recent.clear()
 
     def update(self, frame, n, now):
@@ -302,13 +303,12 @@ class TagFollower:
             if len(self.recent) < min(5, TAG_SMOOTH):            # the reference from several sightings, not one
                 return
             self.ref = steady.copy()
-        M, _ = cv2.estimateAffinePartial2D(steady, self.ref)
-        self.M = M if M is not None else self.M
+        self.d = self.ref.mean(0) - steady.mean(0)
 
     def to_ref(self, x, y):
-        if self.M is None:
+        if self.d is None:
             return x, y
-        return (self.M[0, 0] * x + self.M[0, 1] * y + self.M[0, 2], self.M[1, 0] * x + self.M[1, 1] * y + self.M[1, 2])
+        return x + float(self.d[0]), y + float(self.d[1])
 
     def moved(self):
         """How far the tag's centre has moved since the zero, (dx, dy) px, or None."""

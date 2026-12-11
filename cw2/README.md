@@ -254,9 +254,16 @@ the camera must not move relative to the pendulum. Fix the camera to the rig fir
   across and found in ~90 % of frames.
 - **What it does** (`track_ball.py`, `TagFollower`): every 4th frame it finds the tag's 4 corners in a window round
   it (OpenCV's `aruco`, family 36h11; the whole picture once a second if it is lost). From the median of its last 15
-  sightings (0.5 s) it works out how far the picture has shifted, turned and zoomed since the zero, and takes that
-  back off the ball before the shift is measured. So the speed sent to the logger is corrected as the camera moves.
-  If the tag is lost, the last correction is kept and the console says so.
+  sightings (0.5 s) it works out how far the tag's centre has shifted since the zero, and takes that shift back off
+  the ball before the ball's shift is measured. So the speed sent to the logger is corrected as the camera moves.
+  If the tag is lost, the last correction is kept and the console says so. **Shift only:** until 11 Dec it also
+  corrected turn and zoom, but a turn read off a 40 mm tag is noisy, and ~570 px below it at the ball that put the
+  ball ~4 px off its rest (0.8 m/s with the fan off, run 125335).
+- **11 Dec run 125335 (VDAS):** the tag moved **~23 px (~7 mm) downstream at 9–11 m/s** and ~5 px at 0–2 m/s, so the
+  rig (or the camera) moves in the wind. Replayed: as sent 0.52, tag off 0.50, shift-only 0.54 at K 9.11; with K
+  refitted 0.49 / 0.47 / 0.46 (shift-only fits K 9.47). The tag is not what limits the MSE: hinge friction is
+  (the same tunnel speed read ~1.5 m/s low with the wind rising, ~1.2 m/s high with it falling, and the ball rested
+  7 mm from its zero after the fan stopped).
 - **On/off:** the **Tag: on/off** button in the console (allowed in Final run demo too) writes `TAG` in
   `calibration.json`; a running tracker switches within a second. **Off is the old behaviour**: the ball against the
   picture. The Zero takes the tag's place at that moment as its reference.
