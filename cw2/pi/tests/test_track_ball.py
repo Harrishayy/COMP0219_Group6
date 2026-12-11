@@ -319,8 +319,9 @@ def test_uncertainty_adds_scatter_and_calibration(monkeypatch):
 def test_frames_file_keeps_its_columns_with_the_uncertainty_added():
     """aircam fit reads the frames file by position: the uncertainty is a new last column, after the speed."""
     row = track_ball.frame_row(1.5, (10.0, 20.0, 5.0), 3.25, 6.5, 0.41).strip().split(",")
-    assert row == ["1.500000", "10.00", "20.00", "5.00", "3.250", "6.500", "0.410"]
-    assert track_ball.frame_row(1.5, None, 0.0, 6.5, 0.41).strip().split(",")[5:] == ["6.500", "0.410"]
+    assert row[:7] == ["1.500000", "10.00", "20.00", "5.00", "3.250", "6.500", "0.410"]
+    assert row[7:] == ["10.00", "20.00", "", ""]                  # raw position; tag columns empty (tag off)
+    assert track_ball.frame_row(1.5, None, 0.0, 6.5, 0.41).strip().split(",")[5:7] == ["6.500", "0.410"]
 
 
 # ---------------------------------------------------------------- the law, against the CAD notes (9 Dec 2026)
