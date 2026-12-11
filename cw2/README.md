@@ -167,6 +167,7 @@ when it starts. Each frames file's `# track_ball …` line records the values th
 | `CAL_REL` | The calibration's relative error, in the uncertainty sent | The fit's σ / speed |
 | `LOWER`, `UPPER` | The ball's colour range, HSV | Click the ball in `--show` |
 | `EXPOSURE_US`, `GAIN` | Fixed camera exposure and gain | By eye in `--show` |
+| `TAG`, `TAG_MM` | Measure the ball against the AprilTag on the rig (`true`/`false`), and the printed tag's side in mm | **Tag: on/off** in the console; a ruler |
 
 **The easy way is the console** (Practice mode; Final run demo locks it):
 
@@ -241,13 +242,36 @@ run 2 (added MSE, 2–10 m/s):
 
 Distance is what matters. Fix the camera so it goes back within ~5 mm, or measure `MM_PER_PX` again after moving it.
 
+## The AprilTag reference: a nudged camera doesn't change the speed
+
+On 11 Dec the camera moved during a run: afterwards the still ball read 2 m/s (it looked 7 % bigger and 7 mm off
+its zero), and the run's error grew from ~0.2 to ~0.8 m/s. Near zero a shift of a few mm already reads ~2 m/s, so
+the camera must not move relative to the pendulum. Fix the camera to the rig first; the tag is the safety net.
+
+- **The tag:** print [`docs/apriltag-36h11-id0.pdf`](docs/apriltag-36h11-id0.pdf) at 100 % (check its 100 mm line),
+  cut it out **with its white margin**, stick it flat on a part of the rig that never moves (the top of the hinge
+  block, not the pendulum), in focus, and in the swing's plane if you can. On 11 Dec a 40 mm tag there was ~168 px
+  across and found in ~90 % of frames.
+- **What it does** (`track_ball.py`, `TagFollower`): every 4th frame it finds the tag's 4 corners in a window round
+  it (OpenCV's `aruco`, family 36h11; the whole picture once a second if it is lost). From the median of its last 15
+  sightings (0.5 s) it works out how far the picture has shifted, turned and zoomed since the zero, and takes that
+  back off the ball before the shift is measured. So the speed sent to the logger is corrected as the camera moves.
+  If the tag is lost, the last correction is kept and the console says so.
+- **On/off:** the **Tag: on/off** button in the console (allowed in Final run demo too) writes `TAG` in
+  `calibration.json`; a running tracker switches within a second. **Off is the old behaviour**: the ball against the
+  picture. The Zero takes the tag's place at that moment as its reference.
+- **What you see:** the tag outlined in magenta in the picture; a tick "Tag following, moved 0.3 px …" (or LOST /
+  NOT FOUND); the status line ends in the same. The frames file's `x_px, y_px` are the ball as the correction puts it
+  (what the shift was measured from); `x_raw_px, y_raw_px` where it was in the picture; `tag_dx_px, tag_dy_px` how far
+  the tag had moved.
+
 ## Recordings: where they are and how to use them
 
 **On the Pi**, `~/track_ball_runs/` holds each run's files, named by when they started:
 
 | File | Written by | Columns |
 | --- | --- | --- |
-| `frames_<date>_<time>.csv` | `track_ball.py --record` | `time_epoch` (mid-exposure, Pi clock), `x_px`, `y_px`, `r_px` (ball centre and radius in the 1332×990 image; empty if lost), `shift_mm`, `speed_mps`, `uncertainty_mps`. Each `# track_ball` line gives the calibration and set-up the rows were made with (`K`, `ARM_MM`, `mm_per_px`, `rest_x`, `rest_y`, `ball_px`, …) |
+| `frames_<date>_<time>.csv` | `track_ball.py --record` | `time_epoch` (mid-exposure, Pi clock), `x_px`, `y_px`, `r_px` (ball centre and radius in the 1332×990 image; empty if lost), `shift_mm`, `speed_mps`, `uncertainty_mps`, then (since 11 Dec) `x_raw_px`, `y_raw_px`, `tag_dx_px`, `tag_dy_px` ([the AprilTag](#the-apriltag-reference-a-nudged-camera-doesnt-change-the-speed)). Each `# track_ball` line gives the calibration and set-up the rows were made with (`K`, `ARM_MM`, `mm_per_px`, `rest_x`, `rest_y`, `ball_px`, …) |
 | `video_<date>_<time>.avi` + `.csv` | `track_ball.py --record` | Half-size MJPG of every frame (some dropped: one encoder thread manages ~80 fps); the CSV gives each video frame's `time_epoch` |
 | `run_<date>_<time>_aligned.csv` | `vdas_log.py` | `timestamp_epoch` (Pi clock), `ground_truth_mps`, `student_mps` (empty), `cell`, `pa_raw`, `pa_corrected` (raw minus the fan-off zero) |
 | `run_…_student.csv` | `vdas_log.py --pair` | `timestamp_epoch`, `value_mps`: the frames' speeds, for `./aircam fit` |

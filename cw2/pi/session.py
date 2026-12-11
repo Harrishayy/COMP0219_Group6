@@ -236,7 +236,7 @@ class Session:
 
     def set_calibration(self, text, why="typed"):
         """`k=10.8 mm_per_px=0.155 note="…"` -> calibration.json, logged in calibration_history.jsonl."""
-        if why != "pick":                               # a confirmed ball colour is allowed in Demo too
+        if why not in ("pick", "tag"):                  # a confirmed ball colour and Tag on/off are allowed in Demo too
             self.locked()
         pairs = shlex.split(text.replace("\n", " "))
         if not pairs:
@@ -629,6 +629,24 @@ class Session:
         run["zero_state"] = z
         return z
 
+    def set_tag(self, on):
+        """Tag: on/off. On: the ball is measured against the AprilTag on the rig (a camera nudge is taken back off);
+        off: against the picture, as before. A running tracker switches within a second. Allowed in Final run demo."""
+        state = "on" if on else "off"
+        return self.set_calibration(f'tag={"true" if on else "false"} note="Tag {state} (console)"', why="tag")
+
+    def tag_state(self):
+        """What the tracker last said about the tag: following (and how far it moved), lost, not found, or off."""
+        t = self.tracker
+        m = t.find(r"\| (tag [^|]*|tag: [^|]*)$") if t else None
+        on = bool(self.calibration().get("TAG"))
+        if not m:
+            return {"on": on, "ok": None if on else True, "text": "on: waiting for the tracker" if on else "off"}
+        text = m.group(1).strip()
+        ok = True if text.startswith("tag following") or text == "tag off" else (
+            None if text.startswith("tag found") else False)
+        return {"on": on, "ok": ok, "text": text}
+
     def serial_state(self):
         """Whether the running tracker opened the serial port to the laptop's logger."""
         t = self.tracker
@@ -1000,7 +1018,7 @@ class Session:
                 "zero": self.zero_state() if run else None,
                 "page_mode": self.page_mode, "live_video": Path(f"{PREVIEW}.on").exists(),
                 "lock_shot": _mtime(str(PREVIEW)[:-4] + "_lock.jpg"), "preview_at": _mtime(PREVIEW),
-                "serial": self.serial_state(), "picked": self.picked() if run else None,
+                "serial": self.serial_state(), "tag": self.tag_state(), "picked": self.picked() if run else None,
                 "versions": self.versions(), "presets": self.presets(),
                 "tracker_tail": self.tracker.tail(6) if self.tracker else [],
                 "vdas_tail": self.vdas.tail(3) if self.vdas else [],
@@ -1242,6 +1260,8 @@ class Handler(BaseHTTPRequestHandler):
             elif action == "pagemode":
                 s.set_page_mode(body.get("mode"))
                 out = {"ok": True}
+            elif action == "tag":
+                out = {"ok": True, "calibration": s.set_tag(bool(body.get("on")))}
             elif action == "livevideo":
                 s.live_video(bool(body.get("on")))
                 out = {"ok": True}

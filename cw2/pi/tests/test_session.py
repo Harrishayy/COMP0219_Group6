@@ -245,3 +245,19 @@ def test_saved_calibrations_are_scored_used_and_never_replaced(console, tmp_path
     s.set_page_mode("demo")
     with pytest.raises(ValueError, match="locked"):
         s.use_preset("1-cad-k9-11")
+
+
+def test_tag_on_and_off_works_in_demo_and_shows_in_the_status(console):
+    """The fallback must be one click, also in Final run demo: Tag off = the ball against the picture, as before."""
+    s = console
+    s.set_page_mode("demo")
+    assert s.status()["tag"]["on"] is False
+    s.set_tag(True)
+    assert s.calibration()["TAG"] is True and s.status()["tag"]["on"] is True
+    s.set_tag(False)
+    assert s.calibration()["TAG"] is False
+    history = [json.loads(line) for line in open(s.history)]
+    assert [h["why"] for h in history[-2:]] == ["tag", "tag"]
+    with pytest.raises(ValueError, match="locked"):              # everything else stays locked
+        s.set_calibration("k=9.5")
+    s.set_page_mode("practice")

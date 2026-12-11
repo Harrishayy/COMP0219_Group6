@@ -62,6 +62,7 @@
   <button class="practice-only" id="b-stream" onclick="act('start',{mode:'stream'})" title="Tracker only, to the laptop's logger">Stream</button>
   <button id="b-zero" onclick="act('zero')" title="Measure the rest again (1 s). Fan off, ball still.">Zero</button>
   <button id="b-stop" onclick="act('stop')">Stop</button>
+  <button id="b-tag" onclick="act('tag',{on:!(S.tag&&S.tag.on)})" title="On: the ball is measured against the AprilTag on the rig, so a nudged camera is taken back off at once. Off: against the picture, as before. Switches within a second, in any mode">Tag: off</button>
   <button id="b-live" onclick="act('livevideo',{on:!S.live_video})" title="Show the camera live with the tracking drawn on it (10 fps), during any run">Live video: off</button>
   <details class="dd"><summary>Calibration</summary><div id="cal-dd"></div></details>
   <details class="dd practice-only"><summary>Runs</summary><div id="runs-dd"></div></details>
@@ -146,7 +147,7 @@ function toast(text, bad) {
 async function act(action, body) {
   try {
     const j = await (await fetch('/api/' + action, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body || {})})).json();
-    if (!j.ok) toast(j.error || 'failed', true); else if (!['check','livevideo','pagemode'].includes(action)) toast(action + ': done');
+    if (!j.ok) toast(j.error || 'failed', true); else if (!['check','livevideo','pagemode'].includes(action)) toast(action === 'tag' ? 'Tag ' + (body && body.on ? 'on' : 'off') : action + ': done');
     poll(); return j;
   } catch (e) { toast('session.py is not answering', true); }
 }
@@ -196,6 +197,9 @@ function render() {
   $('b-zero').disabled = !tracking || s.fake;
   $('b-live').textContent = 'Live video: ' + (s.live_video ? 'on' : 'off');
   $('b-live').style.background = s.live_video ? '#222' : ''; $('b-live').style.color = s.live_video ? '#fff' : '';
+  const tagOn = !!(s.tag && s.tag.on);
+  $('b-tag').textContent = 'Tag: ' + (tagOn ? 'on' : 'off');
+  $('b-tag').style.background = tagOn ? '#6a1b9a' : ''; $('b-tag').style.color = tagOn ? '#fff' : '';
 
   // picture: live while setting up or with Live on, else the one taken at the zero
   const fresh = tracking && s.preview_at && Date.now() / 1000 - s.preview_at < 3;
@@ -220,6 +224,7 @@ function render() {
     [s.serial ? s.serial.ok : null, 'Serial ' + (s.serial ? s.serial.text : '–')],
     [L.fps == null ? null : L.fps >= 100, 'Camera ' + (L.fps ?? '–') + ' fps'],
   ];
+  if (tracking && s.tag && s.tag.on) rows.push([s.tag.ok, 'Tag ' + esc(s.tag.text)]);
   if (tracking && z && z.state === 'ok' && L.still && L.camera > 0.5 && !(L.tunnel > 0.5))
     rows.push([false, `Still but reads ${f2(L.camera)} m/s: tap the pendulum, then Zero`]);
   if (s.picked && !demo && !setup) rows.push([null, `Colour picked for this run. <button class="small" onclick="act('setcal',{text:'${s.picked} note=&quot;picked in the page&quot;'})">Keep it</button>`]);

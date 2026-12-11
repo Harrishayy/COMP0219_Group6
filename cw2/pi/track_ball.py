@@ -120,11 +120,27 @@ VIDEO_QUALITY = 80          # --record also saves every frame, at half size, as 
 SHOW_EVERY = 6
 PREVIEW_EVERY = 12          # --preview's live picture: every 12th frame (10 fps), ~2 ms each
 SHOW_SCALE = 3
+
+# The rig's reference: an AprilTag (family 36h11, number 0) stuck flat on the crossbar near the hinge, in the swing's
+# plane (print docs/apriltag-36h11-id0.pdf at 100 %: a 40 mm square). If the camera is nudged, the tag moves in the
+# picture as much as the rest position does, so the ball's position is taken relative to the tag: the tag's movement
+# since the zero (shift, turn and zoom, from its 4 corners) is taken back off the ball before its shift is measured,
+# so the speed sent to the logger is corrected as soon as the tag is seen moved. TAG false (Tag: off in the
+# console) = the ball against the picture, as before.
+TAG = False                 # [calibration.json] follow the tag
+TAG_ID = 0                  # the tag's number in the 36h11 family
+TAG_MM = 40.0               # [calibration.json] the printed black square's side in mm (measure the print); for the
+                            # status line's scale check only, it does not change the speed
+TAG_EVERY = 4               # look for the tag every 4th frame (30 a second): ~1 ms each in a window round it
+TAG_SEARCH_S = 1.0          # lost: look over the whole picture once a second (~15 ms, one skipped frame)
+TAG_HOLD_S = 2.0            # lost for longer than this: say so (the last correction is kept, the speed still sent)
+TAG_SMOOTH = 15             # the correction uses the median of the last 15 sightings (0.5 s): on the Pi (11 Dec) a
+                            # still tag's centre wandered +-1.5 px between sightings; a bump is followed in ~0.25 s
 # ====================================================================
 
 CALIBRATION_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "calibration.json")
 CALIBRATED = ("K", "ARM_MM", "MM_PER_PX", "BETA", "CD_FROM_RE", "CAL_REL", "LOWER", "UPPER", "EXPOSURE_US", "GAIN",
-              "CORR")
+              "CORR", "TAG", "TAG_MM")
 calibration = {}            # what load_calibration read, for the status lines
 
 
@@ -181,7 +197,8 @@ def describe_calibration():
     c = calibration
     scale = f"{MM_PER_PX:g} mm/px" if MM_PER_PX else "from the ball's width (MM_PER_PX not measured)"
     return (f"Calibration {os.path.basename(c.get('file', '?'))} ({c.get('updated', '?')}): K {K:g}, ARM_MM {ARM_MM:g}, "
-            f"scale {scale}, BETA {BETA:g}, curve {list(CORR) if CORR else 'off'}, colour {LOWER}-{UPPER}, exposure {EXPOSURE_US} us, gain {GAIN:g}\n"
+            f"scale {scale}, BETA {BETA:g}, curve {list(CORR) if CORR else 'off'}, colour {LOWER}-{UPPER}, exposure {EXPOSURE_US} us, gain {GAIN:g}, "
+            f"tag {'on' if TAG else 'off'}\n"
             f"  note: {c.get('note', '')}")
 
 
@@ -211,6 +228,108 @@ def find_ball(bgr):
         return None
     m = cv2.moments(blob)
     return m["m10"] / m["m00"], m["m01"] / m["m00"], math.sqrt(area / math.pi)
+
+
+def tag_finder():
+    """A function gray -> the AprilTag's 4 corners (4x2 array, px) or None; None if this OpenCV has no aruco.
+    OpenCV 4.6 (the Pi's Bookworm) has the old detectMarkers call, 4.7+ the ArucoDetector class."""
+    aruco = getattr(cv2, "aruco", None)
+    if aruco is None:
+        return None
+    family = aruco.getPredefinedDictionary(aruco.DICT_APRILTAG_36h11)
+    params = (aruco.DetectorParameters_create() if hasattr(aruco, "DetectorParameters_create")    # 4.6: the plain
+              else aruco.DetectorParameters())                                                    # class segfaults
+    params.cornerRefinementMethod = aruco.CORNER_REFINE_SUBPIX       # corners to ~0.1 px
+    if hasattr(aruco, "ArucoDetector"):
+        detector = aruco.ArucoDetector(family, params)
+        detect = detector.detectMarkers
+    else:
+        def detect(gray):
+            return aruco.detectMarkers(gray, family, parameters=params)
+
+    def find(gray):
+        corners, ids, _ = detect(gray)
+        if ids is None:
+            return None
+        for c, i in zip(corners, ids.ravel()):
+            if int(i) == TAG_ID:
+                return c.reshape(4, 2).astype(np.float64)
+        return None
+    return find
+
+
+class TagFollower:
+    """The tag on the rig, as the reference the ball is measured against. At the zero it notes where the tag's
+    corners are; afterwards, wherever the camera has moved, `to_ref` maps a point in the picture back to where it
+    would have been at the zero (cv2.estimateAffinePartial2D on the corners: shift, turn and zoom)."""
+
+    def __init__(self):
+        self.find = tag_finder()
+        self.ref = None                 # the corners at the zero
+        self.corners = None             # the corners last seen
+        self.recent = collections.deque(maxlen=TAG_SMOOTH)     # the last sightings, for the median
+        self.M = None                   # picture now -> picture at the zero (2x3), None = no correction
+        self.seen = self.searched = 0.0
+
+    def reset(self):
+        """The zero is being measured again: the tag's position then becomes the new reference."""
+        self.ref, self.M = None, None
+        self.recent.clear()
+
+    def update(self, frame, n, now):
+        """Look for the tag (every TAG_EVERY frames, in a window round it; lost: the whole picture once a second)."""
+        if self.find is None or n % TAG_EVERY:
+            return
+        h, w = frame.shape[:2]
+        if self.corners is not None and now - self.seen < TAG_SEARCH_S:
+            side = np.ptp(self.corners[:, 0]) + np.ptp(self.corners[:, 1])
+            x0, y0 = (np.maximum(self.corners.min(0) - side, 0)).astype(int)
+            x1, y1 = (self.corners.max(0) + side).astype(int)
+            x1, y1 = min(x1, w), min(y1, h)
+        elif now - self.searched >= TAG_SEARCH_S:
+            x0, y0, x1, y1 = 0, 0, w, h
+            self.searched = now
+        else:
+            return
+        gray = cv2.cvtColor(frame[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
+        c = self.find(gray)
+        if c is None:
+            return
+        self.corners, self.seen = c + (x0, y0), now
+        self.recent.append(self.corners)
+        steady = np.median(np.array(self.recent), axis=0)    # each corner's median over the last sightings
+        if self.ref is None:
+            if len(self.recent) < min(5, TAG_SMOOTH):            # the reference from several sightings, not one
+                return
+            self.ref = steady.copy()
+        M, _ = cv2.estimateAffinePartial2D(steady, self.ref)
+        self.M = M if M is not None else self.M
+
+    def to_ref(self, x, y):
+        if self.M is None:
+            return x, y
+        return (self.M[0, 0] * x + self.M[0, 1] * y + self.M[0, 2], self.M[1, 0] * x + self.M[1, 1] * y + self.M[1, 2])
+
+    def moved(self):
+        """How far the tag's centre has moved since the zero, (dx, dy) px, or None."""
+        if self.ref is None or self.corners is None:
+            return None
+        d = np.median(np.array(self.recent), axis=0).mean(0) - self.ref.mean(0)
+        return float(d[0]), float(d[1])
+
+    def state(self, now):
+        """For the status line: 'tag following, moved 0.3 px, 0.271 mm/px', 'tag lost 3 s (holding)', ..."""
+        if self.find is None:
+            return "tag: NO ARUCO in this OpenCV (not followed)"
+        if self.corners is None:
+            return "tag NOT FOUND (not followed)"
+        if self.ref is None:
+            return "tag found, waiting for the zero"
+        lost = now - self.seen
+        d = self.moved()
+        side = np.mean(np.hypot(*(self.corners - np.roll(self.corners, 1, 0)).T))
+        text = f"tag following, moved {math.hypot(*d):.1f} px ({d[0]:+.1f}, {d[1]:+.1f}), {TAG_MM / side:.4f} mm/px"
+        return text if lost < TAG_HOLD_S else f"tag LOST {lost:.0f} s (holding its last correction)"
 
 
 def edge_width(bgr, ball):
@@ -315,12 +434,12 @@ def start_recording(setup, mm_per_px, file=None):
     if file is None:
         os.makedirs(RECORD_DIR, exist_ok=True)
         file = new_file(os.path.join(RECORD_DIR, time.strftime("frames_%Y%m%d_%H%M%S.csv")))
-        file.write("time_epoch,x_px,y_px,r_px,shift_mm,speed_mps,uncertainty_mps\n")
+        file.write("time_epoch,x_px,y_px,r_px,shift_mm,speed_mps,uncertainty_mps,x_raw_px,y_raw_px,tag_dx_px,tag_dy_px\n")
         print(f"Recording every frame to {file.name}")
     file.write(f"# track_ball K={K} ARM_MM={ARM_MM} BETA={BETA} CD_REF={CD_REF} CD_RE={int(CD_FROM_RE)} "
                f"BALL_MM={BALL_MM} mm_per_px={mm_per_px:.5f} MM_PER_PX_SET={int(bool(MM_PER_PX))} "
                f"rest_x={setup['rest_px'][0]} rest_y={setup['rest_px'][1]} ball_px={setup['ball_px']} "
-               f"fps={FPS} exposure_us={EXPOSURE_US} gain={GAIN} "
+               f"fps={FPS} exposure_us={EXPOSURE_US} gain={GAIN} TAG={int(bool(TAG))} TAG_MM={TAG_MM} "
                f"curve:{','.join(f'{c:g}' for c in CORR) if CORR else 'off'}\n")    # no "=": the fit's readers
                                                                                   # take every key=value as a number
     return file
@@ -371,12 +490,17 @@ class VideoRecorder:
         print(f"Saved {self.path}: {self.written} frames, {self.dropped} dropped")
 
 
-def frame_row(t, ball, shift_mm, speed, sigma=0.0):
-    """One line of the frames file. With the ball lost, only the time and the (held) speed and uncertainty are
-    filled in."""
+def frame_row(t, ball, shift_mm, speed, sigma=0.0, at=None, tag_moved=None):
+    """One line of the frames file. x_px, y_px: the ball where the shift was measured, i.e. moved back by the tag's
+    correction (`at`; the picture's own position without the tag); x_raw_px, y_raw_px: where it was in the picture;
+    tag_dx_px, tag_dy_px: how far the tag had moved since the zero (empty: tag off or not seen). With the ball lost,
+    only the time and the (held) speed and uncertainty are filled in."""
+    tag = "" if tag_moved is None else f"{tag_moved[0]:.2f},{tag_moved[1]:.2f}"
     if ball is None:
-        return f"{t:.6f},,,,,{speed:.3f},{sigma:.3f}\n"
-    return f"{t:.6f},{ball[0]:.2f},{ball[1]:.2f},{ball[2]:.2f},{shift_mm:.3f},{speed:.3f},{sigma:.3f}\n"
+        return f"{t:.6f},,,,,{speed:.3f},{sigma:.3f},,,{tag or ','}\n"
+    x, y = at or ball[:2]
+    return (f"{t:.6f},{x:.2f},{y:.2f},{ball[2]:.2f},{shift_mm:.3f},{speed:.3f},{sigma:.3f},"
+            f"{ball[0]:.2f},{ball[1]:.2f},{tag or ','}\n")
 
 
 def drag_coefficient(speed):
@@ -531,6 +655,8 @@ def annotate(frame, ball, rest, box, lines):
         cv2.circle(small, p(ball[0], ball[1]), max(int(ball[2] / SHOW_SCALE), 2), (0, 255, 0), 2)  # green: ball
         if rest:
             cv2.line(small, p(rest[0], rest[1]), p(ball[0], ball[1]), (0, 255, 0), 1)
+    if TAG and preview.get("tag") is not None:                                            # magenta: the tag
+        cv2.polylines(small, [(preview["tag"] / SHOW_SCALE).astype(np.int32)], True, (255, 0, 255), 2)
     for i, text in enumerate(lines):
         cv2.putText(small, text, (10, 25 + 25 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
     return np.hstack([small, cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)])
@@ -599,6 +725,10 @@ def main():
     last_ts, n, found, skipped, proc_ms, speeds = None, 0, 0, 0, [], []
     recent, sigma = collections.deque(maxlen=UNC_FRAMES), 0.0     # the last readings, for the uncertainty
     t_status = time.time()
+    at, (tag, tag_was) = None, (TagFollower(), TAG)                     # the rig's reference (TAG in calibration.json)
+    if TAG:
+        print("Tag on: the ball is measured against the AprilTag on the rig." if tag.find else
+              "Tag on, but this OpenCV has no aruco: NOT followed (sudo apt install python3-opencv).")
     print("Measuring the rest position: keep the fan off.")
     try:
         while True:
@@ -628,6 +758,9 @@ def main():
                 hit = find_ball(cv2.pyrDown(crop) if k == 2 else crop)
                 ball = None if hit is None else (k * hit[0] + box[0], k * hit[1] + box[1], k * hit[2])
 
+            if TAG:
+                tag.update(frame, n, time.time())
+                preview["tag"] = tag.corners
             tracking = rest is not None
             if ball and not tracking:                        # still measuring where the ball rests
                 rest_samples.append(ball)
@@ -664,7 +797,9 @@ def main():
                         if video is None and not args.no_video:
                             video = VideoRecorder(frames_file.name.replace("frames_", "video_")[:-4] + ".avi")
             elif ball:
-                shift_mm = math.hypot(ball[0] - rest[0], ball[1] - rest[1]) * mm_per_px
+                at = tag.to_ref(ball[0], ball[1]) if TAG else None    # the ball as if the camera hadn't moved
+                bx, by = at or ball[:2]
+                shift_mm = math.hypot(bx - rest[0], by - rest[1]) * mm_per_px
                 size_pct = 100 * (ball[2] / rest[2] - 1)     # should stay ~0 across the swing (camera square on)
                 latest["speed"] = speed_from_shift(shift_mm)
                 recent.append(latest["speed"])
@@ -672,7 +807,8 @@ def main():
                 latest["sent"] = (latest["speed"], sigma)        # one assignment: the sender sees both or neither
             # When the ball is lost, the last speed and its uncertainty are held.
             if frames_file and tracking:
-                frames_file.write(frame_row(frame_time(ts), ball, shift_mm, latest["speed"], sigma))
+                frames_file.write(frame_row(frame_time(ts), ball, shift_mm, latest["speed"], sigma,
+                                            at if ball and TAG else None, tag.moved() if TAG else None))
             if video and tracking:
                 video.add(cv2.pyrDown(frame), frame_time(ts))
             proc_ms.append((time.perf_counter() - start) * 1000)
@@ -720,13 +856,15 @@ def main():
                 rest, setup, rest_samples, rest_edges, latest["speed"], shift_mm = None, None, [], [], 0.0, 0.0
                 latest["sent"], sigma = (0.0, 0.0), 0.0
                 recent.clear()
+                tag.reset()                                  # the tag's place now is the new reference
                 print("Zero: measuring the rest position again (1 s): keep the fan off and the ball still.")
 
             dt = time.time() - t_status
             if dt >= 1:
                 print(f"{status}  size {size_pct:+4.1f} %  sd {statistics.pstdev(speeds):.2f} m/s | "
                       f"{n / dt:3.0f} frames/s, skipped {skipped}, {statistics.median(proc_ms):.2f} ms each, "
-                      f"ball in {100 * found / n:3.0f} %" + (f", video dropped {video.dropped}" if video else ""))
+                      f"ball in {100 * found / n:3.0f} %" + (f", video dropped {video.dropped}" if video else "")
+                      + f" | {tag.state(time.time()) if TAG else 'tag off'}")
                 if found == 0:
                     print("  No ball found: check LOWER and UPPER (run with --show and click the ball).")
                 if args.preview:
@@ -746,6 +884,9 @@ def main():
                     else:
                         if rest and MM_PER_PX:
                             mm_per_px = MM_PER_PX
+                        if TAG and not tag_was:              # turned on mid-run: the tag's place now is the
+                            tag.reset()                      # reference (the camera is assumed not to have moved
+                        tag_was = TAG                        # since the zero; Zero again to be sure)
                         print("Calibration reloaded. " + describe_calibration().replace("\n", " "))
                         if frames_file and setup:
                             start_recording(setup, mm_per_px, frames_file)   # a new # track_ball line: the rows
