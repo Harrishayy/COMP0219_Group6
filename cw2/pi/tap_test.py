@@ -126,6 +126,20 @@ def split_taps(when, swing):
     return [np.array(x) for x in taps if len(x) >= 3]
 
 
+def swing_centre(angles):
+    """The angle the ball swings about (its true rest), from the turning points. A ring-down's turning points are a
+    geometric sequence about the centre, angle[k] = centre + c * r**k, so any three in a row give the centre,
+    centre = (a0*a2 - a1**2) / (a0 + a2 - 2*a1), whatever the decay r. Dry friction changes where the ball stops,
+    not the centre it swings about, so this finds true rest even when the ball sticks mm away from it."""
+    a = np.asarray(angles, float)
+    est = []
+    for i in range(len(a) - 2):
+        den = a[i] + a[i + 2] - 2 * a[i + 1]
+        if abs(den) > 1e-9:
+            est.append((a[i] * a[i + 2] - a[i + 1] ** 2) / den)
+    return float(np.median(est)) if est else float("nan")     # median: the last tiny swings are the noisiest
+
+
 def analyse(path):
     t, xy, meta = load(path)
     pts = undistort(xy)
@@ -141,12 +155,15 @@ def analyse(path):
         raise SystemExit("Fewer than six swings found: tap the ball harder (15-20 degrees) and record longer.")
     when = turn_times(t, theta, tp)
     taps = split_taps(when, np.abs(np.diff(theta[tp])))
-    pairs, halves, amps, settled = [], [], [], []
+    pairs, halves, amps, settled, centres = [], [], [], [], []
     for n, tap in enumerate(taps):
         swing = np.abs(np.diff(theta[tp[tap]]))             # peak to peak, each half swing
         pairs += list(zip(swing[:-1], swing[1:]))
         halves += list(np.diff(when[tap]))
         amps += list(swing / 2)
+        c = swing_centre(theta[tp[tap]])                    # the angle this tap swung about: true rest
+        if np.isfinite(c):
+            centres.append(c)
         # Where it settled: the second before the next tap (or the file's end), if it had stopped swinging by then
         stop = when[taps[n + 1][0]] - 0.3 if n + 1 < len(taps) else t[-1]
         quiet = (t > stop - 1.0) & (t <= stop) & (t > when[tap[-1]] + 0.3)
@@ -169,7 +186,8 @@ def analyse(path):
             "swings": len(halves), "taps": len(taps), "max_swing_deg": math.degrees(max(amps)),
             "fn": fn, "fd": fd, "zeta": zeta, "r": r, "friction_deg": math.degrees(friction),
             "friction_unm": friction * moment * 1e6, "inertia": moment / w2, "length_mm": 1000 * G / w2,
-            "settled_deg": [math.degrees(s) for s in settled]}
+            "mm_per_px": mm_per_px, "settled_deg": [math.degrees(s) for s in settled],
+            "swing_centre_deg": [math.degrees(c) for c in centres]}
 
 
 def deadband_at(speed, friction_deg):
@@ -206,6 +224,17 @@ def main():
         s = a["settled_deg"]
         print(f"Settled at {', '.join(f'{x:+.2f}' for x in s)} degrees from rest: spread {max(s) - min(s):.2f} "
               f"(a spread like the dead band means it sticks)")
+    if len(a["swing_centre_deg"]) > 1:
+        c = a["swing_centre_deg"]
+        per_deg = math.pi / 180 * tb.ARM_MM                 # one degree at the ball, in mm along the arc
+        print(f"Swing centre {', '.join(f'{x:+.2f}' for x in c)} degrees from rest (where each tap swung about, "
+              f"i.e. true rest, not where it stuck): spread {max(c) - min(c):.2f} deg = {(max(c) - min(c)) * per_deg:.1f}"
+              f" mm, mean {abs(np.mean(c)) * per_deg:.1f} mm from the recorded zero")
+        if a["settled_deg"]:
+            sp_set = (max(a["settled_deg"]) - min(a["settled_deg"])) * per_deg
+            print(f"  Settled spread {sp_set:.1f} mm vs swing-centre spread {(max(c) - min(c)) * per_deg:.1f} mm: if "
+                  "the first is much larger, the ball sticks off-rest and taring to this swing centre would be truer\n"
+                  "  than waiting for it to settle; if both are small, the ordinary still-air zero is fine.")
     print("Pixels to mm: the arm in px is exact, so one length fixes the other. Measure the arm (hinge pin to ball\n"
           "centre) with a ruler, then:")
     print(f"  python3 track_ball.py --set arm_mm=<ruler mm> mm_per_px=<ruler mm / {a['arm_px']:.1f}>"
