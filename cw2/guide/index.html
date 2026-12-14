@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CW2: how to run the camera airspeed sensor</title>
+<style>
+  :root { --ink:#16181d; --mute:#5d6470; --line:#e2e4e8; --bg:#f6f6f4; --card:#fff; --acc:#c2410c; --ok:#1b7f3b; --blue:#0b57d0; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body { font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg);
+         display:grid; grid-template-rows:auto auto 1fr auto; overflow:hidden; }
+  header { padding:14px 24px 6px; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:22px; }
+  header p { margin:0; color:var(--mute); }
+  nav { display:flex; gap:4px; padding:6px 20px 0; border-bottom:1px solid var(--line); overflow-x:auto; }
+  nav button { font:600 14px system-ui; border:none; background:none; padding:9px 12px; border-bottom:3px solid transparent;
+               color:var(--mute); cursor:pointer; white-space:nowrap; }
+  nav button .n { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--line);
+                  color:var(--ink); font-size:12px; margin-right:6px; }
+  nav button.on { color:var(--ink); border-bottom-color:var(--acc); }
+  nav button.on .n { background:var(--acc); color:#fff; }
+  nav button.done .n { background:var(--ok); color:#fff; }
+  main { overflow:auto; padding:18px 24px; }
+  section { display:none; max-width:1250px; margin:0 auto; }
+  section.on { display:grid; grid-template-columns:minmax(300px, 1fr) minmax(0, 1.35fr); gap:28px; align-items:start; }
+  section.wide.on { grid-template-columns:1fr; }
+  h2 { margin:0 0 6px; font-size:27px; letter-spacing:-.01em; }
+  .lead { color:var(--mute); margin:0 0 14px; }
+  ol.steps { list-style:none; padding:0; margin:0; counter-reset:s; }
+  ol.steps li { counter-increment:s; display:grid; grid-template-columns:26px 1fr; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+  ol.steps li input { width:18px; height:18px; margin:3px 0 0; accent-color:var(--ok); cursor:pointer; }
+  ol.steps li label { cursor:pointer; }
+  ol.steps li.ticked label { color:var(--mute); }
+  ol.steps li .sub { display:block; color:var(--mute); font-size:13.5px; }
+  b.btn { display:inline-block; font:600 13px system-ui; border:1.5px solid #222; border-radius:5px; padding:0 6px; background:#fff; white-space:nowrap; }
+  b.btn.g { background:#1b7f3b; border-color:#1b7f3b; color:#fff; }
+  .cmd { display:flex; align-items:center; gap:8px; background:#1d2027; color:#e8e8e8; border-radius:6px; padding:7px 10px; margin:6px 0;
+         font:13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .cmd code { flex:1; white-space:pre-wrap; word-break:break-all; }
+  .cmd button { font:600 12px system-ui; border:1px solid #666; background:#2c313b; color:#fff; border-radius:4px; padding:2px 8px; cursor:pointer; }
+  code.i { font:13px ui-monospace, Menlo, monospace; background:#eceef1; padding:1px 4px; border-radius:3px; }
+  figure { margin:0 0 16px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; }
+  figure img { width:100%; display:block; border-radius:4px; cursor:zoom-in; }
+  figcaption { color:var(--mute); font-size:13px; padding:6px 2px 0; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .note { border:1px solid #f3c9a8; background:#fff7ed; padding:8px 12px; border-radius:6px; margin:12px 0; font-size:14px; }
+  .note.ok { border-color:#b9dcc3; background:#eef7f0; }
+  table { border-collapse:collapse; width:100%; background:var(--card); font-size:14px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute); }
+  td:first-child { white-space:nowrap; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 18px; }
+  .flow span { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-weight:600; font-size:14px; }
+  .flow i { color:var(--mute); font-style:normal; }
+  footer { display:flex; justify-content:space-between; align-items:center; padding:10px 24px; border-top:1px solid var(--line); background:var(--card); }
+  footer button { font:600 14px system-ui; padding:7px 16px; border:1.5px solid #222; background:#fff; border-radius:6px; cursor:pointer; }
+  footer button.primary { background:var(--ink); color:#fff; }
+  footer .mid { color:var(--mute); font-size:13px; }
+  footer .mid a { color:var(--mute); cursor:pointer; text-decoration:underline; }
+  #zoom { position:fixed; inset:0; background:#000c; display:none; place-items:center; z-index:9; cursor:zoom-out; }
+  #zoom img { max-width:96vw; max-height:94vh; }
+  @media (max-width: 900px) { section.on { grid-template-columns:1fr; } body { overflow:auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Camera airspeed sensor: how to run it</h1>
+  <p>COMP0219 Coursework 2 · go through the tabs in order · tick each step as you do it</p>
+</header>
+<nav id="tabs"></nav>
+<main>
+
+<!-- 1 ------------------------------------------------------------------------------------------------------------ -->
+<section data-title="What it is">
+  <div>
+    <h2>What you are running</h2>
+    <p class="lead">An orange ping pong ball hangs on a straw from a hinge. The wind pushes it downstream. The Pi's camera
+      sees how far it moved from where it hangs in still air, turns that into m/s, and sends it down a serial cable to the
+      Wind Tunnel Logger 200 times a second.</p>
+    <div class="flow"><span>Ball moves</span><i>→</i><span>Pi camera tracks it</span><i>→</i><span>Pi works out m/s</span><i>→</i><span>Serial cable</span><i>→</i><span>Logger on a laptop</span></div>
+    <p>Everything runs on the Pi from <b>one page, the session console</b>. You only press its buttons. It has two modes:</p>
+    <table>
+      <tr><th>Mode</th><th>Use it for</th></tr>
+      <tr><td><b>Final run demo</b></td><td>The assessed run. The Pi only streams; the logger on the laptop records and scores. The calibration is locked.</td></tr>
+      <tr><td><b>Practice</b></td><td>Calibrating in the tunnel: the tunnel's VDAS box plugs into the Pi, and the console scores each run itself.</td></tr>
+    </table>
+    <div class="note">Two rules: <b>the camera must not move</b> relative to the pendulum once set up (a few mm reads as ~2 m/s), and
+      <b>never delete or overwrite a recording</b>.</div>
+  </div>
+  <div>
+    <div class="pair">
+      <figure><img src="img/cam-rest.jpg" alt="The Pi camera's view: the ball hanging still"><figcaption>The Pi's camera, fan off: the ball at rest.</figcaption></figure>
+      <figure><img src="img/cam-wind.jpg" alt="The Pi camera's view: the ball pushed downstream by the wind"><figcaption>Fan on: the wind pushes the ball out. The further, the faster.</figcaption></figure>
+    </div>
+    <p class="lead" style="font-size:13px">Frames from the 10 Dec tunnel run (<code class="i">data/tunnel/pi_20261210_usb/mp4/</code>).</p>
+  </div>
+</section>
+
+<!-- 2 ------------------------------------------------------------------------------------------------------------ -->
+<section data-title="Start the Pi">
+  <div>
+    <h2>Start the Pi and open the console</h2>
+    <p class="lead">The console opens by itself after the Pi logs in, already in Final run demo.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="s2a"><label for="s2a">Power the Pi and wait for its desktop.
+        <span class="sub">Use its own screen, or Raspberry Pi Connect in a browser (the Group 6 device): <i>Remote shell</i> to type commands, <i>Screen sharing</i> to see the console.</span></label></li>
+      <li><input type="checkbox" id="s2b"><label for="s2b">After ~10 s the <b>Tunnel session</b> page opens on the Pi's screen.
+        <span class="sub">If it doesn't, start it in a terminal on the Pi:</span>
+        <span class="cmd"><code>cd ~/COMP0219_Group6 && git pull && cd cw2/pi && python3 session.py --demo</code><button>Copy</button></span></label></li>
+      <li><input type="checkbox" id="s2c"><label for="s2c">The bar at the top is <b style="color:var(--ok)">green: READY</b>.
+        <span class="sub">If not, the bar says what is wrong. <b class="btn">Checks ▾</b> gives the detail (camera, serial port, disk, clock).</span></label></li>
+    </ol>
+    <div class="note">“No cameras available”? Power off, reseat the camera ribbon, power on. A reboot (<code class="i">sudo reboot</code>) fixes it; nothing else does.</div>
+  </div>
+  <div>
+    <figure><img src="img/console-final-demo.jpg" alt="The session console, READY, in Final run demo"><figcaption>The console in <b>Final run demo</b>, READY. The camera picture appears on the left once you press Set up.</figcaption></figure>
+    <figure><img src="img/console-checks.jpg" alt="The Checks dropdown"><figcaption><b>Checks ▾</b>: what READY is made of.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 3 ------------------------------------------------------------------------------------------------------------ -->
+<section data-title="Set up the ball">
+  <div>
+    <h2>Set up the ball (fan off)</h2>
+    <p class="lead">Teaches the tracker the ball's colour and checks it can see the whole swing. Do it once per session, before any run.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="s3a"><label for="s3a">Press <b class="btn">Set up</b>. The live camera appears on the left, with the colour mask beside it.</label></li>
+      <li><input type="checkbox" id="s3b"><label for="s3b">Click the <b>middle of the ball</b> in the picture.
+        <span class="sub">Good: a green circle sits on the ball and the mask shows one clean white disc. If not, click again.</span></label></li>
+      <li><input type="checkbox" id="s3c"><label for="s3c">Lift the ball by hand out to ~60° and check it <b>stays inside the picture</b>.
+        <span class="sub">At 10 m/s it swings that far. If it leaves the frame, the high speeds read wrong.</span></label></li>
+      <li><input type="checkbox" id="s3d"><label for="s3d">Press <b class="btn g">Confirm</b>. The colour is saved and Set up ends.</label></li>
+    </ol>
+    <div class="note">Leave <b class="btn">Tag</b> and <b class="btn">Live video</b> as they are unless the team says otherwise. Live video costs frames.</div>
+  </div>
+  <div>
+    <figure><img src="img/cam-rest.jpg" alt="The ball to click on"><figcaption>Click the orange ball itself, not its shadow or the straw.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 4 ------------------------------------------------------------------------------------------------------------ -->
+<section data-title="Connect the logger">
+  <div>
+    <h2>Connect the Pi to the Wind Tunnel Logger</h2>
+    <p class="lead">One cable from the Pi to a laptop running the course's logger. In the assessed run the laptop is the TAs'; to rehearse, use ours.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="s4a"><label for="s4a">Plug the USB–serial adapter into the Pi's header:
+        <span class="sub"><b>pin 8 (TXD) → adapter RX</b>, <b>pin 6 (GND) → adapter GND</b>. Adapter's USB into the laptop.</span></label></li>
+      <li><input type="checkbox" id="s4b"><label for="s4b">On the laptop, from the repo folder, start the logger:
+        <span class="cmd"><code>pnpm -C cw1 logger</code><button>Copy</button></span>
+        <span class="sub">The first time it installs what it needs. Runs are saved in <code class="i">cw1/data/tunnel/</code>.</span></label></li>
+      <li><input type="checkbox" id="s4c"><label for="s4c"><b>Ground truth</b>: <i>Wind tunnel</i> (the white tunnel; its VDAS box's USB goes into <b>this laptop</b>) or <i>GIGA pitot tube</i> (the wood tunnel).</label></li>
+      <li><input type="checkbox" id="s4d"><label for="s4d"><b>Your board</b>: pick the adapter's port (<code class="i">/dev/cu.usbserial-…</code> on a Mac, <code class="i">COM…</code> on Windows), then <b class="btn">Connect</b>.</label></li>
+      <li><input type="checkbox" id="s4e"><label for="s4e">Type the team name, the room's air pressure and temperature.</label></li>
+    </ol>
+    <div class="note">Practice instead? The VDAS box goes into the <b>Pi</b>, not the laptop, and no logger is needed: see the Practice tab.</div>
+  </div>
+  <div>
+    <figure><img src="img/logger-idle.jpg" alt="The Wind Tunnel Logger window"><figcaption>The Wind Tunnel Logger. Top row: Start Logging, Re-zero tunnel; top right: <b>Your board</b> + Connect; second row: Ground truth, team, pressure, temperature. (Shown in its simulated mode.)</figcaption></figure>
+  </div>
+</section>
+
+<!-- 5 ------------------------------------------------------------------------------------------------------------ -->
+<section data-title="Final run">
+  <div>
+    <h2>The final run: stream and record</h2>
+    <p class="lead">Console in <b>Final run demo</b>, ball set up, logger connected. Then, in this order:</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="s5a"><label for="s5a"><b>Fan off.</b> Tap the pendulum and let it hang completely still.
+        <span class="sub">Hinge friction can hold it off its rest; the tap frees it.</span></label></li>
+      <li><input type="checkbox" id="s5b"><label for="s5b">Pi: press <b class="btn">Stream to logger</b>. Its first second sets the zero.</label></li>
+      <li><input type="checkbox" id="s5c"><label for="s5c">Check the ticks on the right are all green ✓:
+        <span class="sub">Ball found · Zero · Ball inside the picture · Serial streaming at 200 lines/s · Camera ~120 fps.<br>
+        Zero ✗? Tap the pendulum, wait until still, press <b class="btn">Zero</b>.</span></label></li>
+      <li><input type="checkbox" id="s5d"><label for="s5d">Laptop: <i>Your sensor</i> shows ~0 m/s at ~200 Hz.</label></li>
+      <li><input type="checkbox" id="s5e"><label for="s5e">Logger: <b class="btn">Re-zero tunnel (fan OFF)</b>, then <b class="btn">Start Logging</b>.</label></li>
+      <li><input type="checkbox" id="s5f"><label for="s5f"><b>Fan on.</b> The demo protocol runs (~2 min): level steps, a coast, 3 s pulses.</label></li>
+      <li><input type="checkbox" id="s5g"><label for="s5g">Fan off, air still: logger <b class="btn">Stop &amp; Save</b>. Then Pi: <b class="btn">Stop</b>.
+        <span class="sub">The logger saves 3 CSVs (<code class="i">run_…_aligned.csv</code> is what is scored). The Pi keeps its own frames file in <code class="i">~/track_ball_runs/</code>.</span></label></li>
+      <li><input type="checkbox" id="s5h"><label for="s5h">On our laptop: commit the new files in <code class="i">cw1/data/tunnel/</code>. Never delete or rename them.</label></li>
+    </ol>
+  </div>
+  <div>
+    <figure><img src="img/logger-logging.jpg" alt="The logger while logging"><figcaption>The logger while logging: tunnel (cyan) against our sensor (magenta). The big numbers and the Hz under <i>Your sensor</i> tell you the stream is alive.</figcaption></figure>
+    <figure><img src="img/console-recording.jpg" alt="The console during a run"><figcaption>The console during a run: speed ± uncertainty, the ticks, a 60 s chart (red = ball at the picture's edge). Shown here in Practice, replaying an old run.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 ------------------------------------------------------------------------------------------------------------ -->
+<section data-title="Practice (calibrate)">
+  <div>
+    <h2>Practice: calibrate in the tunnel</h2>
+    <p class="lead">Only with tunnel time to spare. The console records the tunnel's true speed itself and scores every run.</p>
+    <ol class="steps">
+      <li><input type="checkbox" id="s6a"><label for="s6a">Switch the console to <b class="btn">Practice</b>. Plug the tunnel's VDAS box into the <b>Pi's</b> USB.</label></li>
+      <li><input type="checkbox" id="s6b"><label for="s6b">Set up the ball (tab 3). Fan off, tap, still: <b class="btn">Start run</b>.
+        <span class="sub">Amber “FAN OFF” for ~5 s while it zeroes, then blue RECORDING. Then run the protocol.</span></label></li>
+      <li><input type="checkbox" id="s6c"><label for="s6c"><b class="btn">Stop</b>. <b class="btn">Runs ▾</b> shows the run's MSE (lower is better) and the <i>fit K</i> that would suit it.</label></li>
+      <li><input type="checkbox" id="s6d"><label for="s6d"><b class="btn">Fit</b> → <b class="btn">Use K</b> applies it. <b>Run again</b>: that second run is the honest check.</label></li>
+      <li><input type="checkbox" id="s6e"><label for="s6e">Record the protocol in the other order too.</label></li>
+      <li><input type="checkbox" id="s6f"><label for="s6f">After: <b class="btn">Runs ▾ → Copy report</b>, and commit any calibration change from the laptop (the report gives the <code class="i">--set</code> line).</label></li>
+    </ol>
+    <div class="note"><b class="btn">Calibration ▾</b> lists the saved calibrations with their score on the runs you tick. <b class="btn">Use</b> picks the one that is sent. Every change can be undone.</div>
+  </div>
+  <div>
+    <figure><img src="img/console-runs.jpg" alt="The Runs dropdown"><figcaption><b>Runs ▾</b>: every recording, its MSE as sent and with today's calibration, and the K it wants.</figcaption></figure>
+    <figure><img src="img/console-calibration.jpg" alt="The Calibration dropdown"><figcaption><b>Calibration ▾</b>: the saved calibrations (one IN USE) and the values in use.</figcaption></figure>
+  </div>
+</section>
+
+<!-- 7 ------------------------------------------------------------------------------------------------------------ -->
+<section data-title="Reference" class="wide">
+  <div>
+    <h2>What every part does</h2>
+    <p class="lead">You only need the console and the logger. The rest is here so you know what you are looking at. Paths are in <code class="i">cw2/</code> unless they start with <code class="i">cw1/</code>; the full map is <code class="i">cw2/README.md</code>.</p>
+    <table>
+      <tr><th>Part</th><th>What it does</th><th>Start it with</th></tr>
+      <tr><td><b>Session console</b><br><code class="i">pi/session.py</code></td><td>The page on the Pi: checks, Set up, Stream to logger, Start run, scores, calibration. Starts and stops everything below for you.</td><td><code class="i">python3 session.py --demo</code> (Pi)<br><code class="i">python3 session.py --fake</code> (any computer: a rehearsal replaying an old run)</td></tr>
+      <tr><td><b>Tracker</b><br><code class="i">pi/track_ball.py</code></td><td>Finds the ball 120× a second, turns its shift into m/s, streams <code class="i">speed,uncertainty</code> at 200 Hz to the serial port; with <code class="i">--record</code> saves every frame.</td><td>The console. By hand: <code class="i">python3 track_ball.py --record</code></td></tr>
+      <tr><td><b>Calibration</b><br><code class="i">pi/calibration.json</code></td><td>The numbers that turn the shift into m/s (K, arm, pixel size, ball colour…). <code class="i">pi/calibrations/</code> holds the saved ones to choose from.</td><td>Calibration ▾ in the console, or <code class="i">python3 track_ball.py --cal</code> to show it</td></tr>
+      <tr><td><b>VDAS reader</b><br><code class="i">pi/vdas_log.py</code></td><td>Reads the white tunnel's true speed when its box is on the Pi (Practice).</td><td>The console's Start run</td></tr>
+      <tr><td><b>Wind Tunnel Logger</b><br><code class="i">cw1/tools/wind-tunnel-logger</code></td><td>The course's program (don't edit it). Plots tunnel against sensor and saves the scored CSVs.</td><td><code class="i">pnpm -C cw1 logger</code> (laptop)</td></tr>
+      <tr><td><b>Run viewer</b><br><code class="i">viewer/serve.py</code></td><td>A page on the laptop to replay every recording in <code class="i">data/tunnel/</code>: speeds, scores, video in sync.</td><td><code class="i">python3 cw2/viewer/serve.py</code> → localhost:8219</td></tr>
+      <tr><td><b>Fit</b><br><code class="i">./aircam fit</code></td><td>Finds the K that fits a recorded run (the console's Fit does the same).</td><td><code class="i">./aircam fit RUN_aligned.csv --frames FRAMES.csv --pin-arm</code></td></tr>
+      <tr><td><b>Tap test</b><br><code class="i">pi/tap_test.py</code></td><td>Still air: measures the pendulum (pixel size, frequency, friction) from a few taps.</td><td><code class="i">python3 tap_test.py</code> after a <code class="i">--record</code></td></tr>
+      <tr><td><b>Live compare</b><br><code class="i">pi/live_compare.py</code></td><td>A matplotlib plot of camera against tunnel, live or replaying a run.</td><td><code class="i">python3 live_compare.py</code></td></tr>
+    </table>
+
+    <h2 style="margin-top:22px">If something goes wrong</h2>
+    <table>
+      <tr><th>You see</th><th>Do</th></tr>
+      <tr><td>Bar not READY</td><td>Read the bar, then <b class="btn">Checks ▾</b>. A stray tracker? Checks offers <i>Stop it</i>.</td></tr>
+      <tr><td>No cameras available</td><td>Power off, reseat the camera ribbon, power on (or <code class="i">sudo reboot</code>).</td></tr>
+      <tr><td>Ball found ✗ / circle not on the ball</td><td>Stop, <b class="btn">Set up</b>, click the ball again, Confirm. Check the light hasn't changed.</td></tr>
+      <tr><td>Zero ✗, or reads ~1–2 m/s with the fan off</td><td>Tap the pendulum, wait until still, <b class="btn">Zero</b>. (Refused above 2 m/s: the fan is probably on.)</td></tr>
+      <tr><td>Logger shows no sensor / 0 Hz</td><td>Wrong port in <i>Your board</i>, or TX/RX swapped: pin 8 goes to the adapter's <b>RX</b>. Is the Serial tick green on the Pi?</td></tr>
+      <tr><td>“Port 8220 is taken” when starting the console</td><td>It is already running: open <code class="i">http://localhost:8220</code> on the Pi, or <code class="i">pkill -f session.py</code> and start again.</td></tr>
+      <tr><td>Typing through Pi Connect goes wrong</td><td>Use its <i>Remote shell</i> page, not screen sharing, to type commands. Ctrl+C may not get through: use the console's Stop.</td></tr>
+    </table>
+  </div>
+</section>
+
+</main>
+<footer>
+  <button id="prev">← Back</button>
+  <span class="mid">Keys ← → · <a id="reset">clear all ticks</a></span>
+  <button id="next" class="primary">Next →</button>
+</footer>
+<div id="zoom"><img alt=""></div>
+
+<script>
+const secs = [...document.querySelectorAll('section')];
+const tabs = document.getElementById('tabs');
+const KEY = 'cw2-guide-ticks';
+const ticks = JSON.parse(localStorage.getItem(KEY) || '{}');
+let cur = Math.min(+(location.hash.slice(1) || 1) - 1, secs.length - 1) || 0;
+
+secs.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.innerHTML = `<span class="n">${i + 1}</span>${s.dataset.title}`;
+  b.onclick = () => show(i);
+  tabs.appendChild(b);
+});
+function done(s) { const c = s.querySelectorAll('input[type=checkbox]'); return c.length && [...c].every(x => x.checked); }
+function paint() {
+  [...tabs.children].forEach((b, i) => { b.classList.toggle('on', i === cur); b.classList.toggle('done', !!done(secs[i])); });
+}
+function show(i) {
+  cur = Math.max(0, Math.min(secs.length - 1, i));
+  secs.forEach((s, j) => s.classList.toggle('on', j === cur));
+  document.querySelector('main').scrollTop = 0;
+  history.replaceState(null, '', '#' + (cur + 1));
+  document.getElementById('prev').disabled = cur === 0;
+  document.getElementById('next').textContent = cur === secs.length - 1 ? 'Start again' : 'Next →';
+  paint();
+}
+document.querySelectorAll('ol.steps input').forEach(c => {
+  c.checked = !!ticks[c.id];
+  c.closest('li').classList.toggle('ticked', c.checked);
+  c.onchange = () => { ticks[c.id] = c.checked; localStorage.setItem(KEY, JSON.stringify(ticks));
+                       c.closest('li').classList.toggle('ticked', c.checked); paint(); };
+});
+document.getElementById('reset').onclick = () => {
+  localStorage.removeItem(KEY);
+  document.querySelectorAll('ol.steps input').forEach(c => { c.checked = false; c.closest('li').classList.remove('ticked'); });
+  paint();
+};
+document.getElementById('prev').onclick = () => show(cur - 1);
+document.getElementById('next').onclick = () => show(cur === secs.length - 1 ? 0 : cur + 1);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') zoom.style.display = 'none';
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') show(cur + 1);
+  if (e.key === 'ArrowLeft') show(cur - 1);
+});
+document.querySelectorAll('.cmd button').forEach(b => b.onclick = e => {
+  e.preventDefault();
+  navigator.clipboard.writeText(b.previousElementSibling.textContent).then(() => {
+    b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
+  });
+});
+const zoom = document.getElementById('zoom');
+document.querySelectorAll('figure img').forEach(img => img.onclick = () => { zoom.firstElementChild.src = img.src; zoom.style.display = 'grid'; });
+zoom.onclick = () => zoom.style.display = 'none';
+show(cur);
+</script>
+</body>
+</html>
