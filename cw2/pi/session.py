@@ -1399,13 +1399,13 @@ def main():
         scratch.mkdir(exist_ok=True)
         if a.runs == tb.RECORD_DIR:
             a.runs = str(scratch / "runs")
-        real = [Path(tb.RECORD_DIR).resolve(), (HERE.parent / "data").resolve()]
-        if any(Path(a.runs).resolve() == r or r in Path(a.runs).resolve().parents for r in real):
-            raise SystemExit(f"--fake never writes into {a.runs}: that is where real runs are kept")
             Path(a.runs).mkdir(exist_ok=True)
             for name_ in (FAKE_FRAMES, FAKE_RUN):          # 9 Dec run 2, as if recorded earlier
                 if not (Path(a.runs) / name_).exists():
                     shutil.copy(FAKE_SOURCE / name_, a.runs)
+        real = [Path(tb.RECORD_DIR).resolve(), (HERE.parent / "data").resolve()]
+        if any(Path(a.runs).resolve() == r or r in Path(a.runs).resolve().parents for r in real):
+            raise SystemExit(f"--fake never writes into {a.runs}: that is where real runs are kept")
         if a.calibration == tb.CALIBRATION_FILE:
             copy = scratch / "calibration.json"
             if not copy.exists():
