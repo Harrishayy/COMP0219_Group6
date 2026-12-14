@@ -7,7 +7,9 @@ into m/s, and streams `speed,uncertainty` at 200 lines a second over 115200 baud
 Demo 17 Dec 2026, report 21 Dec 16:00. The brief, as requirements: [`docs/brief.md`](docs/brief.md). The design and
 its numbers: [`docs/algorithms.md`](docs/algorithms.md).
 
-**New here? Read [Where everything is](#where-everything-is), then [A tunnel session](#a-tunnel-session).** The
+**New here? Open [`guide/index.html`](guide/index.html) in a browser first**: a step-by-step walkthrough with screenshots,
+from switching the Pi on to recording the final run. Then read [Where everything is](#where-everything-is) and
+[A tunnel session](#a-tunnel-session). The
 tracker is one file, [`pi/track_ball.py`](pi/track_ball.py), its calibration is one file,
 [`pi/calibration.json`](pi/calibration.json), and a tunnel session runs from one page on the Pi:
 `python3 session.py` ([the session console](#the-session-console-pisessionpy)).
@@ -33,6 +35,7 @@ In this repo (`cw2/`):
 | `docs/lens-calibration.md` | The week 7 lens calibration: how to redo it and what to accept |
 | `prototype/README.md` | The physical rig: what the software needs from it, and the as-built numbers |
 | `evidence/` | Photos and videos for the report |
+| `guide/` | The walkthrough for a new teammate (`index.html`, open it from disk) and the script that remakes its screenshots |
 
 On the Pi (user `comp0219`):
 
