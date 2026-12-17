@@ -1,0 +1,33 @@
+SESSION 2026-12-17 11:50:47  state STOPPING (demo)
+READY
+  [warn] Calibration: K 9.0, ARM_MM 114.0, MM_PER_PX not measured (ball width) — CHANGED since the last commit: commit it from the laptop with the --set line (report)
+  [ok  ] Camera: imx477 (HQ camera) found
+  [warn] VDAS: not found on USB: needed for calibration runs (not for Stream only)
+  [ok  ] Serial: /dev/ttyAMA0 at 115200 baud
+  [ok  ] Disk: 18.1 GB free in /home/comp0219/track_ball_runs
+  [ok  ] Clock: 2026-12-17 11:50:46
+  [warn] Reference: none saved (press S in Camera view once the camera is fixed)
+  [ok  ] Clipboard: wl-copy
+CALIBRATION calibration.json (updated 2026-12-17 09:27; CHANGED since the last commit: commit it from the laptop with the --set line (report))
+  K 9.0  ARM_MM 114.0  MM_PER_PX None  BETA 0.42  CD_FROM_RE True  CAL_REL 0.05  LOWER [11, 108, 59]  UPPER [31, 255, 255]  EXPOSURE_US 8000  GAIN 16.0  CORR None
+  note: demo: ball-width scale
+RUN 20261217_114326 demo  438 s  frames frames_20261217_114329.csv  vdas None  zero None Pa  rest [603.5, 771.5]  ball 142.63 px
+  live: tunnel -  camera 1.97 ± 0.10  fps 121.0  lost 0 %  edge 0 %
+  score (as sent): run - | last 30 s -
+  tracker using: track_ball K=9.0 ARM_MM=114.0 BETA=0.42 CD_REF=0.47 CD_RE=1 BALL_MM=40.0 mm_per_px=0.28045 MM_PER_PX_SET=0 rest_x=603.5 rest_y=771.5 ball_px=142.63 fps=120 exposure_us=8000 gain=16.0 TAG=0 TAG_MM=40.0 curve:off
+LAST RUN 20261217_114326 (demo): frames_20261217_114329.csv None video None  manifest session_20261217_114326.json  files immutable (chattr +i) and read-only
+  tracker said:  1.97 ± 0.10 m/s  shift   6.8 mm  size +0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off |  1.97 ± 0.10 m/s  shift   6.8 mm  size +0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off | Saved /home/comp0219/track_ball_runs/frames_20261217_114329.csv (read-only)
+RUNS (logger score, 2-10 m/s; 'now' = with the calibration in the file)
+  id               dur   n    MSE sent  MSE now  bias now  edge%  fit K   fit MSE* vdas   (*edge frames left out)
+  20261217_114320      1     0         -        -         -      -       -        -  -
+  20261217_114242      8     0         -        -         -      -       -        -  -
+  20261217_103101    420     0         -        -         -      -       -        -  -
+  20261217_095916    329     0         -        -         -      -       -        -  -
+  20261217_092943     57     0         -        -         -      -       -        -  -
+  20261217_092905     17     0         -        -         -      -       -        -  -
+  20261216_170237    549     0         -        -         -      -       -        -  -
+  20261216_163024    516     0         -        -         -      -       -        -  -
+  20261216_144932    122     0         -        -         -      -       -        -  -
+  20261216_142709   1135     0         -        -         -      -       -        -  -
+  20261215_153656     30     0         -        -         -      -       -        -  -
+  20261215_145405     56     0         -        -         -      -       -        -  -
