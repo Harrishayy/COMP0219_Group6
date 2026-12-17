@@ -1,0 +1,63 @@
+$ /usr/bin/python3 -u /home/comp0219/COMP0219_Group6/cw2/pi/track_ball.py --calibration /home/comp0219/COMP0219_Group6/cw2/pi/calibration.json --live --preview /tmp/track_ball_preview.jpg
+Calibration calibration.json (2026-12-11 12:42): K 9.11, ARM_MM 114, scale from the ball's width (MM_PER_PX not measured), BETA 0.42, curve off, colour (12, 100, 132)-(24, 255, 255), exposure 8000 us, gain 16, tag on
+  note: Tag on (console)
+[0:00:49.484727581] [1699] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:330 [0mlibcamera v0.5.2+99-bfd68f78
+[0:00:49.491699630] [1711] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:720 [0mlibpisp version v1.2.1 981977ff21f3 29-04-2025 (14:13:50)
+[0:00:49.494718978] [1711] [1;32m INFO [1;37mIPAProxy [1;34mipa_proxy.cpp:180 [0mUsing tuning file /usr/share/libcamera/ipa/rpi/pisp/imx477.json
+[0:00:49.501558754] [1711] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:220 [0mAdding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a' for pipeline handler rpi/pisp
+[0:00:49.501574813] [1711] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1179 [0mRegistered camera /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a to CFE device /dev/media3 and ISP device /dev/media1 using PiSP variant BCM2712_D0
+[0:00:49.504593126] [1699] [1;32m INFO [1;37mCamera [1;34mcamera.cpp:1215 [0mconfiguring streams: (0) 1332x990-RGB888/Rec709/Rec709/None/Full (1) 1332x990-BGGR_PISP_COMP1/RAW
+[0:00:49.504677907] [1711] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1483 [0mSensor: /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a - Selected sensor format: 1332x990-SBGGR10_1X10/RAW - Selected CFE format: 1332x990-PC1B/RAW
+Streaming speed,uncertainty to /dev/ttyAMA0 at 200 lines a second (Wind Tunnel Logger 1.1.0+).
+Tag on: the ball is measured against the AprilTag on the rig.
+Measuring the rest position: keep the fan off.
+measuring rest  size +0.0 %  sd 0.00 m/s |  44 frames/s, skipped 9, 3.58 ms each, ball in 100 % | tag NOT FOUND (not followed)
+Rest position: (828.2, 690.5) px. The ball is 137.62 px across, 574 mm from the camera; its edge is 2.33 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.291 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 0.3 mm while the rest was measured.
+ 0.20 ± 0.09 m/s  shift   0.1 mm  size -0.2 %  sd 0.16 m/s | 118 frames/s, skipped 2, 3.55 ms each, ball in 100 % | tag NOT FOUND (not followed)
+ 0.13 ± 0.07 m/s  shift   0.0 mm  size -0.2 %  sd 0.08 m/s | 119 frames/s, skipped 1, 1.23 ms each, ball in 100 % | tag found, waiting for the zero
+ 0.49 ± 0.10 m/s  shift   0.4 mm  size +0.2 %  sd 0.17 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag following, moved 2.3 px (-2.2, -0.5), 0.3163 mm/px
+ 0.55 ± 0.06 m/s  shift   0.6 mm  size -0.1 %  sd 0.07 m/s | 116 frames/s, skipped 4, 1.44 ms each, ball in 100 % | tag following, moved 1.7 px (-1.6, -0.7), 0.3153 mm/px
+ 0.48 ± 0.08 m/s  shift   0.4 mm  size -0.2 %  sd 0.06 m/s | 111 frames/s, skipped 11, 2.02 ms each, ball in 100 % | tag following, moved 0.9 px (-0.8, -0.5), 0.3167 mm/px
+ 0.64 ± 0.07 m/s  shift   0.7 mm  size -0.3 %  sd 0.08 m/s | 119 frames/s, skipped 1, 1.59 ms each, ball in 100 % | tag following, moved 0.3 px (+0.2, -0.2), 0.3168 mm/px
+ 0.76 ± 0.10 m/s  shift   1.0 mm  size -0.4 %  sd 0.09 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag following, moved 1.1 px (-1.1, -0.1), 0.3146 mm/px
+ 0.67 ± 0.05 m/s  shift   0.8 mm  size +0.1 %  sd 0.10 m/s | 120 frames/s, skipped 0, 1.42 ms each, ball in 100 % | tag following, moved 1.9 px (-1.7, -0.9), 0.3148 mm/px
+ 0.50 ± 0.06 m/s  shift   0.5 mm  size -0.4 %  sd 0.05 m/s | 119 frames/s, skipped 2, 1.43 ms each, ball in 100 % | tag following, moved 1.6 px (-1.4, -0.9), 0.3147 mm/px
+ 0.64 ± 0.10 m/s  shift   0.7 mm  size +0.0 %  sd 0.08 m/s | 119 frames/s, skipped 1, 1.52 ms each, ball in 100 % | tag following, moved 1.9 px (-1.5, -1.1), 0.3157 mm/px
+ 0.59 ± 0.07 m/s  shift   0.6 mm  size -0.1 %  sd 0.06 m/s | 119 frames/s, skipped 2, 1.41 ms each, ball in 100 % | tag following, moved 1.9 px (-1.5, -1.1), 0.3146 mm/px
+ 0.59 ± 0.20 m/s  shift   0.6 mm  size -0.2 %  sd 0.17 m/s | 119 frames/s, skipped 0, 1.40 ms each, ball in 100 % | tag following, moved 2.0 px (-1.8, -1.0), 0.3150 mm/px
+ 0.56 ± 0.05 m/s  shift   0.6 mm  size -0.4 %  sd 0.06 m/s | 120 frames/s, skipped 1, 1.41 ms each, ball in 100 % | tag following, moved 1.7 px (-1.4, -1.0), 0.3159 mm/px
+ 0.67 ± 0.09 m/s  shift   0.8 mm  size -0.2 %  sd 0.11 m/s | 120 frames/s, skipped 0, 1.57 ms each, ball in 100 % | tag following, moved 1.4 px (-1.2, -0.7), 0.3180 mm/px
+ 0.27 ± 0.20 m/s  shift   0.1 mm  size -0.0 %  sd 0.22 m/s | 119 frames/s, skipped 1, 1.60 ms each, ball in 100 % | tag following, moved 2.0 px (-1.4, -1.4), 0.3139 mm/px
+ 0.47 ± 0.13 m/s  shift   0.4 mm  size -0.4 %  sd 0.13 m/s | 111 frames/s, skipped 9, 1.84 ms each, ball in 100 % | tag following, moved 1.8 px (-1.5, -1.1), 0.3154 mm/px
+ 0.41 ± 0.11 m/s  shift   0.3 mm  size -0.1 %  sd 0.12 m/s | 113 frames/s, skipped 8, 1.79 ms each, ball in 100 % | tag following, moved 1.9 px (-1.7, -0.9), 0.3155 mm/px
+ 0.28 ± 0.09 m/s  shift   0.2 mm  size -0.3 %  sd 0.15 m/s | 119 frames/s, skipped 2, 1.49 ms each, ball in 100 % | tag following, moved 3.1 px (-2.7, -1.6), 0.3144 mm/px
+ 0.59 ± 0.08 m/s  shift   0.6 mm  size -0.0 %  sd 0.09 m/s | 112 frames/s, skipped 8, 1.82 ms each, ball in 100 % | tag following, moved 2.5 px (-2.2, -1.3), 0.3153 mm/px
+ 0.67 ± 0.05 m/s  shift   0.8 mm  size -0.6 %  sd 0.04 m/s | 116 frames/s, skipped 5, 1.76 ms each, ball in 100 % | tag following, moved 2.6 px (-2.2, -1.5), 0.3147 mm/px
+ 0.45 ± 0.07 m/s  shift   0.4 mm  size +0.0 %  sd 0.07 m/s | 119 frames/s, skipped 0, 1.56 ms each, ball in 100 % | tag following, moved 3.1 px (-2.6, -1.6), 0.3151 mm/px
+ 0.18 ± 0.05 m/s  shift   0.1 mm  size +0.1 %  sd 0.08 m/s | 118 frames/s, skipped 2, 1.49 ms each, ball in 100 % | tag following, moved 3.0 px (-2.6, -1.4), 0.3152 mm/px
+ 0.53 ± 0.07 m/s  shift   0.5 mm  size -0.3 %  sd 0.14 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag following, moved 0.8 px (-0.1, -0.8), 0.3149 mm/px
+ 0.67 ± 0.05 m/s  shift   0.8 mm  size -0.5 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag following, moved 1.0 px (+0.2, -1.0), 0.3163 mm/px
+ 0.55 ± 0.10 m/s  shift   0.6 mm  size -0.2 %  sd 0.10 m/s | 120 frames/s, skipped 0, 1.29 ms each, ball in 100 % | tag following, moved 1.3 px (-0.7, -1.1), 0.3174 mm/px
+ 0.61 ± 0.10 m/s  shift   0.7 mm  size -0.1 %  sd 0.09 m/s | 119 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag following, moved 1.9 px (-1.3, -1.4), 0.3154 mm/px
+ 0.55 ± 0.09 m/s  shift   0.5 mm  size -0.3 %  sd 0.06 m/s | 121 frames/s, skipped 0, 1.27 ms each, ball in 100 % | tag following, moved 2.1 px (-1.8, -1.2), 0.3155 mm/px
+ 0.63 ± 0.05 m/s  shift   0.7 mm  size -0.2 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag following, moved 2.2 px (-1.7, -1.5), 0.3150 mm/px
+ 0.49 ± 0.05 m/s  shift   0.4 mm  size -0.1 %  sd 0.05 m/s | 119 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag following, moved 1.9 px (-1.7, -1.0), 0.3147 mm/px
+ 0.63 ± 0.07 m/s  shift   0.7 mm  size -0.0 %  sd 0.07 m/s | 119 frames/s, skipped 2, 1.50 ms each, ball in 100 % | tag following, moved 2.2 px (-1.7, -1.4), 0.3150 mm/px
+ 0.76 ± 0.05 m/s  shift   1.0 mm  size -0.1 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.57 ms each, ball in 100 % | tag following, moved 2.3 px (-1.8, -1.4), 0.3148 mm/px
+ 0.37 ± 0.14 m/s  shift   0.3 mm  size -0.3 %  sd 0.16 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag following, moved 2.2 px (-1.8, -1.2), 0.3158 mm/px
+ 0.63 ± 0.05 m/s  shift   0.7 mm  size -0.1 %  sd 0.09 m/s | 120 frames/s, skipped 0, 1.51 ms each, ball in 100 % | tag following, moved 2.0 px (-1.7, -1.1), 0.3166 mm/px
+ 0.62 ± 0.11 m/s  shift   0.7 mm  size -0.0 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag following, moved 2.3 px (-1.8, -1.4), 0.3139 mm/px
+ 0.42 ± 0.06 m/s  shift   0.3 mm  size -0.2 %  sd 0.08 m/s | 119 frames/s, skipped 1, 1.33 ms each, ball in 100 % | tag following, moved 2.3 px (-1.7, -1.6), 0.3163 mm/px
+ 0.73 ± 0.07 m/s  shift   0.9 mm  size -0.2 %  sd 0.15 m/s | 119 frames/s, skipped 1, 1.45 ms each, ball in 100 % | tag following, moved 2.5 px (-1.8, -1.6), 0.3142 mm/px
+ 0.67 ± 0.04 m/s  shift   0.8 mm  size +0.1 %  sd 0.05 m/s | 122 frames/s, skipped 0, 1.45 ms each, ball in 100 % | tag following, moved 2.3 px (-1.9, -1.3), 0.3181 mm/px
+ 0.67 ± 0.09 m/s  shift   0.8 mm  size -0.0 %  sd 0.10 m/s | 119 frames/s, skipped 1, 1.54 ms each, ball in 100 % | tag following, moved 2.3 px (-1.6, -1.7), 0.3167 mm/px
+ 0.64 ± 0.06 m/s  shift   0.7 mm  size +0.0 %  sd 0.06 m/s | 119 frames/s, skipped 0, 1.60 ms each, ball in 100 % | tag following, moved 2.3 px (-1.8, -1.4), 0.3155 mm/px
+ 0.71 ± 0.05 m/s  shift   0.9 mm  size +0.1 %  sd 0.04 m/s | 120 frames/s, skipped 1, 1.75 ms each, ball in 100 % | tag following, moved 2.3 px (-1.6, -1.6), 0.3154 mm/px
+ 0.67 ± 0.05 m/s  shift   0.8 mm  size -0.2 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.60 ms each, ball in 100 % | tag following, moved 2.5 px (-1.9, -1.6), 0.3138 mm/px
+ 0.46 ± 0.07 m/s  shift   0.4 mm  size +0.1 %  sd 0.06 m/s | 118 frames/s, skipped 2, 1.48 ms each, ball in 100 % | tag following, moved 2.6 px (-2.1, -1.5), 0.3158 mm/px
+ 0.68 ± 0.08 m/s  shift   0.8 mm  size -0.3 %  sd 0.11 m/s | 119 frames/s, skipped 1, 1.58 ms each, ball in 100 % | tag following, moved 2.4 px (-1.8, -1.6), 0.3163 mm/px
+ 0.55 ± 0.05 m/s  shift   0.6 mm  size -0.2 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.53 ms each, ball in 100 % | tag following, moved 2.5 px (-2.1, -1.3), 0.3154 mm/px
+ 0.51 ± 0.05 m/s  shift   0.5 mm  size -0.2 %  sd 0.10 m/s | 120 frames/s, skipped 0, 1.49 ms each, ball in 100 % | tag following, moved 2.8 px (-2.1, -1.8), 0.3157 mm/px
