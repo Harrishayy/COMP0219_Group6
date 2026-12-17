@@ -1,0 +1,479 @@
+$ /usr/bin/python3 -u /home/comp0219/COMP0219_Group6/cw2/pi/track_ball.py --calibration /home/comp0219/COMP0219_Group6/cw2/pi/calibration.json --record --no-video --preview /tmp/track_ball_preview.jpg
+Calibration calibration.json (2026-12-17 09:27): K 9, ARM_MM 114, scale from the ball's width (MM_PER_PX not measured), BETA 0.42, curve off, colour (11, 108, 59)-(31, 255, 255), exposure 8000 us, gain 16, tag off
+  note: demo: ball-width scale
+[0:01:49.430913794] [2500] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:330 [0mlibcamera v0.5.2+99-bfd68f78
+[0:01:49.437718481] [2511] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:720 [0mlibpisp version v1.2.1 981977ff21f3 29-04-2025 (14:13:50)
+[0:01:49.440621845] [2511] [1;32m INFO [1;37mIPAProxy [1;34mipa_proxy.cpp:180 [0mUsing tuning file /usr/share/libcamera/ipa/rpi/pisp/imx477.json
+[0:01:49.447366032] [2511] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:220 [0mAdding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a' for pipeline handler rpi/pisp
+[0:01:49.447382884] [2511] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1179 [0mRegistered camera /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a to CFE device /dev/media1 and ISP device /dev/media0 using PiSP variant BCM2712_D0
+[0:01:49.450315488] [2500] [1;32m INFO [1;37mCamera [1;34mcamera.cpp:1215 [0mconfiguring streams: (0) 1332x990-RGB888/Rec709/Rec709/None/Full (1) 1332x990-BGGR_PISP_COMP1/RAW
+[0:01:49.450399247] [2511] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1483 [0mSensor: /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a - Selected sensor format: 1332x990-SBGGR10_1X10/RAW - Selected CFE format: 1332x990-PC1B/RAW
+Streaming speed,uncertainty to /dev/ttyAMA0 at 200 lines a second (Wind Tunnel Logger 1.1.0+).
+Measuring the rest position: keep the fan off.
+measuring rest  size +0.0 %  sd 0.00 m/s |  52 frames/s, skipped 0, 3.90 ms each, ball in 100 % | tag off
+Rest position: (600.7, 772.1) px. The ball is 143.38 px across, 551 mm from the camera; its edge is 0.48 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.279 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 0.2 mm while the rest was measured.
+Recording every frame to /home/comp0219/track_ball_runs/frames_20261217_114329.csv
+ 0.25 ± 0.07 m/s  shift   0.1 mm  size +0.2 %  sd 0.10 m/s | 119 frames/s, skipped 1, 3.78 ms each, ball in 100 % | tag off
+ 0.26 ± 0.10 m/s  shift   0.1 mm  size -0.4 %  sd 0.10 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.43 ± 0.11 m/s  shift   0.4 mm  size -0.3 %  sd 0.11 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.61 ± 0.06 m/s  shift   0.7 mm  size -0.1 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 0.43 ± 0.08 m/s  shift   0.4 mm  size -0.2 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.48 ± 0.05 m/s  shift   0.4 mm  size -0.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.53 ± 0.04 m/s  shift   0.5 mm  size +0.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 0.48 ± 0.04 m/s  shift   0.4 mm  size -0.7 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.29 ms each, ball in 100 % | tag off
+ 0.53 ± 0.04 m/s  shift   0.5 mm  size -0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.52 ± 0.04 m/s  shift   0.5 mm  size -0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.47 ± 0.04 m/s  shift   0.4 mm  size -0.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 0.47 ± 0.06 m/s  shift   0.4 mm  size -0.2 %  sd 0.10 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.38 ± 0.05 m/s  shift   0.3 mm  size +0.1 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.46 ± 0.08 m/s  shift   0.4 mm  size -0.3 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.43 ms each, ball in 100 % | tag off
+ 0.41 ± 0.08 m/s  shift   0.3 mm  size -0.3 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.43 ± 0.05 m/s  shift   0.4 mm  size -0.7 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.30 ± 0.04 m/s  shift   0.2 mm  size -0.2 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.33 ± 0.05 m/s  shift   0.2 mm  size -0.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 0.36 ± 0.05 m/s  shift   0.3 mm  size -0.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 0.34 ± 0.05 m/s  shift   0.2 mm  size -0.5 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.42 ± 0.04 m/s  shift   0.3 mm  size -0.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.29 ± 0.06 m/s  shift   0.2 mm  size -0.0 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.54 ± 0.03 m/s  shift   0.5 mm  size -0.4 %  sd 0.09 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.53 ± 0.03 m/s  shift   0.5 mm  size -0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.53 ± 0.04 m/s  shift   0.5 mm  size -0.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 % | tag off
+ 0.40 ± 0.10 m/s  shift   0.3 mm  size -0.2 %  sd 0.10 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.30 ± 0.06 m/s  shift   0.2 mm  size -0.4 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+Zero: measuring the rest position again (1 s): keep the fan off and the ball still.
+measuring rest  size -0.4 %  sd 0.15 m/s | 118 frames/s, skipped 2, 1.76 ms each, ball in 100 % | tag off
+Rest position: (601.0, 771.6) px. The ball is 142.84 px across, 553 mm from the camera; its edge is 0.73 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.280 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 0.2 mm while the rest was measured.
+ 0.15 ± 0.05 m/s  shift   0.1 mm  size -0.1 %  sd 0.10 m/s | 116 frames/s, skipped 4, 3.97 ms each, ball in 100 % | tag off
+Zero: measuring the rest position again (1 s): keep the fan off and the ball still.
+measuring rest  size -0.1 %  sd 0.09 m/s | 112 frames/s, skipped 7, 5.04 ms each, ball in 100 % | tag off
+Rest position: (600.8, 771.5) px. The ball is 142.59 px across, 554 mm from the camera; its edge is 0.49 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.281 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 0.2 mm while the rest was measured.
+ 0.13 ± 0.06 m/s  shift   0.0 mm  size -0.1 %  sd 0.09 m/s | 120 frames/s, skipped 2, 1.58 ms each, ball in 100 % | tag off
+ 0.18 ± 0.05 m/s  shift   0.1 mm  size -0.2 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.10 ± 0.06 m/s  shift   0.0 mm  size -0.2 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.22 ± 0.06 m/s  shift   0.1 mm  size +0.4 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 0.21 ± 0.05 m/s  shift   0.1 mm  size +0.1 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 0.47 ± 0.05 m/s  shift   0.4 mm  size +0.0 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.42 ± 0.04 m/s  shift   0.3 mm  size +0.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 0.43 ± 0.04 m/s  shift   0.4 mm  size +0.0 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.42 ± 0.04 m/s  shift   0.3 mm  size -0.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.50 ± 0.06 m/s  shift   0.5 mm  size +0.2 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 0.45 ± 0.04 m/s  shift   0.4 mm  size +0.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.49 ± 0.04 m/s  shift   0.5 mm  size -0.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.46 ± 0.03 m/s  shift   0.4 mm  size -0.4 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+Zero: measuring the rest position again (1 s): keep the fan off and the ball still.
+measuring rest  size -0.0 %  sd 0.21 m/s | 119 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+Rest position: (602.2, 771.7) px. The ball is 142.62 px across, 554 mm from the camera; its edge is 0.73 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.280 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 0.2 mm while the rest was measured.
+ 0.12 ± 0.05 m/s  shift   0.0 mm  size -0.1 %  sd 0.08 m/s | 119 frames/s, skipped 2, 4.02 ms each, ball in 100 % | tag off
+ 0.20 ± 0.05 m/s  shift   0.1 mm  size -0.4 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.26 ± 0.05 m/s  shift   0.1 mm  size +0.3 %  sd 0.06 m/s | 119 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 0.24 ± 0.03 m/s  shift   0.1 mm  size +0.1 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.61 ms each, ball in 100 % | tag off
+ 0.27 ± 0.04 m/s  shift   0.2 mm  size +0.2 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.62 ms each, ball in 100 % | tag off
+ 0.21 ± 0.05 m/s  shift   0.1 mm  size -0.3 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 0.17 ± 0.05 m/s  shift   0.1 mm  size +0.0 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 0.04 ± 0.05 m/s  shift   0.0 mm  size -0.0 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.13 ± 0.06 m/s  shift   0.0 mm  size +0.2 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.20 ± 0.05 m/s  shift   0.1 mm  size +0.0 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.15 ± 0.05 m/s  shift   0.1 mm  size -0.2 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 0.26 ± 0.05 m/s  shift   0.1 mm  size -0.3 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.40 ms each, ball in 100 % | tag off
+ 0.52 ± 0.14 m/s  shift   0.5 mm  size -0.3 %  sd 0.20 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 0.33 ± 0.06 m/s  shift   0.2 mm  size +0.2 %  sd 0.11 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 0.39 ± 0.05 m/s  shift   0.3 mm  size +0.3 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.59 ms each, ball in 100 % | tag off
+ 0.41 ± 0.04 m/s  shift   0.3 mm  size +0.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.11 ms each, ball in 100 % | tag off
+ 0.43 ± 0.04 m/s  shift   0.4 mm  size -0.0 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 0.42 ± 0.04 m/s  shift   0.3 mm  size +0.1 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.11 ms each, ball in 100 % | tag off
+ 0.19 ± 0.08 m/s  shift   0.1 mm  size -0.1 %  sd 0.10 m/s | 120 frames/s, skipped 0, 1.11 ms each, ball in 100 % | tag off
+ 0.52 ± 0.09 m/s  shift   0.5 mm  size +0.8 %  sd 0.12 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 0.54 ± 0.05 m/s  shift   0.5 mm  size +0.4 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 0.52 ± 0.04 m/s  shift   0.5 mm  size +0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 0.55 ± 0.04 m/s  shift   0.6 mm  size -0.1 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.52 ± 0.04 m/s  shift   0.5 mm  size +0.5 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.47 ± 0.04 m/s  shift   0.4 mm  size +0.6 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 0.56 ± 0.04 m/s  shift   0.6 mm  size +0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.26 ± 0.07 m/s  shift   0.1 mm  size +0.9 %  sd 0.15 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.33 ± 0.08 m/s  shift   0.2 mm  size +0.1 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.29 ms each, ball in 100 % | tag off
+ 0.34 ± 0.06 m/s  shift   0.2 mm  size +0.4 %  sd 0.11 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 0.44 ± 0.05 m/s  shift   0.4 mm  size +0.1 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 0.46 ± 0.05 m/s  shift   0.4 mm  size +0.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.47 ± 0.04 m/s  shift   0.4 mm  size +0.0 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.43 ± 0.03 m/s  shift   0.4 mm  size +0.7 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.36 ± 0.03 m/s  shift   0.3 mm  size +0.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 0.43 ± 0.03 m/s  shift   0.4 mm  size +0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.44 ± 0.03 m/s  shift   0.4 mm  size +0.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 0.45 ± 0.03 m/s  shift   0.4 mm  size +0.4 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.37 ± 0.03 m/s  shift   0.3 mm  size +0.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.35 ± 0.07 m/s  shift   0.2 mm  size +0.7 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+Zero: measuring the rest position again (1 s): keep the fan off and the ball still.
+measuring rest  size +0.7 %  sd 0.15 m/s | 118 frames/s, skipped 2, 1.35 ms each, ball in 100 % | tag off
+Rest position: (601.4, 771.9) px. The ball is 143.34 px across, 551 mm from the camera; its edge is 1.2 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.279 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 0.2 mm while the rest was measured.
+ 0.22 ± 0.06 m/s  shift   0.1 mm  size -0.1 %  sd 0.09 m/s | 120 frames/s, skipped 0, 3.84 ms each, ball in 100 % | tag off
+ 0.19 ± 0.05 m/s  shift   0.1 mm  size -0.1 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 % | tag off
+ 0.06 ± 0.05 m/s  shift   0.0 mm  size -0.1 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 0.16 ± 0.05 m/s  shift   0.1 mm  size +0.0 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.17 ± 0.05 m/s  shift   0.1 mm  size -0.1 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.16 ± 0.04 m/s  shift   0.1 mm  size -0.1 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.29 ms each, ball in 100 % | tag off
+ 0.12 ± 0.04 m/s  shift   0.0 mm  size -0.1 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.18 ± 0.05 m/s  shift   0.1 mm  size -0.3 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 0.16 ± 0.05 m/s  shift   0.1 mm  size -0.2 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.63 ms each, ball in 100 % | tag off
+ 0.29 ± 0.05 m/s  shift   0.2 mm  size +0.2 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.42 ms each, ball in 100 % | tag off
+ 3.53 ± 0.50 m/s  shift  22.3 mm  size +0.2 %  sd 1.18 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 8.07 ± 0.93 m/s  shift  88.4 mm  size -0.9 %  sd 1.19 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 9.17 ± 0.46 m/s  shift 100.5 mm  size -1.2 %  sd 0.27 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 9.30 ± 0.47 m/s  shift 101.8 mm  size -2.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 9.48 ± 0.48 m/s  shift 103.5 mm  size -1.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 9.55 ± 0.48 m/s  shift 104.1 mm  size -1.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 9.54 ± 0.48 m/s  shift 104.0 mm  size -0.9 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 9.54 ± 0.48 m/s  shift 104.1 mm  size -1.0 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 9.61 ± 0.48 m/s  shift 104.7 mm  size -0.9 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 9.59 ± 0.48 m/s  shift 104.5 mm  size -1.6 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 9.61 ± 0.48 m/s  shift 104.7 mm  size -1.1 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 9.63 ± 0.48 m/s  shift 104.9 mm  size -1.5 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 9.56 ± 0.48 m/s  shift 104.3 mm  size -1.1 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 % | tag off
+ 9.56 ± 0.48 m/s  shift 104.2 mm  size -1.2 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 % | tag off
+ 9.48 ± 0.48 m/s  shift 103.4 mm  size -1.3 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.29 ms each, ball in 100 % | tag off
+ 8.74 ± 0.44 m/s  shift  96.0 mm  size -0.8 %  sd 0.20 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 8.70 ± 0.44 m/s  shift  95.6 mm  size -1.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 8.68 ± 0.43 m/s  shift  95.3 mm  size -0.8 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 8.70 ± 0.44 m/s  shift  95.6 mm  size -1.8 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 8.67 ± 0.43 m/s  shift  95.3 mm  size -1.5 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 8.66 ± 0.43 m/s  shift  95.1 mm  size -1.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 8.66 ± 0.43 m/s  shift  95.2 mm  size -1.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.48 ms each, ball in 100 % | tag off
+ 8.63 ± 0.43 m/s  shift  94.9 mm  size -1.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 8.63 ± 0.43 m/s  shift  94.8 mm  size -1.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.28 ms each, ball in 100 % | tag off
+ 8.62 ± 0.43 m/s  shift  94.7 mm  size -1.1 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.64 ± 0.43 m/s  shift  95.0 mm  size -1.0 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.66 ± 0.43 m/s  shift  95.1 mm  size -0.9 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 8.63 ± 0.43 m/s  shift  94.9 mm  size -0.9 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 8.64 ± 0.43 m/s  shift  94.9 mm  size -0.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.43 ms each, ball in 100 % | tag off
+ 8.57 ± 0.43 m/s  shift  94.2 mm  size -1.0 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 8.04 ± 0.41 m/s  shift  88.0 mm  size -0.2 %  sd 0.14 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 7.85 ± 0.39 m/s  shift  85.6 mm  size -0.3 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 7.82 ± 0.39 m/s  shift  85.3 mm  size +0.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 7.83 ± 0.39 m/s  shift  85.4 mm  size +0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 7.79 ± 0.39 m/s  shift  84.8 mm  size -0.7 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 7.69 ± 0.39 m/s  shift  83.7 mm  size -1.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 7.75 ± 0.39 m/s  shift  84.5 mm  size -0.8 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 7.73 ± 0.39 m/s  shift  84.1 mm  size -0.6 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 7.70 ± 0.39 m/s  shift  83.8 mm  size -0.1 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 7.68 ± 0.39 m/s  shift  83.5 mm  size -0.2 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 7.68 ± 0.39 m/s  shift  83.5 mm  size -0.2 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 7.65 ± 0.38 m/s  shift  83.0 mm  size -0.7 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 7.63 ± 0.38 m/s  shift  82.8 mm  size -0.2 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 7.60 ± 0.38 m/s  shift  82.4 mm  size -0.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 7.63 ± 0.38 m/s  shift  82.8 mm  size -0.4 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.41 ± 0.43 m/s  shift  92.3 mm  size -0.4 %  sd 0.28 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 8.55 ± 0.43 m/s  shift  93.9 mm  size -0.8 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 8.56 ± 0.43 m/s  shift  94.1 mm  size -1.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 8.63 ± 0.43 m/s  shift  94.8 mm  size -1.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 8.61 ± 0.43 m/s  shift  94.6 mm  size -1.2 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 8.58 ± 0.43 m/s  shift  94.2 mm  size -1.1 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 8.59 ± 0.43 m/s  shift  94.4 mm  size -1.2 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 8.58 ± 0.43 m/s  shift  94.3 mm  size -0.8 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.21 ms each, ball in 100 % | tag off
+ 8.60 ± 0.43 m/s  shift  94.5 mm  size -0.8 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 8.60 ± 0.43 m/s  shift  94.5 mm  size -0.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 8.61 ± 0.43 m/s  shift  94.6 mm  size -0.2 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.58 ± 0.43 m/s  shift  94.3 mm  size -0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 8.65 ± 0.43 m/s  shift  95.0 mm  size -0.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 8.63 ± 0.43 m/s  shift  94.8 mm  size -0.2 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 9.44 ± 0.56 m/s  shift 103.1 mm  size -0.7 %  sd 0.26 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 9.59 ± 0.48 m/s  shift 104.5 mm  size -0.8 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.20 ms each, ball in 100 % | tag off
+ 9.57 ± 0.48 m/s  shift 104.3 mm  size -1.0 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 9.64 ± 0.48 m/s  shift 105.0 mm  size -0.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.59 ms each, ball in 100 % | tag off
+ 9.64 ± 0.48 m/s  shift 104.9 mm  size -0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 9.66 ± 0.48 m/s  shift 105.1 mm  size -0.2 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.28 ms each, ball in 100 % | tag off
+ 9.65 ± 0.48 m/s  shift 105.0 mm  size -1.0 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 9.60 ± 0.48 m/s  shift 104.6 mm  size -1.1 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 9.62 ± 0.48 m/s  shift 104.7 mm  size -1.0 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 % | tag off
+ 9.66 ± 0.48 m/s  shift 105.1 mm  size -0.9 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 9.64 ± 0.48 m/s  shift 105.0 mm  size -0.9 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 9.62 ± 0.48 m/s  shift 104.8 mm  size -1.1 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 9.62 ± 0.48 m/s  shift 104.8 mm  size -0.7 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 9.64 ± 0.48 m/s  shift 105.0 mm  size -0.8 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 9.63 ± 0.48 m/s  shift 104.8 mm  size -0.6 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 9.06 ± 0.48 m/s  shift  99.4 mm  size -0.2 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 5.28 ± 0.78 m/s  shift  47.9 mm  size +0.5 %  sd 1.11 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 3.14 ± 0.32 m/s  shift  17.7 mm  size +0.7 %  sd 0.67 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 2.41 ± 0.13 m/s  shift  10.3 mm  size +0.4 %  sd 0.18 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 2.30 ± 0.12 m/s  shift   9.3 mm  size +0.5 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 2.24 ± 0.11 m/s  shift   8.9 mm  size +0.2 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 % | tag off
+ 2.22 ± 0.11 m/s  shift   8.7 mm  size +0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 2.20 ± 0.11 m/s  shift   8.5 mm  size +0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 2.22 ± 0.11 m/s  shift   8.7 mm  size +0.9 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 4.31 ± 0.56 m/s  shift  33.1 mm  size +0.9 %  sd 0.71 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 9.00 ± 1.13 m/s  shift  98.8 mm  size -0.2 %  sd 1.33 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 9.19 ± 0.46 m/s  shift 100.7 mm  size +0.0 %  sd 0.09 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 9.48 ± 0.47 m/s  shift 103.4 mm  size +0.3 %  sd 0.11 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 6.75 ± 0.57 m/s  shift  70.7 mm  size +0.4 %  sd 0.78 m/s | 120 frames/s, skipped 0, 1.21 ms each, ball in 100 % | tag off
+ 3.61 ± 0.48 m/s  shift  23.3 mm  size +0.6 %  sd 0.79 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 % | tag off
+ 2.45 ± 0.18 m/s  shift  10.6 mm  size +0.7 %  sd 0.40 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 2.32 ± 0.12 m/s  shift   9.5 mm  size +0.7 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 2.79 ± 0.18 m/s  shift  13.8 mm  size +0.6 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 6.17 ± 0.60 m/s  shift  61.8 mm  size +0.3 %  sd 0.92 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 9.02 ± 0.45 m/s  shift  99.0 mm  size -0.9 %  sd 0.96 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 9.27 ± 0.47 m/s  shift 101.4 mm  size -0.9 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 9.48 ± 0.48 m/s  shift 103.5 mm  size -0.7 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 8.82 ± 0.48 m/s  shift  96.9 mm  size -0.6 %  sd 0.14 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 5.17 ± 0.82 m/s  shift  46.1 mm  size +0.5 %  sd 1.16 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 3.31 ± 0.29 m/s  shift  19.6 mm  size +0.5 %  sd 0.66 m/s | 120 frames/s, skipped 0, 1.60 ms each, ball in 100 % | tag off
+ 2.33 ± 0.12 m/s  shift   9.6 mm  size +0.4 %  sd 0.33 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 2.17 ± 0.11 m/s  shift   8.3 mm  size +0.6 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 2.12 ± 0.11 m/s  shift   7.9 mm  size +0.2 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.42 ms each, ball in 100 % | tag off
+ 2.09 ± 0.10 m/s  shift   7.7 mm  size +0.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 2.09 ± 0.10 m/s  shift   7.7 mm  size +0.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 2.07 ± 0.10 m/s  shift   7.5 mm  size -0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 2.08 ± 0.10 m/s  shift   7.6 mm  size +0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 2.09 ± 0.10 m/s  shift   7.7 mm  size -0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 2.06 ± 0.10 m/s  shift   7.5 mm  size +0.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 2.06 ± 0.10 m/s  shift   7.4 mm  size +0.1 %  sd 0.00 m/s | 121 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 2.06 ± 0.10 m/s  shift   7.4 mm  size +0.3 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 2.05 ± 0.10 m/s  shift   7.4 mm  size +0.1 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 2.05 ± 0.10 m/s  shift   7.4 mm  size -0.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 2.06 ± 0.10 m/s  shift   7.4 mm  size +0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 2.06 ± 0.10 m/s  shift   7.5 mm  size +0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.60 ms each, ball in 100 % | tag off
+ 2.06 ± 0.10 m/s  shift   7.4 mm  size +0.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 2.06 ± 0.10 m/s  shift   7.4 mm  size -0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 2.05 ± 0.10 m/s  shift   7.4 mm  size +0.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 2.06 ± 0.10 m/s  shift   7.4 mm  size -0.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 % | tag off
+ 2.05 ± 0.10 m/s  shift   7.4 mm  size -0.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 2.05 ± 0.10 m/s  shift   7.4 mm  size -0.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 2.04 ± 0.10 m/s  shift   7.3 mm  size +0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 2.05 ± 0.10 m/s  shift   7.4 mm  size -0.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.47 ms each, ball in 100 % | tag off
+ 2.04 ± 0.10 m/s  shift   7.3 mm  size +0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.40 ms each, ball in 100 % | tag off
+ 2.00 ± 0.10 m/s  shift   7.0 mm  size +0.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.60 ms each, ball in 100 % | tag off
+ 2.00 ± 0.10 m/s  shift   7.0 mm  size +0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 2.02 ± 0.10 m/s  shift   7.1 mm  size -0.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 1.91 ± 0.10 m/s  shift   6.4 mm  size -0.2 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 1.99 ± 0.12 m/s  shift   7.0 mm  size -0.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 1.92 ± 0.10 m/s  shift   6.4 mm  size +0.2 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 1.92 ± 0.10 m/s  shift   6.5 mm  size +0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 1.93 ± 0.10 m/s  shift   6.5 mm  size +0.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 1.90 ± 0.10 m/s  shift   6.3 mm  size +0.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 1.97 ± 0.10 m/s  shift   6.8 mm  size -0.4 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 2.00 ± 0.10 m/s  shift   7.0 mm  size +0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 2.15 ± 0.11 m/s  shift   8.2 mm  size -0.2 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.20 ms each, ball in 100 % | tag off
+ 7.99 ± 1.74 m/s  shift  87.4 mm  size -2.6 %  sd 2.40 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in  92 % | tag off
+ 4.75 ± 1.23 m/s  shift  39.7 mm  size -0.5 %  sd 1.68 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 1.01 ± 0.93 m/s  shift   1.8 mm  size +0.1 %  sd 1.03 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 0.63 ± 0.10 m/s  shift   0.7 mm  size -0.1 %  sd 0.70 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.47 ± 0.06 m/s  shift   0.4 mm  size +0.0 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 0.53 ± 0.06 m/s  shift   0.5 mm  size +0.3 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.72 ± 0.04 m/s  shift   0.9 mm  size +0.7 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.63 ± 0.05 m/s  shift   0.7 mm  size +0.6 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.52 ± 0.04 m/s  shift   0.5 mm  size +0.6 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.46 ± 0.04 m/s  shift   0.4 mm  size +0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.52 ± 0.06 m/s  shift   0.5 mm  size +0.3 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 0.46 ± 0.03 m/s  shift   0.4 mm  size +0.2 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 0.55 ± 0.04 m/s  shift   0.6 mm  size +0.7 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 0.49 ± 0.04 m/s  shift   0.5 mm  size +0.6 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.62 ± 0.04 m/s  shift   0.7 mm  size +0.2 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 0.60 ± 0.04 m/s  shift   0.7 mm  size +0.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.55 ± 0.04 m/s  shift   0.6 mm  size +0.5 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.58 ± 0.04 m/s  shift   0.6 mm  size +0.4 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.62 ± 0.06 m/s  shift   0.7 mm  size +0.8 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 0.54 ± 0.05 m/s  shift   0.5 mm  size +0.4 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.60 ± 0.04 m/s  shift   0.7 mm  size +0.6 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.46 ± 0.13 m/s  shift   0.4 mm  size +0.1 %  sd 0.15 m/s | 121 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.56 ± 0.05 m/s  shift   0.6 mm  size +0.0 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 0.56 ± 0.05 m/s  shift   0.6 mm  size -0.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 0.57 ± 0.04 m/s  shift   0.6 mm  size -0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.52 ± 0.05 m/s  shift   0.5 mm  size -0.1 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.54 ± 0.04 m/s  shift   0.5 mm  size -0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+Zero: measuring the rest position again (1 s): keep the fan off and the ball still.
+measuring rest  size -0.4 %  sd 0.26 m/s | 117 frames/s, skipped 1, 3.74 ms each, ball in 100 % | tag off
+Rest position: (603.5, 771.5) px. The ball is 142.63 px across, 554 mm from the camera; its edge is 0.98 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.280 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 0.7 mm while the rest was measured.
+ 0.09 ± 0.09 m/s  shift   0.0 mm  size +0.1 %  sd 0.19 m/s | 120 frames/s, skipped 2, 1.46 ms each, ball in 100 % | tag off
+ 0.21 ± 0.08 m/s  shift   0.1 mm  size +0.4 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 0.27 ± 0.06 m/s  shift   0.2 mm  size +0.5 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.29 ms each, ball in 100 % | tag off
+ 0.17 ± 0.04 m/s  shift   0.1 mm  size +0.7 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.22 ± 0.05 m/s  shift   0.1 mm  size +0.9 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.27 ± 0.05 m/s  shift   0.2 mm  size +0.7 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.33 ± 0.04 m/s  shift   0.2 mm  size -0.1 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.26 ± 0.05 m/s  shift   0.1 mm  size +0.2 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.29 ms each, ball in 100 % | tag off
+ 0.24 ± 0.05 m/s  shift   0.1 mm  size +0.4 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.12 ± 0.06 m/s  shift   0.0 mm  size +0.4 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 0.37 ± 0.07 m/s  shift   0.3 mm  size +0.2 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 0.13 ± 0.07 m/s  shift   0.0 mm  size +1.0 %  sd 0.09 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 % | tag off
+ 0.15 ± 0.05 m/s  shift   0.1 mm  size +0.4 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 0.19 ± 0.04 m/s  shift   0.1 mm  size +0.5 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.24 ± 0.05 m/s  shift   0.1 mm  size +0.5 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.13 ± 0.05 m/s  shift   0.0 mm  size +0.3 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.18 ± 0.04 m/s  shift   0.1 mm  size +0.5 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 0.14 ± 0.05 m/s  shift   0.1 mm  size +0.6 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.28 ± 0.05 m/s  shift   0.2 mm  size +0.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.16 ± 0.06 m/s  shift   0.1 mm  size +0.6 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.24 ± 0.05 m/s  shift   0.1 mm  size +0.3 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 0.22 ± 0.05 m/s  shift   0.1 mm  size +0.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.16 ± 0.05 m/s  shift   0.1 mm  size +0.4 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.10 ± 0.05 m/s  shift   0.0 mm  size +0.7 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 % | tag off
+ 0.11 ± 0.05 m/s  shift   0.0 mm  size +0.6 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 0.19 ± 0.04 m/s  shift   0.1 mm  size +0.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 0.17 ± 0.05 m/s  shift   0.1 mm  size +0.9 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 0.14 ± 0.05 m/s  shift   0.0 mm  size +1.0 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.14 ± 0.04 m/s  shift   0.1 mm  size +0.8 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.17 ± 0.04 m/s  shift   0.1 mm  size +0.8 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 0.04 ± 0.04 m/s  shift   0.0 mm  size +1.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 0.12 ± 0.05 m/s  shift   0.0 mm  size +0.5 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 0.12 ± 0.05 m/s  shift   0.0 mm  size +0.2 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 0.09 ± 0.04 m/s  shift   0.0 mm  size +0.3 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 0.17 ± 0.05 m/s  shift   0.1 mm  size +0.6 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 0.17 ± 0.05 m/s  shift   0.1 mm  size +1.0 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.15 ± 0.05 m/s  shift   0.1 mm  size +0.9 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.14 ± 0.04 m/s  shift   0.0 mm  size +1.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 0.14 ± 0.05 m/s  shift   0.0 mm  size +0.9 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 0.19 ± 0.05 m/s  shift   0.1 mm  size +0.5 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.24 ± 0.05 m/s  shift   0.1 mm  size +0.3 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.25 ± 0.04 m/s  shift   0.1 mm  size +0.8 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.24 ± 0.04 m/s  shift   0.1 mm  size +0.3 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 0.16 ± 0.04 m/s  shift   0.1 mm  size +0.5 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 % | tag off
+ 0.18 ± 0.05 m/s  shift   0.1 mm  size -0.2 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.42 ms each, ball in 100 % | tag off
+ 0.16 ± 0.04 m/s  shift   0.1 mm  size +0.6 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 0.13 ± 0.04 m/s  shift   0.0 mm  size +0.6 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 % | tag off
+ 0.20 ± 0.04 m/s  shift   0.1 mm  size +0.2 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 0.22 ± 0.04 m/s  shift   0.1 mm  size +0.6 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.21 ± 0.04 m/s  shift   0.1 mm  size +0.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.23 ± 0.04 m/s  shift   0.1 mm  size +0.5 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 0.28 ± 0.05 m/s  shift   0.2 mm  size +0.5 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.20 ± 0.04 m/s  shift   0.1 mm  size +0.4 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.22 ± 0.04 m/s  shift   0.1 mm  size +0.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 0.12 ± 0.04 m/s  shift   0.0 mm  size +0.6 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 0.17 ± 0.06 m/s  shift   0.1 mm  size +0.3 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 0.20 ± 0.05 m/s  shift   0.1 mm  size +0.4 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 0.19 ± 0.04 m/s  shift   0.1 mm  size -0.0 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 0.16 ± 0.06 m/s  shift   0.1 mm  size -0.3 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 0.82 ± 0.19 m/s  shift   1.2 mm  size -0.1 %  sd 0.17 m/s | 120 frames/s, skipped 0, 1.62 ms each, ball in 100 % | tag off
+ 4.14 ± 0.37 m/s  shift  30.6 mm  size +1.0 %  sd 1.01 m/s | 120 frames/s, skipped 0, 1.40 ms each, ball in 100 % | tag off
+ 8.38 ± 0.94 m/s  shift  92.0 mm  size -0.8 %  sd 1.21 m/s | 120 frames/s, skipped 0, 1.40 ms each, ball in 100 % | tag off
+ 8.69 ± 0.43 m/s  shift  95.5 mm  size -0.8 %  sd 0.11 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 8.84 ± 0.44 m/s  shift  97.1 mm  size -1.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 9.00 ± 0.45 m/s  shift  98.8 mm  size -0.6 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 9.06 ± 0.45 m/s  shift  99.4 mm  size -0.7 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 9.06 ± 0.45 m/s  shift  99.4 mm  size -0.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 9.10 ± 0.45 m/s  shift  99.7 mm  size -0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.48 ms each, ball in 100 % | tag off
+ 9.12 ± 0.46 m/s  shift 100.0 mm  size -0.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.44 ms each, ball in 100 % | tag off
+ 9.16 ± 0.46 m/s  shift 100.4 mm  size -0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 9.16 ± 0.46 m/s  shift 100.4 mm  size -0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 9.20 ± 0.46 m/s  shift 100.8 mm  size -0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 9.21 ± 0.46 m/s  shift 100.9 mm  size -0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.22 ms each, ball in 100 % | tag off
+ 9.21 ± 0.46 m/s  shift 100.9 mm  size -1.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 % | tag off
+ 9.21 ± 0.46 m/s  shift 100.9 mm  size -0.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 9.22 ± 0.46 m/s  shift 101.0 mm  size -0.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.92 ± 0.45 m/s  shift  97.9 mm  size -0.3 %  sd 0.10 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.78 ± 0.44 m/s  shift  96.5 mm  size -0.2 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 8.73 ± 0.44 m/s  shift  96.0 mm  size -0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 8.70 ± 0.44 m/s  shift  95.6 mm  size -0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 8.64 ± 0.43 m/s  shift  95.0 mm  size -0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 8.62 ± 0.43 m/s  shift  94.8 mm  size -0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.11 ms each, ball in 100 % | tag off
+ 8.63 ± 0.43 m/s  shift  94.8 mm  size -0.4 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 8.62 ± 0.43 m/s  shift  94.7 mm  size -0.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 8.61 ± 0.43 m/s  shift  94.6 mm  size -0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.63 ± 0.43 m/s  shift  94.9 mm  size -0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 8.62 ± 0.43 m/s  shift  94.7 mm  size -0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 8.60 ± 0.43 m/s  shift  94.5 mm  size -0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 8.60 ± 0.43 m/s  shift  94.5 mm  size -0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 8.60 ± 0.43 m/s  shift  94.5 mm  size -0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 8.59 ± 0.43 m/s  shift  94.4 mm  size -0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 8.00 ± 0.43 m/s  shift  87.6 mm  size -0.1 %  sd 0.24 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 7.90 ± 0.40 m/s  shift  86.3 mm  size -0.1 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 7.84 ± 0.39 m/s  shift  85.5 mm  size +0.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 7.81 ± 0.39 m/s  shift  85.2 mm  size +0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 7.76 ± 0.39 m/s  shift  84.6 mm  size +0.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 7.77 ± 0.39 m/s  shift  84.6 mm  size +0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 % | tag off
+ 7.77 ± 0.39 m/s  shift  84.7 mm  size -0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 7.76 ± 0.39 m/s  shift  84.6 mm  size +0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 7.75 ± 0.39 m/s  shift  84.4 mm  size +0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 7.73 ± 0.39 m/s  shift  84.1 mm  size +0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 7.74 ± 0.39 m/s  shift  84.2 mm  size +0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 7.72 ± 0.39 m/s  shift  84.0 mm  size +0.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 7.70 ± 0.39 m/s  shift  83.8 mm  size +0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 7.68 ± 0.38 m/s  shift  83.5 mm  size -0.8 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 7.71 ± 0.39 m/s  shift  83.9 mm  size -0.8 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 8.26 ± 0.41 m/s  shift  90.7 mm  size +0.4 %  sd 0.21 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 8.45 ± 0.42 m/s  shift  92.8 mm  size -0.7 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 8.45 ± 0.42 m/s  shift  92.9 mm  size -0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.47 ± 0.42 m/s  shift  93.1 mm  size -1.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 8.45 ± 0.42 m/s  shift  92.9 mm  size -0.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.29 ms each, ball in 100 % | tag off
+ 8.46 ± 0.42 m/s  shift  92.9 mm  size -1.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 8.49 ± 0.42 m/s  shift  93.3 mm  size -1.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 8.48 ± 0.42 m/s  shift  93.2 mm  size -0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 8.50 ± 0.43 m/s  shift  93.5 mm  size -0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 8.50 ± 0.42 m/s  shift  93.3 mm  size -1.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 8.51 ± 0.43 m/s  shift  93.5 mm  size -0.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 % | tag off
+ 8.50 ± 0.42 m/s  shift  93.3 mm  size -0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 8.49 ± 0.42 m/s  shift  93.3 mm  size -0.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.24 ms each, ball in 100 % | tag off
+ 8.50 ± 0.42 m/s  shift  93.4 mm  size -0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 8.51 ± 0.43 m/s  shift  93.5 mm  size -0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 9.14 ± 0.46 m/s  shift 100.2 mm  size -0.4 %  sd 0.24 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 9.35 ± 0.47 m/s  shift 102.2 mm  size -0.4 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 % | tag off
+ 9.42 ± 0.47 m/s  shift 102.9 mm  size -0.6 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 9.43 ± 0.47 m/s  shift 103.0 mm  size -0.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 9.45 ± 0.47 m/s  shift 103.2 mm  size -0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 9.46 ± 0.47 m/s  shift 103.3 mm  size -0.8 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 9.46 ± 0.47 m/s  shift 103.3 mm  size -0.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 9.43 ± 0.47 m/s  shift 103.0 mm  size -0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 9.48 ± 0.47 m/s  shift 103.4 mm  size -1.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 9.46 ± 0.47 m/s  shift 103.3 mm  size -0.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 9.49 ± 0.47 m/s  shift 103.6 mm  size -0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 % | tag off
+ 9.49 ± 0.47 m/s  shift 103.6 mm  size -1.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 % | tag off
+ 9.51 ± 0.48 m/s  shift 103.8 mm  size -0.9 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.58 ms each, ball in 100 % | tag off
+ 9.46 ± 0.47 m/s  shift 103.3 mm  size -0.9 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.27 ms each, ball in 100 % | tag off
+ 9.48 ± 0.47 m/s  shift 103.5 mm  size -0.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 9.11 ± 0.47 m/s  shift  99.9 mm  size -0.9 %  sd 0.12 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.12 ± 0.47 m/s  shift  88.9 mm  size -0.6 %  sd 0.24 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 4.83 ± 0.32 m/s  shift  40.9 mm  size +1.3 %  sd 1.09 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 2.61 ± 0.33 m/s  shift  12.0 mm  size +0.8 %  sd 0.60 m/s | 120 frames/s, skipped 0, 1.60 ms each, ball in 100 % | tag off
+ 2.33 ± 0.12 m/s  shift   9.6 mm  size +0.9 %  sd 0.09 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 2.25 ± 0.11 m/s  shift   8.9 mm  size +0.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 2.21 ± 0.11 m/s  shift   8.6 mm  size +0.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 2.19 ± 0.11 m/s  shift   8.5 mm  size +0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 2.21 ± 0.11 m/s  shift   8.6 mm  size +0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 4.41 ± 0.64 m/s  shift  34.6 mm  size +1.1 %  sd 0.75 m/s | 120 frames/s, skipped 0, 1.23 ms each, ball in 100 % | tag off
+ 8.49 ± 0.99 m/s  shift  93.3 mm  size -1.2 %  sd 1.26 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 % | tag off
+ 9.06 ± 0.46 m/s  shift  99.4 mm  size -0.6 %  sd 0.17 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 9.33 ± 0.47 m/s  shift 102.0 mm  size -0.9 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 8.22 ± 0.53 m/s  shift  90.1 mm  size -0.2 %  sd 0.27 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 5.00 ± 0.45 m/s  shift  43.5 mm  size +0.7 %  sd 1.16 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 % | tag off
+ 2.83 ± 0.28 m/s  shift  14.3 mm  size +1.0 %  sd 0.61 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 % | tag off
+ 2.28 ± 0.12 m/s  shift   9.2 mm  size +0.6 %  sd 0.14 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 % | tag off
+ 2.53 ± 0.15 m/s  shift  11.3 mm  size +0.9 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 5.73 ± 0.52 m/s  shift  55.0 mm  size +0.0 %  sd 0.97 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 8.91 ± 0.49 m/s  shift  97.9 mm  size -0.4 %  sd 1.12 m/s | 120 frames/s, skipped 0, 1.20 ms each, ball in 100 % | tag off
+ 9.26 ± 0.46 m/s  shift 101.4 mm  size -0.7 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 9.46 ± 0.47 m/s  shift 103.3 mm  size -0.4 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 9.60 ± 0.48 m/s  shift 104.5 mm  size -0.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.22 ms each, ball in 100 % | tag off
+11.69 ± 0.59 m/s  shift 120.2 mm  size -0.3 %  sd 0.81 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 7.87 ± 0.64 m/s  shift  85.9 mm  size +0.1 %  sd 1.30 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 % | tag off
+ 4.60 ± 0.32 m/s  shift  37.3 mm  size +1.3 %  sd 1.14 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 2.49 ± 0.29 m/s  shift  11.0 mm  size +0.9 %  sd 0.52 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 % | tag off
+ 2.15 ± 0.11 m/s  shift   8.2 mm  size +0.8 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 % | tag off
+ 2.05 ± 0.10 m/s  shift   7.4 mm  size +0.9 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 % | tag off
+ 2.02 ± 0.10 m/s  shift   7.2 mm  size +0.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 2.02 ± 0.10 m/s  shift   7.2 mm  size +0.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 2.00 ± 0.10 m/s  shift   7.0 mm  size +1.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 2.00 ± 0.10 m/s  shift   7.0 mm  size +0.9 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 % | tag off
+ 1.97 ± 0.10 m/s  shift   6.8 mm  size +0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 1.98 ± 0.10 m/s  shift   6.8 mm  size +0.8 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.42 ms each, ball in 100 % | tag off
+ 1.98 ± 0.10 m/s  shift   6.9 mm  size +1.1 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.37 ms each, ball in 100 % | tag off
+ 1.98 ± 0.10 m/s  shift   6.8 mm  size +0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.12 ms each, ball in 100 % | tag off
+ 1.98 ± 0.10 m/s  shift   6.8 mm  size +0.8 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 % | tag off
+ 2.01 ± 0.10 m/s  shift   7.1 mm  size +0.3 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 % | tag off
+ 1.99 ± 0.10 m/s  shift   6.9 mm  size +0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+ 1.97 ± 0.10 m/s  shift   6.8 mm  size +0.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 % | tag off
+ 1.97 ± 0.10 m/s  shift   6.8 mm  size +0.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 % | tag off
+Saved /home/comp0219/track_ball_runs/frames_20261217_114329.csv (read-only)

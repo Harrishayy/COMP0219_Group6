@@ -1,0 +1,118 @@
+{
+ "id": "20261211_114940",
+ "mode": "setup",
+ "started": 1796989780.890412,
+ "frames": null,
+ "vdas": null,
+ "calibration_at_start": {
+  "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+  "updated": "2026-12-10 10:59",
+  "note": "Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)",
+  "K": 9.11,
+  "ARM_MM": 114.0,
+  "MM_PER_PX": null,
+  "BETA": 0.42,
+  "CD_FROM_RE": true,
+  "CAL_REL": 0.05,
+  "LOWER": [
+   8,
+   130,
+   80
+  ],
+  "UPPER": [
+   24,
+   255,
+   255
+  ],
+  "EXPOSURE_US": 8000,
+  "GAIN": 16.0
+ },
+ "logs": {
+  "tracker": "/home/comp0219/track_ball_runs/session_20261211_114940_tracker.log",
+  "vdas": "/home/comp0219/track_ball_runs/session_20261211_114940_vdas.log"
+ },
+ "setup_check": "",
+ "recording_from": 1796989781.1052933,
+ "rest": [
+  739.5,
+  738.5
+ ],
+ "ball_px": 133.67,
+ "zero_state": {
+  "state": "moved",
+  "text": "the ball moved 5.2 mm while it was zeroed: with the fan off and the ball still, press Zero again"
+ },
+ "picked": "lower=12,100,132 upper=32,255,255",
+ "stopped": 1796989825.2796984,
+ "tracker_tail": [
+  " 0.63 \u00b1 0.05 m/s  shift   0.7 mm  size +15.4 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.52 ms each, ball in 100 %",
+  " 0.73 \u00b1 0.06 m/s  shift   0.9 mm  size +16.9 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.52 ms each, ball in 100 %",
+  " 0.82 \u00b1 0.06 m/s  shift   1.2 mm  size +17.1 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.54 ms each, ball in 100 %",
+  " 0.79 \u00b1 0.05 m/s  shift   1.1 mm  size +17.4 %  sd 0.05 m/s | 119 frames/s, skipped 0, 1.51 ms each, ball in 100 %",
+  " 0.69 \u00b1 0.05 m/s  shift   0.8 mm  size +17.0 %  sd 0.04 m/s | 121 frames/s, skipped 1, 1.56 ms each, ball in 100 %",
+  " 0.72 \u00b1 0.05 m/s  shift   0.9 mm  size +17.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.52 ms each, ball in 100 %",
+  " 0.69 \u00b1 0.04 m/s  shift   0.8 mm  size +16.7 %  sd 0.03 m/s | 119 frames/s, skipped 0, 1.54 ms each, ball in 100 %",
+  " 0.66 \u00b1 0.05 m/s  shift   0.8 mm  size +16.9 %  sd 0.03 m/s | 122 frames/s, skipped 0, 1.54 ms each, ball in 100 %",
+  " 0.67 \u00b1 0.04 m/s  shift   0.8 mm  size +17.2 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.56 ms each, ball in 100 %",
+  " 0.76 \u00b1 0.05 m/s  shift   1.0 mm  size +17.4 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.53 ms each, ball in 100 %",
+  " 0.75 \u00b1 0.06 m/s  shift   1.0 mm  size +16.2 %  sd 0.04 m/s | 119 frames/s, skipped 1, 1.63 ms each, ball in 100 %",
+  " 0.62 \u00b1 0.05 m/s  shift   0.7 mm  size +15.2 %  sd 0.04 m/s | 119 frames/s, skipped 0, 1.75 ms each, ball in 100 %"
+ ],
+ "vdas_tail": [],
+ "result": null,
+ "calibration_changes": [
+  {
+   "time": 1796989824.5134342,
+   "why": "pick",
+   "set": "lower=12,100,132 upper=32,255,255 note=\"ball colour picked in the page and confirmed\"",
+   "before": {
+    "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+    "updated": "2026-12-10 10:59",
+    "note": "Orange ball since 10 Dec 2026: colour measured on the Pi (ball H 14-24, S 143-241, V 108-179). S>=130 drops a grey room; H<=24 drops the lab's yellow window and flag (H 24-28). K, ARM_MM, BETA still CAD values, not yet fitted in the tunnel. MM_PER_PX not measured yet, so the ball's width sets the scale (README: Calibration)",
+    "K": 9.11,
+    "ARM_MM": 114.0,
+    "MM_PER_PX": null,
+    "BETA": 0.42,
+    "CD_FROM_RE": true,
+    "CAL_REL": 0.05,
+    "LOWER": [
+     8,
+     130,
+     80
+    ],
+    "UPPER": [
+     24,
+     255,
+     255
+    ],
+    "EXPOSURE_US": 8000,
+    "GAIN": 16.0
+   },
+   "after": {
+    "about": "track_ball.py reads this at start. Change it with `python3 track_ball.py --set k=10.7 note=\"...\"` (or edit it), commit, push, and git pull on the Pi. Every frames file records the values its run used. README: Calibration.",
+    "updated": "2026-12-11 11:50",
+    "note": "ball colour picked in the page and confirmed",
+    "K": 9.11,
+    "ARM_MM": 114.0,
+    "MM_PER_PX": null,
+    "BETA": 0.42,
+    "CD_FROM_RE": true,
+    "CAL_REL": 0.05,
+    "LOWER": [
+     12,
+     100,
+     132
+    ],
+    "UPPER": [
+     32,
+     255,
+     255
+    ],
+    "EXPOSURE_US": 8000,
+    "GAIN": 16.0
+   },
+   "run": "20261211_114940"
+  }
+ ],
+ "locked": "immutable (chattr +i) and read-only"
+}
