@@ -39,6 +39,7 @@ def console(tmp_path):
 
 def test_a_run_from_start_to_report(console):
     s = console
+    k0 = s.calibration()["K"]
     assert s.ready()
     s.start("run")
     with pytest.raises(ValueError):
@@ -72,7 +73,7 @@ def test_a_run_from_start_to_report(console):
     s.set_calibration(res["fit"]["set"] + ' note="fit"', why="fit")
     assert s.calibration()["K"] == res["fit"]["K"]
     s.undo()
-    assert s.calibration()["K"] == 9.11 and s.calibration()["MM_PER_PX"] == 0.155
+    assert s.calibration()["K"] == k0 and s.calibration()["MM_PER_PX"] == 0.155
     s.undo()
     assert s.calibration()["MM_PER_PX"] is None
     with pytest.raises(ValueError):
@@ -92,7 +93,8 @@ def test_the_page_answers_and_a_bad_request_says_why(console):
         page = urllib.request.urlopen(url + "/").read().decode()
         assert "Start run" in page
         status = json.loads(urllib.request.urlopen(url + "/api/status").read())
-        assert status["state"] == "idle" and status["ready"] and status["calibration"]["K"] == 9.11
+        assert status["state"] == "idle" and status["ready"]
+        assert status["calibration"]["K"] == console.calibration()["K"]
         assert "READY" in urllib.request.urlopen(url + "/report.txt").read().decode()
         req = urllib.request.Request(url + "/api/stop", data=b"{}", method="POST")
         with pytest.raises(urllib.error.HTTPError) as e:
@@ -139,6 +141,7 @@ def test_a_fake_run_is_marked_and_never_reaches_the_real_runs_or_the_logger(cons
     s.start("stream")
     assert wait_for(lambda: s.state == "recording"), s.message
     frames = s.runs_dir / s.run["frames"].split("/")[-1]
+    assert wait_for(lambda: "# track_ball" in frames.read_text())          # the header is written a moment after the start
     first = frames.read_text().splitlines()
     assert first[0].startswith("# FAKE replay") and any("FAKE=1" in x for x in first if x.startswith("# track_ball"))
     s.stop()
@@ -223,8 +226,9 @@ def test_saved_calibrations_are_scored_used_and_never_replaced(console, tmp_path
     names = {p["id"]: p for p in s.presets()}
     assert "1-cad-k9-11" in names and names["4-k9-11-curve-10-dec"]["values"]["CORR"]
 
+    lower = s.calibration()["LOWER"]
     s.use_preset("2-fit-10-dec-k9-42")
-    assert s.calibration()["K"] == 9.42 and s.calibration()["LOWER"] == [8, 130, 80]   # the set-up is kept
+    assert s.calibration()["K"] == 9.42 and s.calibration()["LOWER"] == lower          # the set-up is kept
     assert [p["id"] for p in s.presets() if p["in_use"]] == ["2-fit-10-dec-k9-42"]
     s.use_preset("4-k9-11-curve-10-dec")
     assert s.calibration()["CORR"] == [0.99762, 0.01317, 0.00452]

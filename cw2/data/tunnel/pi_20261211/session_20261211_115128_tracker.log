@@ -1,0 +1,319 @@
+$ /usr/bin/python3 -u /home/comp0219/COMP0219_Group6/cw2/pi/track_ball.py --calibration /home/comp0219/COMP0219_Group6/cw2/pi/calibration.json --record --no-video --preview /tmp/track_ball_preview.jpg
+Calibration calibration.json (2026-12-11 11:51): K 9.11, ARM_MM 114, scale from the ball's width (MM_PER_PX not measured), BETA 0.42, curve off, colour (12, 100, 132)-(32, 255, 255), exposure 8000 us, gain 16
+  note: ball colour picked in the page and confirmed
+[0:04:44.545678742] [3429] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:330 [0mlibcamera v0.5.2+99-bfd68f78
+[0:04:44.553387164] [3441] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:720 [0mlibpisp version v1.2.1 981977ff21f3 29-04-2025 (14:13:50)
+[0:04:44.557476637] [3441] [1;32m INFO [1;37mIPAProxy [1;34mipa_proxy.cpp:180 [0mUsing tuning file /usr/share/libcamera/ipa/rpi/pisp/imx477.json
+[0:04:44.565368062] [3441] [1;32m INFO [1;37mCamera [1;34mcamera_manager.cpp:220 [0mAdding camera '/base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a' for pipeline handler rpi/pisp
+[0:04:44.565388006] [3441] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1179 [0mRegistered camera /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a to CFE device /dev/media0 and ISP device /dev/media1 using PiSP variant BCM2712_D0
+[0:04:44.568413912] [3429] [1;32m INFO [1;37mCamera [1;34mcamera.cpp:1215 [0mconfiguring streams: (0) 1332x990-RGB888/Rec709/Rec709/None/Full (1) 1332x990-BGGR_PISP_COMP1/RAW
+[0:04:44.568507635] [3441] [1;32m INFO [1;37mRPI [1;34mpisp.cpp:1483 [0mSensor: /base/axi/pcie@1000120000/rp1/i2c@88000/imx477@1a - Selected sensor format: 1332x990-SBGGR10_1X10/RAW - Selected CFE format: 1332x990-PC1B/RAW
+Streaming speed,uncertainty to /dev/ttyAMA0 at 200 lines a second (Wind Tunnel Logger 1.1.0+).
+Measuring the rest position: keep the fan off.
+measuring rest  size +0.0 %  sd 0.00 m/s |  53 frames/s, skipped 1, 3.62 ms each, ball in 100 %
+Rest position: (756.3, 736.1) px. The ball is 137.77 px across, 573 mm from the camera; its edge is 9.17 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.290 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  NOT STILL: the ball moved 1.2 mm while the rest was measured, so the zero is off. With the fan off and the ball still, zero again (R, or Zero).
+Recording every frame to /home/comp0219/track_ball_runs/frames_20261211_115130.csv
+ 0.59 ± 0.16 m/s  shift   0.6 mm  size +1.6 %  sd 0.26 m/s | 120 frames/s, skipped 0, 3.53 ms each, ball in 100 %
+ 0.66 ± 0.16 m/s  shift   0.8 mm  size -3.0 %  sd 0.15 m/s | 120 frames/s, skipped 0, 1.37 ms each, ball in 100 %
+ 1.65 ± 0.15 m/s  shift   4.6 mm  size -15.2 %  sd 0.35 m/s | 120 frames/s, skipped 0, 1.22 ms each, ball in 100 %
+ 1.56 ± 0.16 m/s  shift   4.1 mm  size -14.7 %  sd 0.16 m/s | 121 frames/s, skipped 0, 1.15 ms each, ball in 100 %
+ 0.78 ± 0.21 m/s  shift   1.1 mm  size -3.4 %  sd 0.32 m/s | 120 frames/s, skipped 0, 1.01 ms each, ball in 100 %
+ 0.62 ± 0.11 m/s  shift   0.7 mm  size +3.4 %  sd 0.16 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 %
+ 1.05 ± 0.17 m/s  shift   1.9 mm  size +4.2 %  sd 0.16 m/s | 120 frames/s, skipped 0, 1.24 ms each, ball in 100 %
+ 1.10 ± 0.18 m/s  shift   2.1 mm  size +3.5 %  sd 0.18 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 %
+ 1.59 ± 0.09 m/s  shift   4.3 mm  size +16.0 %  sd 0.18 m/s | 120 frames/s, skipped 0, 1.44 ms each, ball in 100 %
+ 1.60 ± 0.08 m/s  shift   4.4 mm  size +16.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.28 ms each, ball in 100 %
+ 1.57 ± 0.08 m/s  shift   4.2 mm  size +17.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 %
+ 1.58 ± 0.08 m/s  shift   4.3 mm  size +17.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.51 ms each, ball in 100 %
+ 1.56 ± 0.08 m/s  shift   4.1 mm  size +15.9 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 %
+ 1.56 ± 0.08 m/s  shift   4.1 mm  size +14.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 1.61 ± 0.08 m/s  shift   4.4 mm  size +11.4 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.41 ms each, ball in 100 %
+ 1.57 ± 0.08 m/s  shift   4.2 mm  size +9.0 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.21 ms each, ball in 100 %
+ 1.66 ± 0.09 m/s  shift   4.7 mm  size +6.7 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 %
+ 1.66 ± 0.09 m/s  shift   4.7 mm  size +3.6 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.16 ms each, ball in 100 %
+Zero: measuring the rest position again (1 s): keep the fan off and the ball still.
+measuring rest  size +4.3 %  sd 0.70 m/s | 119 frames/s, skipped 0, 3.99 ms each, ball in 100 %
+Rest position: (739.9, 738.3) px. The ball is 143.11 px across, 552 mm from the camera; its edge is 32.69 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.280 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 1.0 mm while the rest was measured.
+ 0.43 ± 0.19 m/s  shift   0.4 mm  size -4.0 %  sd 0.28 m/s | 121 frames/s, skipped 1, 1.50 ms each, ball in 100 %
+ 0.35 ± 0.11 m/s  shift   0.2 mm  size -3.2 %  sd 0.12 m/s | 120 frames/s, skipped 0, 1.14 ms each, ball in 100 %
+ 0.67 ± 0.13 m/s  shift   0.8 mm  size -5.4 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.21 ms each, ball in 100 %
+ 0.81 ± 0.13 m/s  shift   1.1 mm  size -8.3 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.24 ms each, ball in 100 %
+ 0.72 ± 0.14 m/s  shift   0.9 mm  size -9.6 %  sd 0.14 m/s | 120 frames/s, skipped 0, 1.20 ms each, ball in 100 %
+ 0.73 ± 0.14 m/s  shift   0.9 mm  size -6.1 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.49 ms each, ball in 100 %
+ 0.64 ± 0.14 m/s  shift   0.7 mm  size -10.7 %  sd 0.14 m/s | 120 frames/s, skipped 0, 1.40 ms each, ball in 100 %
+ 0.48 ± 0.15 m/s  shift   0.4 mm  size -8.1 %  sd 0.13 m/s | 119 frames/s, skipped 0, 1.04 ms each, ball in 100 %
+ 0.76 ± 0.13 m/s  shift   1.0 mm  size -8.8 %  sd 0.12 m/s | 121 frames/s, skipped 0, 1.24 ms each, ball in 100 %
+ 0.60 ± 0.12 m/s  shift   0.7 mm  size -8.7 %  sd 0.12 m/s | 120 frames/s, skipped 0, 1.25 ms each, ball in 100 %
+ 0.74 ± 0.11 m/s  shift   1.0 mm  size -8.9 %  sd 0.11 m/s | 120 frames/s, skipped 0, 1.25 ms each, ball in 100 %
+ 0.49 ± 0.14 m/s  shift   0.4 mm  size -7.6 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.33 ms each, ball in 100 %
+ 0.69 ± 0.14 m/s  shift   0.9 mm  size -7.3 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.31 ms each, ball in 100 %
+ 0.21 ± 0.15 m/s  shift   0.1 mm  size -3.7 %  sd 0.14 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 %
+ 0.54 ± 0.12 m/s  shift   0.5 mm  size -2.7 %  sd 0.12 m/s | 120 frames/s, skipped 0, 1.42 ms each, ball in 100 %
+Zero: measuring the rest position again (1 s): keep the fan off and the ball still.
+measuring rest  size -1.0 %  sd 0.23 m/s | 118 frames/s, skipped 3, 3.02 ms each, ball in 100 %
+Rest position: (739.4, 738.6) px. The ball is 141.7 px across, 557 mm from the camera; its edge is 34.68 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.282 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 0.7 mm while the rest was measured.
+ 0.25 ± 0.09 m/s  shift   0.1 mm  size +2.1 %  sd 0.17 m/s | 117 frames/s, skipped 3, 3.88 ms each, ball in 100 %
+ 0.34 ± 0.11 m/s  shift   0.2 mm  size +3.2 %  sd 0.11 m/s | 119 frames/s, skipped 0, 1.46 ms each, ball in 100 %
+ 0.43 ± 0.07 m/s  shift   0.3 mm  size +4.0 %  sd 0.08 m/s | 121 frames/s, skipped 0, 1.51 ms each, ball in 100 %
+ 0.49 ± 0.07 m/s  shift   0.4 mm  size +5.5 %  sd 0.07 m/s | 121 frames/s, skipped 0, 1.58 ms each, ball in 100 %
+Zero: measuring the rest position again (1 s): keep the fan off and the ball still.
+measuring rest  size +5.3 %  sd 0.23 m/s | 116 frames/s, skipped 2, 4.46 ms each, ball in 100 %
+Rest position: (740.4, 737.9) px. The ball is 149.9 px across, 527 mm from the camera; its edge is 22.45 px wide (smaller = sharper).
+  No reference saved yet: once the camera is fixed and focused, press S in the --show window.
+  1 px = 0.267 mm (this run's ball width: approximate, measure MM_PER_PX with tap_test.py). Tracking.
+  Zeroed: the ball stayed within 0.4 mm while the rest was measured.
+ 0.27 ± 0.08 m/s  shift   0.2 mm  size +1.0 %  sd 0.16 m/s | 118 frames/s, skipped 4, 2.99 ms each, ball in 100 %
+ 0.21 ± 0.08 m/s  shift   0.1 mm  size +0.9 %  sd 0.07 m/s | 120 frames/s, skipped 0, 1.48 ms each, ball in 100 %
+ 0.33 ± 0.08 m/s  shift   0.2 mm  size +1.0 %  sd 0.08 m/s | 119 frames/s, skipped 1, 1.54 ms each, ball in 100 %
+ 0.30 ± 0.07 m/s  shift   0.2 mm  size +1.5 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 0.25 ± 0.09 m/s  shift   0.1 mm  size +1.3 %  sd 0.09 m/s | 121 frames/s, skipped 0, 1.57 ms each, ball in 100 %
+ 0.19 ± 0.09 m/s  shift   0.1 mm  size +1.1 %  sd 0.09 m/s | 119 frames/s, skipped 0, 1.49 ms each, ball in 100 %
+ 0.54 ± 0.10 m/s  shift   0.5 mm  size +0.9 %  sd 0.10 m/s | 121 frames/s, skipped 0, 1.54 ms each, ball in 100 %
+ 0.39 ± 0.05 m/s  shift   0.3 mm  size +0.7 %  sd 0.09 m/s | 120 frames/s, skipped 0, 1.50 ms each, ball in 100 %
+ 0.41 ± 0.07 m/s  shift   0.3 mm  size +1.5 %  sd 0.09 m/s | 121 frames/s, skipped 0, 1.51 ms each, ball in 100 %
+ 0.40 ± 0.06 m/s  shift   0.3 mm  size +1.7 %  sd 0.06 m/s | 119 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 0.45 ± 0.05 m/s  shift   0.4 mm  size +2.4 %  sd 0.04 m/s | 118 frames/s, skipped 1, 1.51 ms each, ball in 100 %
+ 0.45 ± 0.04 m/s  shift   0.4 mm  size +3.1 %  sd 0.03 m/s | 122 frames/s, skipped 0, 1.56 ms each, ball in 100 %
+ 0.46 ± 0.04 m/s  shift   0.4 mm  size +3.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.47 ms each, ball in 100 %
+ 0.86 ± 0.13 m/s  shift   1.3 mm  size +3.4 %  sd 0.13 m/s | 120 frames/s, skipped 0, 1.53 ms each, ball in 100 %
+ 2.79 ± 0.47 m/s  shift  13.5 mm  size +3.3 %  sd 0.61 m/s | 121 frames/s, skipped 0, 1.50 ms each, ball in 100 %
+ 4.13 ± 0.22 m/s  shift  29.8 mm  size +5.0 %  sd 0.46 m/s | 119 frames/s, skipped 0, 1.60 ms each, ball in 100 %
+ 4.16 ± 0.21 m/s  shift  30.2 mm  size +5.3 %  sd 0.01 m/s | 120 frames/s, skipped 1, 1.53 ms each, ball in 100 %
+ 4.16 ± 0.21 m/s  shift  30.2 mm  size +5.3 %  sd 0.00 m/s | 119 frames/s, skipped 1, 1.52 ms each, ball in 100 %
+ 4.16 ± 0.21 m/s  shift  30.2 mm  size +5.5 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.51 ms each, ball in 100 %
+ 4.18 ± 0.21 m/s  shift  30.4 mm  size +5.5 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.55 ms each, ball in 100 %
+ 4.19 ± 0.21 m/s  shift  30.5 mm  size +5.0 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.61 ms each, ball in 100 %
+ 4.20 ± 0.21 m/s  shift  30.7 mm  size +4.7 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.50 ms each, ball in 100 %
+ 4.21 ± 0.21 m/s  shift  30.9 mm  size +4.0 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.58 ms each, ball in 100 %
+ 4.18 ± 0.21 m/s  shift  30.5 mm  size +3.4 %  sd 0.01 m/s | 119 frames/s, skipped 1, 1.51 ms each, ball in 100 %
+ 4.20 ± 0.21 m/s  shift  30.8 mm  size +2.0 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.49 ms each, ball in 100 %
+ 4.20 ± 0.21 m/s  shift  30.7 mm  size +1.3 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.51 ms each, ball in 100 %
+ 4.21 ± 0.21 m/s  shift  30.9 mm  size +1.6 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.55 ms each, ball in 100 %
+ 4.21 ± 0.21 m/s  shift  30.9 mm  size +1.0 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 4.22 ± 0.21 m/s  shift  31.1 mm  size +0.4 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.54 ms each, ball in 100 %
+ 4.20 ± 0.21 m/s  shift  30.7 mm  size -0.1 %  sd 0.01 m/s | 118 frames/s, skipped 1, 1.56 ms each, ball in 100 %
+ 4.21 ± 0.21 m/s  shift  30.9 mm  size -1.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.47 ms each, ball in 100 %
+ 4.22 ± 0.21 m/s  shift  31.0 mm  size -2.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 4.20 ± 0.21 m/s  shift  30.8 mm  size -1.8 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.42 ms each, ball in 100 %
+ 4.22 ± 0.21 m/s  shift  31.0 mm  size -2.9 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 4.24 ± 0.21 m/s  shift  31.3 mm  size -3.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.44 ms each, ball in 100 %
+ 4.20 ± 0.21 m/s  shift  30.7 mm  size -2.2 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.42 ms each, ball in 100 %
+ 4.21 ± 0.21 m/s  shift  30.9 mm  size -2.0 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 4.23 ± 0.21 m/s  shift  31.2 mm  size -2.9 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.42 ms each, ball in 100 %
+ 4.21 ± 0.21 m/s  shift  30.9 mm  size -1.2 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 4.22 ± 0.21 m/s  shift  31.1 mm  size -0.0 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.41 ms each, ball in 100 %
+ 4.20 ± 0.21 m/s  shift  30.8 mm  size +1.4 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 4.19 ± 0.21 m/s  shift  30.6 mm  size +3.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 4.19 ± 0.21 m/s  shift  30.6 mm  size +4.8 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.53 ms each, ball in 100 %
+ 4.17 ± 0.21 m/s  shift  30.2 mm  size +5.8 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.51 ms each, ball in 100 %
+ 4.11 ± 0.21 m/s  shift  29.5 mm  size +6.3 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.51 ms each, ball in 100 %
+ 4.09 ± 0.20 m/s  shift  29.2 mm  size +6.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.55 ms each, ball in 100 %
+ 4.08 ± 0.20 m/s  shift  29.0 mm  size +7.0 %  sd 0.00 m/s | 121 frames/s, skipped 0, 1.56 ms each, ball in 100 %
+ 4.04 ± 0.20 m/s  shift  28.5 mm  size +7.0 %  sd 0.01 m/s | 118 frames/s, skipped 0, 1.58 ms each, ball in 100 %
+ 4.02 ± 0.20 m/s  shift  28.3 mm  size +6.8 %  sd 0.00 m/s | 121 frames/s, skipped 1, 1.53 ms each, ball in 100 %
+ 4.02 ± 0.20 m/s  shift  28.2 mm  size +6.0 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.56 ms each, ball in 100 %
+ 4.02 ± 0.20 m/s  shift  28.2 mm  size +5.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.53 ms each, ball in 100 %
+ 4.00 ± 0.20 m/s  shift  28.0 mm  size +4.4 %  sd 0.01 m/s | 119 frames/s, skipped 1, 1.58 ms each, ball in 100 %
+ 3.96 ± 0.20 m/s  shift  27.4 mm  size +2.9 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.53 ms each, ball in 100 %
+ 3.95 ± 0.20 m/s  shift  27.3 mm  size +1.4 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.50 ms each, ball in 100 %
+ 3.94 ± 0.20 m/s  shift  27.1 mm  size +0.5 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 3.91 ± 0.20 m/s  shift  26.6 mm  size -0.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 2.71 ± 0.39 m/s  shift  12.7 mm  size -4.7 %  sd 0.34 m/s | 121 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 2.82 ± 0.14 m/s  shift  13.8 mm  size -6.0 %  sd 0.03 m/s | 119 frames/s, skipped 0, 1.34 ms each, ball in 100 %
+ 2.83 ± 0.14 m/s  shift  13.9 mm  size -8.7 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.32 ms each, ball in 100 %
+ 2.83 ± 0.14 m/s  shift  13.9 mm  size -8.3 %  sd 0.03 m/s | 119 frames/s, skipped 0, 1.35 ms each, ball in 100 %
+ 2.83 ± 0.14 m/s  shift  13.9 mm  size -10.4 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.30 ms each, ball in 100 %
+ 2.80 ± 0.14 m/s  shift  13.6 mm  size -8.5 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.39 ms each, ball in 100 %
+ 2.81 ± 0.14 m/s  shift  13.7 mm  size -8.2 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 %
+ 2.79 ± 0.14 m/s  shift  13.5 mm  size -3.9 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.36 ms each, ball in 100 %
+ 2.78 ± 0.14 m/s  shift  13.4 mm  size -4.4 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.39 ms each, ball in 100 %
+ 2.83 ± 0.14 m/s  shift  13.9 mm  size -3.1 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 2.89 ± 0.15 m/s  shift  14.5 mm  size -0.4 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.44 ms each, ball in 100 %
+ 2.94 ± 0.15 m/s  shift  15.1 mm  size +2.2 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.44 ms each, ball in 100 %
+ 2.96 ± 0.15 m/s  shift  15.2 mm  size +2.9 %  sd 0.01 m/s | 119 frames/s, skipped 1, 1.51 ms each, ball in 100 %
+ 2.96 ± 0.15 m/s  shift  15.2 mm  size +4.0 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 3.00 ± 0.15 m/s  shift  15.7 mm  size +4.7 %  sd 0.01 m/s | 118 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 3.02 ± 0.15 m/s  shift  15.8 mm  size +6.0 %  sd 0.01 m/s | 122 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 3.14 ± 0.16 m/s  shift  17.2 mm  size +7.4 %  sd 0.04 m/s | 119 frames/s, skipped 0, 1.53 ms each, ball in 100 %
+ 4.52 ± 0.49 m/s  shift  35.3 mm  size +8.5 %  sd 0.59 m/s | 120 frames/s, skipped 0, 1.55 ms each, ball in 100 %
+ 4.50 ± 0.22 m/s  shift  35.0 mm  size +8.0 %  sd 0.00 m/s | 121 frames/s, skipped 0, 1.57 ms each, ball in 100 %
+ 4.48 ± 0.22 m/s  shift  34.7 mm  size +7.2 %  sd 0.00 m/s | 120 frames/s, skipped 0, 1.57 ms each, ball in 100 %
+ 4.47 ± 0.22 m/s  shift  34.6 mm  size +6.7 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.57 ms each, ball in 100 %
+ 4.45 ± 0.22 m/s  shift  34.4 mm  size +5.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 3.56 ± 0.32 m/s  shift  22.1 mm  size +6.3 %  sd 0.36 m/s | 121 frames/s, skipped 0, 1.60 ms each, ball in 100 %
+ 3.57 ± 0.18 m/s  shift  22.3 mm  size +6.9 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.59 ms each, ball in 100 %
+ 3.57 ± 0.18 m/s  shift  22.3 mm  size +6.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.56 ms each, ball in 100 %
+ 3.58 ± 0.18 m/s  shift  22.4 mm  size +5.2 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.57 ms each, ball in 100 %
+ 3.64 ± 0.18 m/s  shift  23.1 mm  size +2.8 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 3.81 ± 0.20 m/s  shift  25.4 mm  size -6.8 %  sd 0.07 m/s | 121 frames/s, skipped 0, 1.47 ms each, ball in 100 %
+ 3.89 ± 0.20 m/s  shift  26.4 mm  size -7.3 %  sd 0.04 m/s | 119 frames/s, skipped 0, 1.33 ms each, ball in 100 %
+ 3.99 ± 0.20 m/s  shift  27.8 mm  size -10.5 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.35 ms each, ball in 100 %
+ 3.98 ± 0.20 m/s  shift  27.6 mm  size -7.9 %  sd 0.04 m/s | 119 frames/s, skipped 0, 1.38 ms each, ball in 100 %
+ 4.02 ± 0.20 m/s  shift  28.2 mm  size -5.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 %
+ 4.05 ± 0.21 m/s  shift  28.6 mm  size -6.3 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.35 ms each, ball in 100 %
+ 4.18 ± 0.21 m/s  shift  30.4 mm  size -9.8 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 %
+ 4.27 ± 0.22 m/s  shift  31.8 mm  size -10.1 %  sd 0.04 m/s | 119 frames/s, skipped 0, 1.28 ms each, ball in 100 %
+ 4.45 ± 0.23 m/s  shift  34.3 mm  size -14.5 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.26 ms each, ball in 100 %
+ 4.41 ± 0.22 m/s  shift  33.8 mm  size -8.4 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.24 ms each, ball in 100 %
+ 4.41 ± 0.22 m/s  shift  33.7 mm  size -5.6 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 %
+ 4.36 ± 0.22 m/s  shift  33.1 mm  size -2.5 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.39 ms each, ball in 100 %
+ 4.39 ± 0.22 m/s  shift  33.4 mm  size -4.1 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 4.43 ± 0.22 m/s  shift  34.1 mm  size -4.2 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.48 ms each, ball in 100 %
+ 4.38 ± 0.22 m/s  shift  33.3 mm  size -1.2 %  sd 0.03 m/s | 119 frames/s, skipped 0, 1.47 ms each, ball in 100 %
+ 4.50 ± 0.23 m/s  shift  35.0 mm  size -3.1 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.41 ms each, ball in 100 %
+ 4.54 ± 0.23 m/s  shift  35.7 mm  size -4.0 %  sd 0.04 m/s | 119 frames/s, skipped 0, 1.40 ms each, ball in 100 %
+ 4.57 ± 0.23 m/s  shift  36.0 mm  size -4.1 %  sd 0.03 m/s | 119 frames/s, skipped 1, 1.42 ms each, ball in 100 %
+ 4.55 ± 0.23 m/s  shift  35.8 mm  size -3.7 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.39 ms each, ball in 100 %
+ 4.61 ± 0.23 m/s  shift  36.6 mm  size -5.8 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.35 ms each, ball in 100 %
+ 4.60 ± 0.23 m/s  shift  36.6 mm  size -4.9 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.37 ms each, ball in 100 %
+ 4.65 ± 0.23 m/s  shift  37.3 mm  size -8.2 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.34 ms each, ball in 100 %
+ 4.63 ± 0.23 m/s  shift  37.1 mm  size -5.9 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.36 ms each, ball in 100 %
+ 4.66 ± 0.23 m/s  shift  37.4 mm  size -8.2 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 %
+ 4.68 ± 0.23 m/s  shift  37.7 mm  size -8.9 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.32 ms each, ball in 100 %
+ 4.63 ± 0.23 m/s  shift  37.1 mm  size -7.0 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.34 ms each, ball in 100 %
+ 4.62 ± 0.23 m/s  shift  36.8 mm  size -6.2 %  sd 0.02 m/s | 118 frames/s, skipped 0, 1.36 ms each, ball in 100 %
+ 4.63 ± 0.23 m/s  shift  37.0 mm  size -6.2 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.34 ms each, ball in 100 %
+ 4.73 ± 0.24 m/s  shift  38.5 mm  size -13.6 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.22 ms each, ball in 100 %
+ 4.75 ± 0.24 m/s  shift  38.9 mm  size -15.0 %  sd 0.02 m/s | 119 frames/s, skipped 1, 1.22 ms each, ball in 100 %
+ 4.74 ± 0.24 m/s  shift  38.7 mm  size -15.7 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.19 ms each, ball in 100 %
+ 4.72 ± 0.24 m/s  shift  38.4 mm  size -15.6 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.22 ms each, ball in 100 %
+ 4.71 ± 0.24 m/s  shift  38.3 mm  size -17.1 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.21 ms each, ball in 100 %
+ 4.70 ± 0.24 m/s  shift  38.0 mm  size -17.0 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.17 ms each, ball in 100 %
+ 4.46 ± 0.22 m/s  shift  34.5 mm  size -17.1 %  sd 0.08 m/s | 120 frames/s, skipped 0, 1.21 ms each, ball in 100 %
+ 4.41 ± 0.22 m/s  shift  33.8 mm  size -16.0 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.18 ms each, ball in 100 %
+ 4.45 ± 0.22 m/s  shift  34.3 mm  size -18.4 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 %
+ 4.41 ± 0.22 m/s  shift  33.7 mm  size -19.0 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.17 ms each, ball in 100 %
+ 4.38 ± 0.22 m/s  shift  33.3 mm  size -17.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 %
+ 4.51 ± 0.23 m/s  shift  35.3 mm  size -12.9 %  sd 0.06 m/s | 120 frames/s, skipped 0, 1.21 ms each, ball in 100 %
+ 4.48 ± 0.23 m/s  shift  34.8 mm  size -13.0 %  sd 0.02 m/s | 118 frames/s, skipped 0, 1.29 ms each, ball in 100 %
+ 4.49 ± 0.23 m/s  shift  35.0 mm  size -12.4 %  sd 0.02 m/s | 121 frames/s, skipped 1, 1.34 ms each, ball in 100 %
+ 4.50 ± 0.23 m/s  shift  35.0 mm  size -11.3 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.25 ms each, ball in 100 %
+ 4.49 ± 0.23 m/s  shift  34.9 mm  size -11.9 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.28 ms each, ball in 100 %
+ 4.51 ± 0.23 m/s  shift  35.2 mm  size -11.8 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.32 ms each, ball in 100 %
+ 4.56 ± 0.23 m/s  shift  36.0 mm  size -13.7 %  sd 0.02 m/s | 119 frames/s, skipped 2, 1.37 ms each, ball in 100 %
+ 4.54 ± 0.23 m/s  shift  35.7 mm  size -12.3 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.28 ms each, ball in 100 %
+ 4.55 ± 0.23 m/s  shift  35.8 mm  size -13.5 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.26 ms each, ball in 100 %
+ 4.53 ± 0.23 m/s  shift  35.5 mm  size -13.2 %  sd 0.02 m/s | 122 frames/s, skipped 0, 1.26 ms each, ball in 100 %
+ 4.51 ± 0.23 m/s  shift  35.2 mm  size -11.1 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.33 ms each, ball in 100 %
+ 4.35 ± 0.22 m/s  shift  32.9 mm  size -13.4 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.25 ms each, ball in 100 %
+ 3.72 ± 0.19 m/s  shift  24.2 mm  size -15.7 %  sd 0.23 m/s | 121 frames/s, skipped 0, 1.24 ms each, ball in 100 %
+ 3.39 ± 0.17 m/s  shift  20.1 mm  size -16.0 %  sd 0.09 m/s | 119 frames/s, skipped 0, 1.24 ms each, ball in 100 %
+ 3.26 ± 0.17 m/s  shift  18.6 mm  size -18.1 %  sd 0.06 m/s | 121 frames/s, skipped 0, 1.19 ms each, ball in 100 %
+ 3.16 ± 0.16 m/s  shift  17.4 mm  size -18.4 %  sd 0.05 m/s | 119 frames/s, skipped 0, 1.17 ms each, ball in 100 %
+ 3.03 ± 0.16 m/s  shift  16.0 mm  size -17.5 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.22 ms each, ball in 100 %
+ 3.06 ± 0.16 m/s  shift  16.3 mm  size -18.9 %  sd 0.03 m/s | 119 frames/s, skipped 0, 1.22 ms each, ball in 100 %
+ 3.00 ± 0.15 m/s  shift  15.7 mm  size -19.2 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.15 ms each, ball in 100 %
+ 3.00 ± 0.15 m/s  shift  15.6 mm  size -19.9 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.16 ms each, ball in 100 %
+ 2.99 ± 0.15 m/s  shift  15.5 mm  size -20.8 %  sd 0.04 m/s | 119 frames/s, skipped 0, 1.16 ms each, ball in 100 %
+ 2.94 ± 0.15 m/s  shift  15.0 mm  size -21.1 %  sd 0.04 m/s | 119 frames/s, skipped 0, 1.14 ms each, ball in 100 %
+ 2.96 ± 0.15 m/s  shift  15.2 mm  size -19.9 %  sd 0.05 m/s | 122 frames/s, skipped 0, 1.16 ms each, ball in 100 %
+ 2.82 ± 0.15 m/s  shift  13.8 mm  size -16.6 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.23 ms each, ball in 100 %
+ 2.91 ± 0.15 m/s  shift  14.7 mm  size -18.8 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.19 ms each, ball in 100 %
+ 2.90 ± 0.15 m/s  shift  14.6 mm  size -18.8 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.17 ms each, ball in 100 %
+ 2.92 ± 0.15 m/s  shift  14.8 mm  size -19.5 %  sd 0.06 m/s | 119 frames/s, skipped 0, 1.22 ms each, ball in 100 %
+ 2.95 ± 0.15 m/s  shift  15.1 mm  size -22.8 %  sd 0.05 m/s | 121 frames/s, skipped 0, 1.18 ms each, ball in 100 %
+ 2.94 ± 0.15 m/s  shift  15.0 mm  size -22.1 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.13 ms each, ball in 100 %
+ 2.79 ± 0.15 m/s  shift  13.5 mm  size -16.8 %  sd 0.05 m/s | 121 frames/s, skipped 0, 1.16 ms each, ball in 100 %
+ 2.85 ± 0.15 m/s  shift  14.1 mm  size -20.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 %
+ 2.78 ± 0.15 m/s  shift  13.4 mm  size -18.0 %  sd 0.04 m/s | 120 frames/s, skipped 0, 1.18 ms each, ball in 100 %
+ 2.73 ± 0.14 m/s  shift  12.9 mm  size -15.1 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.22 ms each, ball in 100 %
+ 2.60 ± 0.14 m/s  shift  11.7 mm  size -10.7 %  sd 0.05 m/s | 119 frames/s, skipped 0, 1.24 ms each, ball in 100 %
+ 2.40 ± 0.13 m/s  shift   9.9 mm  size -3.8 %  sd 0.07 m/s | 121 frames/s, skipped 0, 1.33 ms each, ball in 100 %
+ 2.17 ± 0.13 m/s  shift   8.1 mm  size +1.8 %  sd 0.09 m/s | 120 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 2.03 ± 0.11 m/s  shift   7.1 mm  size +5.7 %  sd 0.05 m/s | 120 frames/s, skipped 0, 1.60 ms each, ball in 100 %
+ 2.02 ± 0.10 m/s  shift   7.0 mm  size +7.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.54 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.8 mm  size +6.9 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.54 ms each, ball in 100 %
+ 1.98 ± 0.10 m/s  shift   6.7 mm  size +6.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.56 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size +7.1 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.57 ms each, ball in 100 %
+ 2.02 ± 0.10 m/s  shift   7.0 mm  size +8.0 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.57 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size +7.8 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.65 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size +7.6 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.57 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.9 mm  size +7.7 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.53 ms each, ball in 100 %
+ 1.98 ± 0.10 m/s  shift   6.7 mm  size +6.8 %  sd 0.01 m/s | 119 frames/s, skipped 1, 1.58 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size +7.6 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.59 ms each, ball in 100 %
+ 2.02 ± 0.10 m/s  shift   7.0 mm  size +7.8 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.54 ms each, ball in 100 %
+ 1.98 ± 0.10 m/s  shift   6.7 mm  size +8.1 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.58 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.9 mm  size +8.4 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.61 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size +8.4 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.62 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size +8.5 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.59 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size +8.7 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.62 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.9 mm  size +8.8 %  sd 0.01 m/s | 119 frames/s, skipped 1, 1.59 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.9 mm  size +8.7 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.63 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.8 mm  size +8.7 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.58 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.8 mm  size +8.7 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.66 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size +8.5 %  sd 0.01 m/s | 120 frames/s, skipped 1, 1.60 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size +7.8 %  sd 0.00 m/s | 121 frames/s, skipped 0, 1.57 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size +6.6 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.56 ms each, ball in 100 %
+ 1.96 ± 0.10 m/s  shift   6.6 mm  size +5.8 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.53 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size +4.7 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.60 ms each, ball in 100 %
+ 1.95 ± 0.10 m/s  shift   6.5 mm  size +3.7 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.55 ms each, ball in 100 %
+ 1.98 ± 0.10 m/s  shift   6.7 mm  size +2.4 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.7 mm  size +1.3 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.48 ms each, ball in 100 %
+ 1.98 ± 0.10 m/s  shift   6.7 mm  size +0.6 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.50 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.7 mm  size -0.3 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.46 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size -0.4 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 1.98 ± 0.10 m/s  shift   6.7 mm  size +0.7 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.8 mm  size -0.1 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size +0.8 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.47 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size +0.8 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size +1.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.46 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size +1.0 %  sd 0.01 m/s | 118 frames/s, skipped 2, 1.59 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.7 mm  size +1.7 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.49 ms each, ball in 100 %
+ 1.98 ± 0.10 m/s  shift   6.7 mm  size +1.4 %  sd 0.01 m/s | 120 frames/s, skipped 1, 1.52 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.8 mm  size +1.3 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.45 ms each, ball in 100 %
+ 1.98 ± 0.10 m/s  shift   6.7 mm  size +1.6 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.53 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size +0.8 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.46 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size +0.4 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.49 ms each, ball in 100 %
+ 1.98 ± 0.10 m/s  shift   6.7 mm  size -1.4 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.49 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size -0.4 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.42 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size -0.8 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.49 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size +0.2 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.46 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.8 mm  size +0.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.48 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.8 mm  size +1.3 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.47 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size +1.8 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size +2.1 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.61 ms each, ball in 100 %
+ 2.07 ± 0.11 m/s  shift   7.3 mm  size +2.6 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.50 ms each, ball in 100 %
+ 2.05 ± 0.10 m/s  shift   7.2 mm  size +3.0 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.50 ms each, ball in 100 %
+ 2.09 ± 0.11 m/s  shift   7.5 mm  size +2.9 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.56 ms each, ball in 100 %
+ 2.05 ± 0.10 m/s  shift   7.2 mm  size +3.0 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 2.02 ± 0.10 m/s  shift   7.0 mm  size +2.9 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.51 ms each, ball in 100 %
+ 2.02 ± 0.10 m/s  shift   7.0 mm  size +3.4 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.54 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size +2.8 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.50 ms each, ball in 100 %
+ 2.04 ± 0.10 m/s  shift   7.1 mm  size +3.1 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.54 ms each, ball in 100 %
+ 2.05 ± 0.10 m/s  shift   7.2 mm  size +3.2 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.55 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.9 mm  size +3.1 %  sd 0.01 m/s | 120 frames/s, skipped 0, 1.55 ms each, ball in 100 %
+ 2.02 ± 0.10 m/s  shift   7.0 mm  size +3.3 %  sd 0.01 m/s | 121 frames/s, skipped 0, 1.51 ms each, ball in 100 %
+ 2.03 ± 0.10 m/s  shift   7.1 mm  size +2.6 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.48 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size +1.8 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.52 ms each, ball in 100 %
+ 2.03 ± 0.10 m/s  shift   7.0 mm  size +1.3 %  sd 0.02 m/s | 122 frames/s, skipped 0, 1.46 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size -0.9 %  sd 0.01 m/s | 119 frames/s, skipped 0, 1.50 ms each, ball in 100 %
+ 2.02 ± 0.10 m/s  shift   7.0 mm  size -1.5 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.42 ms each, ball in 100 %
+ 2.06 ± 0.10 m/s  shift   7.2 mm  size -2.1 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.42 ms each, ball in 100 %
+ 2.02 ± 0.10 m/s  shift   7.0 mm  size -3.1 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.58 ms each, ball in 100 %
+ 2.04 ± 0.10 m/s  shift   7.1 mm  size -3.3 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 1.96 ± 0.10 m/s  shift   6.6 mm  size -3.8 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.44 ms each, ball in 100 %
+ 2.05 ± 0.10 m/s  shift   7.2 mm  size -6.0 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.41 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size -4.9 %  sd 0.03 m/s | 119 frames/s, skipped 0, 1.38 ms each, ball in 100 %
+ 2.02 ± 0.11 m/s  shift   7.0 mm  size -3.0 %  sd 0.04 m/s | 121 frames/s, skipped 0, 1.39 ms each, ball in 100 %
+ 2.03 ± 0.10 m/s  shift   7.0 mm  size -3.2 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 %
+ 2.02 ± 0.10 m/s  shift   7.0 mm  size -3.7 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.41 ms each, ball in 100 %
+ 1.97 ± 0.10 m/s  shift   6.6 mm  size -4.6 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 2.04 ± 0.11 m/s  shift   7.1 mm  size -3.6 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.38 ms each, ball in 100 %
+ 1.96 ± 0.10 m/s  shift   6.6 mm  size -6.3 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.39 ms each, ball in 100 %
+ 2.00 ± 0.10 m/s  shift   6.8 mm  size -4.4 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 %
+ 2.01 ± 0.11 m/s  shift   6.9 mm  size -4.1 %  sd 0.03 m/s | 121 frames/s, skipped 0, 1.41 ms each, ball in 100 %
+ 2.04 ± 0.11 m/s  shift   7.1 mm  size -5.4 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.38 ms each, ball in 100 %
+ 2.03 ± 0.10 m/s  shift   7.0 mm  size -4.6 %  sd 0.03 m/s | 120 frames/s, skipped 0, 1.40 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size -3.0 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.37 ms each, ball in 100 %
+ 1.96 ± 0.10 m/s  shift   6.6 mm  size -4.1 %  sd 0.02 m/s | 119 frames/s, skipped 0, 1.39 ms each, ball in 100 %
+ 2.01 ± 0.10 m/s  shift   6.9 mm  size -3.8 %  sd 0.02 m/s | 120 frames/s, skipped 0, 1.43 ms each, ball in 100 %
+ 1.99 ± 0.10 m/s  shift   6.8 mm  size -3.9 %  sd 0.02 m/s | 121 frames/s, skipped 0, 1.48 ms each, ball in 100 %
