@@ -1,25 +1,22 @@
 #!/usr/bin/env python3
-"""The tunnel session console: one page on the Pi's screen to check, record, score and calibrate, with buttons, so
-nothing needs Ctrl+C or typing (Pi Connect drops both).
+"""The tunnel session console: one page on the Pi's screen to check, record, score and calibrate the sensor.
 
     python3 session.py                  # on the Pi: serves http://localhost:8220 and opens it in Chromium
-    python3 session.py --fake           # on any machine: the same page, replaying the 9 Dec run 2 as if live
+    python3 session.py --fake           # on any machine: the same page, replaying 10 Dec run 1 as if live
 
-The page shows:
-  - READY or what is not: camera free, VDAS found and readable, serial port, disk, clock, the calibration file;
-  - the calibration in calibration.json, and what the running tracker is actually using;
-  - Start run (fan off: the tracker measures rest for 1 s, the VDAS zeroes for 5 s), then RECORDING, Stop;
-    Stream only (the demo: tracker streaming to the laptop's logger, no VDAS); Camera view (track_ball --show);
-  - live: tunnel and camera m/s, the logger's MSE for this run, a 60 s chart, ball lost / at the image edge;
-  - every recorded run, scored as sent and with the calibration now in the file; Fit gives the K that run wants
-    (shifts recomputed from the pixels at the file's MM_PER_PX, arm held), Use applies it;
-  - a calibration box: type or paste `k=10.8 mm_per_px=0.155 note=...` (the --set syntax), Apply; Undo;
-  - the report: everything above as plain text. Copy puts it on the Pi's clipboard (then Pi Connect's "Copy from
-    remote" brings it to the laptop). Also at http://localhost:8220/report.txt.
+The page has two modes. Practice is for calibration runs: Start run records the tracker and the tunnel's VDAS box
+on the Pi, and Stream sends to a laptop's logger without the VDAS. Final run demo is the assessed run: Stream to
+logger, with the calibration locked. In both, Set up shows the live camera to click the ball and Confirm its colour,
+Zero measures the rest position again, and Tag and Live video switch the AprilTag correction and the live picture.
 
-A running tracker reloads calibration.json within a second, so a new calibration is live without restarting.
-Every run leaves, in ~/track_ball_runs: its frames, video and VDAS files, the tracker's and VDAS's terminal output
-(session_<id>_*.log), session_<id>.json (files, calibration at start and every change, scores, fit, holds) and
+It also shows the preflight checks (camera, VDAS, serial port, disk, clock, calibration file), live tunnel and
+camera speeds with the run's MSE, every recorded run scored as sent and with the current calibration (Fit gives the
+K that run wants, Use K applies it), the calibration with Edit values, Undo and the saved calibrations, and a plain
+text report (also at http://localhost:8220/report.txt).
+
+A running tracker reloads calibration.json within a second, so a new calibration is live without a restart. Every
+run leaves, in ~/track_ball_runs: its frames, video and VDAS files, the tracker's and VDAS's output
+(session_<id>_*.log), session_<id>.json (files, calibration at the start and every change, scores, fit, holds) and
 session_<id>_report.txt.
 """
 import argparse
@@ -48,8 +45,8 @@ from aircam import fit as afit  # noqa: E402
 from aircam.models import Pendulum  # noqa: E402
 
 PORT = 8220
-FAKE_SOURCE = HERE.parent / "data" / "tunnel" / "pi_20261209_usb"
-FAKE_FRAMES, FAKE_RUN = "frames_20261209_162406.csv", "run_20261209_162402_aligned.csv"
+FAKE_SOURCE = HERE.parent / "data" / "calibration_runs"
+FAKE_FRAMES, FAKE_RUN = "frames_20261210_111428.csv", "run_20261210_111425_aligned.csv"
 MIN_FREE_GB = 3.0           # a 5 minute run with video is ~0.5 GB
 CHART_S = 60.0
 PREVIEW = Path(tempfile.gettempdir()) / "track_ball_preview.jpg"   # the tracker's picture for the page (--preview)
@@ -113,9 +110,9 @@ class Proc:
 
 
 def other_trackers(ours):
-    """Tracker or aircam processes not started by this console: they hold the camera."""
+    """Tracker processes not started by this console: they hold the camera."""
     try:
-        out = subprocess.run(["pgrep", "-af", r"track_ball\.py|-m aircam"], capture_output=True, text=True,
+        out = subprocess.run(["pgrep", "-af", r"track_ball\.py"], capture_output=True, text=True,
                              timeout=3).stdout
     except (OSError, subprocess.TimeoutExpired):
         return []
@@ -448,7 +445,7 @@ class Session:
             add("Camera", "bad", "another tracker holds the camera: " + "; ".join(f"pid {p} {cmd[:60]}"
                                                                              for p, cmd in others), "kill_others")
         elif self.fake:
-            add("Camera", "ok", "fake: replaying 9 Dec run 2")
+            add("Camera", "ok", "fake: replaying 10 Dec run 1")
         else:
             if self.camera_list is None or camera:
                 self.camera_list = self._list_cameras()
@@ -459,7 +456,7 @@ class Session:
         else:
             dev, ok = find_vdas()
             if dev is None:
-                add("VDAS", "warn", "not found on USB: needed for calibration runs (not for Stream only)")
+                add("VDAS", "warn", "not found on USB: needed for Start run (not for Stream)")
             elif not ok:
                 add("VDAS", "bad", f"{dev} not readable: sudo chmod a+rw {dev} (or the udev rule, README)")
             else:
@@ -479,7 +476,7 @@ class Session:
             ("" if year >= 2026 else ": wrong, file names and pairing will be off (connect to the network)"))
         ref = Path(tb.REFERENCE_FILE)
         add("Reference", "ok" if ref.exists() or self.fake else "warn",
-            "saved" if ref.exists() else "none saved (press S in Camera view once the camera is fixed)")
+            "saved" if ref.exists() else "none saved (track_ball.py --show, then S, once the camera is fixed)")
         clip = shutil.which("wl-copy") or shutil.which("xclip") or shutil.which("pbcopy")
         add("Clipboard", "ok" if clip else "warn", os.path.basename(clip) if clip else
             "no wl-copy: sudo apt install wl-clipboard (for Copy report)")
@@ -508,8 +505,9 @@ class Session:
     # ------------------------------------------------------------ runs
     def start(self, mode="run"):
         """mode: run (tracker --record + VDAS), stream (tracker --record only), demo (tracker --record, no video, the
-        picture for the page: their laptop logs), setup (the live picture to click the ball in, no record),
-        view (--show, no record)."""
+        picture for the page: their laptop logs), setup (the live picture to click the ball in, no record)."""
+        if mode not in ("run", "stream", "demo", "setup"):
+            raise ValueError(f"unknown mode {mode!r}")
         with self.lock:
             if self.state in ("starting", "recording", "stopping"):
                 raise ValueError(f"already {self.state}: stop first")
@@ -520,7 +518,7 @@ class Session:
             if mode == "demo" and self.fake:
                 raise ValueError("Final run demo streams the real camera to their logger: not with --fake")
             if mode == "run" and not self.fake and find_vdas()[0] is None:
-                raise ValueError("no VDAS box on USB: plug it into the Pi, or use Stream only")
+                raise ValueError("no VDAS box on USB: plug it into the Pi, or use Stream")
             rid = time.strftime("%Y%m%d_%H%M%S")
             self.run = {"id": rid, "mode": mode, "started": time.time(), "frames": None, "vdas": None,
                         "calibration_at_start": self.calibration(), "logs": {}}
@@ -540,14 +538,13 @@ class Session:
                 if mode == "run":
                     self.vdas = Proc("vdas", [sys.executable, "-u", HERE / "vdas_log.py"], logs["vdas"])
                 cmd = [sys.executable, "-u", HERE / "track_ball.py", "--calibration", self.cal_path]
-                cmd += ["--show"] if mode == "view" else ["--live"] if mode == "setup" else ["--record"]
+                cmd += ["--live"] if mode == "setup" else ["--record"]
                 if mode == "demo":
                     cmd += ["--no-video"]
-                if mode != "view":
-                    lock_shot = Path(str(PREVIEW)[:-4] + "_lock.jpg")
-                    if lock_shot.exists():
-                        lock_shot.unlink()              # the last run's picture: a scratch file, not data
-                    cmd += ["--preview", PREVIEW]
+                lock_shot = Path(str(PREVIEW)[:-4] + "_lock.jpg")
+                if lock_shot.exists():
+                    lock_shot.unlink()                  # the last run's picture: a scratch file, not data
+                cmd += ["--preview", PREVIEW]
                 self.tracker = Proc("tracker", cmd, logs["tracker"])
             if mode != "run":
                 self.vdas = None
@@ -556,7 +553,7 @@ class Session:
         """The Zero button: the running tracker measures the ball's rest position again (1 s, fan off, ball still)."""
         with self.lock:
             if self.state not in ("starting", "recording") or not self.tracker or not self.tracker.alive():
-                raise ValueError("nothing is tracking: press Stream only, Start run or Camera view first")
+                raise ValueError("nothing is tracking: start a run first")
             if self.fake:
                 raise ValueError("the fake tracker replays a recording: Zero works with the camera")
             lv = self.live_status() or {}
@@ -576,8 +573,7 @@ class Session:
         if not (0 <= fx <= 1 and 0 <= fy <= 1):
             raise ValueError("click inside the camera picture (the left half)")
         with self.lock:
-            if self.state not in ("starting", "recording") or not self.tracker or not self.tracker.alive() \
-                    or self.run.get("mode") == "view":
+            if self.state not in ("starting", "recording") or not self.tracker or not self.tracker.alive():
                 raise ValueError("start first (Stream), then click the ball in the picture")
             if self.fake:
                 raise ValueError("the fake tracker replays a recording: picking works with the camera")
@@ -631,7 +627,7 @@ class Session:
 
     def set_tag(self, on):
         """Tag: on/off. On: the ball is measured against the AprilTag on the rig (a camera nudge is taken back off);
-        off: against the picture, as before. A running tracker switches within a second. Allowed in Final run demo."""
+        off: against the picture. A running tracker switches within a second. Allowed in Final run demo."""
         state = "on" if on else "off"
         return self.set_calibration(f'tag={"true" if on else "false"} note="Tag {state} (console)"', why="tag")
 
@@ -684,7 +680,7 @@ class Session:
             try:
                 student = Path(run["vdas"][: -len("_aligned.csv")] + "_student.csv")
                 if not student.exists():                # never over an older file
-                    write_student(run["frames"], student)   # for ./aircam fit on the laptop
+                    write_student(run["frames"], student)   # the Pi's lines, for the fit
                 run["student"] = str(student)
                 result = self.evaluate(run["frames"], run["vdas"], fit=True)
                 self.fits[run["id"]] = result.get("fit")
@@ -746,7 +742,7 @@ class Session:
         run["setup_check"] = " ".join(x.strip() for x in t.lines if "SET-UP" in x or "Set-up matches" in x
                                       or x.strip().startswith("- the"))[-300:]
         if self.state == "starting":
-            ready_t = run["frames"] or (self.mode == "view" and m) or self.mode == "setup"
+            ready_t = run["frames"] or self.mode == "setup"
             ready_v = v is None or run.get("vdas_zero") is not None
             if ready_t and ready_v:
                 self.state = "recording"
@@ -1311,7 +1307,7 @@ def open_browser(url):
     return None
 
 
-# ================================================================ --fake: the 9 Dec run 2, replayed as if live
+# ================================================================ --fake: 10 Dec run 1, replayed as if live
 
 def fake_child(a):
     """Stand-ins for track_ball.py --record and vdas_log.py that print the same lines and write the same files,
@@ -1384,7 +1380,7 @@ def main():
     ap.add_argument("--no-browser", action="store_true", help="don't open the page")
     ap.add_argument("--demo", action="store_true", help="open in Final run demo (the calibration locked, Stream to the "
                     "logger); the page can switch back to Practice")
-    ap.add_argument("--fake", action="store_true", help="replay the 9 Dec run 2 instead of the camera and VDAS "
+    ap.add_argument("--fake", action="store_true", help="replay 10 Dec run 1 instead of the camera and VDAS "
                     "(runs saved in a scratch folder, calibration in a copy)")
     ap.add_argument("--fake-speed", type=float, default=1.0)
     ap.add_argument("--fake-tracker", help=argparse.SUPPRESS)
@@ -1400,7 +1396,7 @@ def main():
         if a.runs == tb.RECORD_DIR:
             a.runs = str(scratch / "runs")
             Path(a.runs).mkdir(exist_ok=True)
-            for name_ in (FAKE_FRAMES, FAKE_RUN):          # 9 Dec run 2, as if recorded earlier
+            for name_ in (FAKE_FRAMES, FAKE_RUN):          # 10 Dec run 1, as if recorded earlier
                 if not (Path(a.runs) / name_).exists():
                     shutil.copy(FAKE_SOURCE / name_, a.runs)
         real = [Path(tb.RECORD_DIR).resolve(), (HERE.parent / "data").resolve()]

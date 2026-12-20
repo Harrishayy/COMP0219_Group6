@@ -7,7 +7,7 @@
 //
 // Output response: the Butterworth cutoff of the board's smoother, set on the board at once. "Lag-matched" (the
 // default) is ~0.3 s behind the true speed, under the VDAS's 0.40–0.48 s lag that the logger scores against; "Fast"
-// is the true speed, ~0.1 s behind. docs/calibration-2026-11-04.md has the scores.
+// is the true speed, ~0.1 s behind.
 import { h, fill } from './dom.js';
 import { fixed, isNum } from './format.js';
 import { button, numberInput, toast } from './ui.js';

@@ -1,4 +1,4 @@
-"""Calibration file export (SPEC §5): JSON record, C header (CAL_<UPPER_NAME>), and SET command script."""
+"""Calibration file export: JSON record, C header (CAL_<UPPER_NAME>), and SET command script."""
 from __future__ import annotations
 
 import json

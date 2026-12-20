@@ -1,6 +1,6 @@
-/* Design tokens: direction A, "Notebook" (a lab notebook on graph paper). Light only: the bench is used beside
-   the tunnel in a bright lab. Components in app.css read these and nothing else, so a restyle is an edit to
-   this file alone. Status colours are always paired with a word, never used alone.
+/* Design tokens. Light only: the bench is used beside the tunnel in a bright lab. Components in app.css read
+   these and nothing else, so a restyle is an edit to this file alone. Status colours are always paired with a
+   word, never used alone.
 
    Fonts are bundled in ../fonts (latin subsets, SIL OFL) so the dashboard works offline in the lab. Glyphs
    outside latin (σ, ρ, α, ₀) fall back to the next face in each stack. */

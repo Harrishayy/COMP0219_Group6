@@ -36,9 +36,9 @@ file, not in the code. Change it with:
     python3 track_ball.py --calibration other.json       # try another file for one run
 
 Calibrating: --record writes one row per frame to RECORD_DIR (when the frame was taken, where the ball was, its shift
-and the speed sent). On the laptop, `./aircam tunnel` records the tunnel's true speed with the Wind Tunnel Logger,
-fetches that file, pairs every frame with the true speed and prints the --set line for calibration.json.
-Before that, without the tunnel: tap_test.py measures the arm, the swing and the bearings' friction in still air.
+and the speed sent). session.py's Start run records the tunnel's true speed from the VDAS box at the same time, pairs
+every frame with it and fits K (aircam/fit.py). Before that, without the tunnel: tap_test.py measures the arm, the
+swing and the bearings' friction in still air.
 """
 import argparse
 import collections
@@ -69,12 +69,11 @@ GAIN = 16.0                 # [calibration.json] higher is brighter but noisier;
 # The ball's colour in HSV (OpenCV's ranges: H 0-179, S 0-255, V 0-255). Click the ball with --show to measure it.
 LOWER = (8, 130, 80)        # [calibration.json] the orange ball (10 Dec 2026: H 14-24, S 143-241, V 108-179 on the Pi;
 UPPER = (24, 255, 255)      # [calibration.json]  S >= 130 drops a grey room, H <= 24 a yellow wall or window (H 24-28))
-# The white ball used until 9 Dec:  LOWER = (0, 0, 95)  and  UPPER = (179, 70, 255)
 MIN_AREA = 50               # pixels: a smaller blob is noise, not the ball
 
 # The pendulum: speed = K * sqrt(tan(angle) / (Cd / CD_REF + BETA * cos(angle)))  (speed_from_shift() explains it).
 # The values are from the CAD model and the bench notes (9 Dec 2026). Change them with --set (calibration.json):
-# (tap_test.py: MM_PER_PX from the arm), then K with the number a tunnel run fits (./aircam fit prints it).
+# (tap_test.py: MM_PER_PX from the arm), then K from a tunnel run (session.py's Fit).
 BALL_MM = 40.0              # the ball's diameter, which turns pixels into mm
 ARM_MM = 114.0              # [calibration.json] hinge to ball centre (straw tip glued to the ball's surface; 94 if pushed in to its centre)
 MOMENT_GMM = 342.8          # the pendulum's weight moment about the hinge, in g*mm: swing it to horizontal, rest the
@@ -94,7 +93,7 @@ STILL_MM = 1.0              # the ball must stay within this of its rest while i
 
 # The uncertainty sent with each speed: sigma = sqrt(scatter^2 + (CAL_REL * speed)^2)
 UNC_FRAMES = 60             # the scatter is the standard deviation of the last 60 readings (0.5 s)
-CAL_REL = 0.05              # [calibration.json] the calibration's relative error: set it from `aircam fit`'s residual sigma / speed
+CAL_REL = 0.05              # [calibration.json] the calibration's relative error: set it from a fit's residual sigma / speed
 
 # Keeping the set-up the same from run to run
 FOCAL_PX = 1974.4           # the lens's focal length in pixels, from the week 7 calibration (calibration.py) at
@@ -127,7 +126,7 @@ SHOW_SCALE = 3
 # since the zero (its centre, from its 4 corners) is taken back off the ball before its shift is measured, so the
 # speed sent to the logger is corrected as soon as the tag is seen moved. Shift only: a turn estimated from a 40 mm
 # tag is noisy, and ~570 px below it at the ball that noise was ~4 px, 0.8 m/s at rest (11 Dec run 125335). TAG false (Tag: off in the
-# console) = the ball against the picture, as before.
+# console) measures the ball against the picture.
 TAG = False                 # [calibration.json] follow the tag
 TAG_ID = 0                  # the tag's number in the 36h11 family
 TAG_MM = 40.0               # [calibration.json] the printed black square's side in mm (measure the print); for the

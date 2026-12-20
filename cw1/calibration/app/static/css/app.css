@@ -392,7 +392,7 @@ button.pill.rec { color: var(--bad); }
 .table-wrap { overflow-x: auto; }
 .empty { color: var(--ink-2); font-size: var(--t-sm); padding: var(--sp-2) 0; }
 
-/* Reference: the parts, wiring and bench test for a sensor, from the brief and docs/hardware.md */
+/* Reference: the parts, wiring and bench test for a sensor, from the brief */
 .ref { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
 @media (max-width: 1000px) { .ref { grid-template-columns: minmax(0, 1fr); } }
 .ref .summary { color: var(--ink-2); max-width: 75ch; text-wrap: pretty; }

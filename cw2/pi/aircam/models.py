@@ -18,14 +18,13 @@ The full law adds the straw and the ball's drag curve:
   It depends on v, so `speed` solves for it in a few passes.
 - k = √(2·m·g·L_G / (ρ·cd_ref·A·arm)), with m·g·L_G the pendulum's whole weight moment about the hinge.
 
-With β = 0 and cd_re off it is the plain law. k and arm are fitted from a tunnel run (`aircam fit`); β and the
-drag curve are set from the rig's geometry. The map has `speed(d)`, its inverse `reading(v)` and `dreading_dv(v)`
-(the Kalman filter uses the slope to put its process noise in m/s terms).
+With β = 0 and cd_re off it is the plain law. k, and if needed the arm, are fitted from tunnel runs (fit.py); β and
+the drag curve come from the rig's geometry. The map has `speed(d)` and its inverse `reading(v)`.
 """
 from __future__ import annotations
 
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -49,7 +48,6 @@ class Pendulum:
     cd_re: bool = False             # follow the sphere's drag curve, Cd(v), instead of a fixed Cd
     cd_ref: float = 0.47            # the ball's Cd that k and beta are quoted at
     ball_mm: float = 40.0           # the ball's diameter, for its Reynolds number
-    type: str = field(default="pendulum", init=False)
 
     PASSES = 5                      # passes that solve for Cd(v): from 2 to 10 m/s they agree to 1e-4 m/s
 
@@ -81,26 +79,3 @@ class Pendulum:
             th = np.arctan(a + (v / self.k) ** 2 * self.beta * np.cos(th))
         th = np.minimum(th, THETA_MAX)
         return self.d0 + 2.0 * self.arm_mm * np.sin(th / 2.0)
-
-    def dreading_dv(self, v):
-        if not self.plain:                                  # the full law: by central difference
-            v = np.maximum(np.asarray(v, float), 1e-3)
-            h = 1e-4 * np.maximum(v, 1.0)
-            return (self.reading(v + h) - self.reading(v - h)) / (2.0 * h)
-        s = np.maximum(np.asarray(v, float), 1e-6) / self.k
-        th = np.arctan(s * s)
-        return self.arm_mm * np.cos(th / 2.0) * (2.0 * s / self.k) / (1.0 + s ** 4)
-
-
-def to_dict(m) -> dict:
-    d = asdict(m)
-    d["type"] = m.type
-    return d
-
-
-def from_dict(d: dict):
-    d = dict(d)
-    kind = d.pop("type", "pendulum")
-    if kind == "pendulum":
-        return Pendulum(**d)
-    raise ValueError(f"unknown map type {kind!r}")

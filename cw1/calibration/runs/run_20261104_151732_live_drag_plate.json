@@ -10,7 +10,7 @@
   "mode": "live",
   "method": "drag_plate",
   "port_sensor": "/dev/cu.usbmodem3103",
-  "port_gt": "/Users/harrishayyanar/Documents/sensors/calibration/calib/vdas_gt.py:read_pa",
+  "port_gt": "calib/vdas_gt.py:read_pa",
   "profile": null,
   "model": "sqrt",
   "rows": 33520

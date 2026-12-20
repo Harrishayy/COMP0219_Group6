@@ -1,4 +1,4 @@
-"""Accuracy metrics (SPEC §4). The marking ranks on MSE; bias and sigma explain where it comes from:
+"""Accuracy metrics. The marking ranks on MSE; bias and sigma explain where it comes from:
 mse = bias² + sigma²."""
 from __future__ import annotations
 

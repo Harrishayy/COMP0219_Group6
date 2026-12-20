@@ -2,8 +2,8 @@
 // One-command launcher for the calibration bench, used by the package.json scripts:
 //
 //   pnpm dev                 dashboard on the Nucleo, with the white tunnel's VDAS box as ground truth (each waits
-//                            until plugged in; fan off at start); --gt-giga for the wood tunnel's GIGA, --no-gt for none
-//   pnpm dev:board           the same (kept for habit); BENCH_PORT=/dev/… picks the port
+//                            until plugged in; fan off at start); --gt-giga for the wood tunnel's GIGA, --no-gt for none;
+//                            BENCH_PORT=/dev/… picks the port
 //   pnpm dev:sim             dashboard on the simulator (every reading synthetic, and labelled as such)
 //   pnpm test                calibration tests
 //   pnpm logger              the course's Wind Tunnel Logger (tools/wind-tunnel-logger), runs saved in data/tunnel/
@@ -11,7 +11,7 @@
 //                            board back and check it runs that profile. pnpm flash:default / pnpm flash:new are the
 //                            saved 4 Nov default and the 5 Nov tunnel fit; pnpm flash alone lists the profiles
 //
-// Extra arguments go straight to `python -m calib serve`, e.g. pnpm dev:board --gt-cmd "python3 gt.py".
+// Extra arguments go straight to `python -m calib serve`, e.g. pnpm dev --gt-cmd "python3 gt.py".
 //
 // Live reload: open pages reload when a dashboard file changes (the server watches calibration/app/static),
 // and the server restarts when a toolkit .py file changes (watched here), after which the page reloads itself.
@@ -170,12 +170,11 @@ async function flash(profile) {
 
 const [cmd = 'dev', ...rest] = process.argv.slice(2);
 const extra = rest[0] === '--' ? rest.slice(1) : rest;
-if (cmd === 'dev' || cmd === 'board') await serve(true, extra);
+if (cmd === 'dev') await serve(true, extra);
 else if (cmd === 'sim') await serve(false, extra);
 else if (cmd === 'test') {
   ensurePython();
   run(PY, ['-m', 'pytest', '-q', ...extra], { cwd: CAL });
-  run(process.execPath, ['--test', join(CAL, 'tests/load-cell-lab.test.mjs')]);
   run(process.execPath, [join(ROOT, 'scripts/check-wiring.mjs')]);
 } else if (cmd === 'logger') {
   ensurePython();
@@ -184,4 +183,4 @@ else if (cmd === 'test') {
   run(PY, [join(LOGGER, 'run.py'), ...extra], { cwd: ROOT });
 } else if (cmd === 'flash') {
   await flash(extra[0]);
-} else fail(`unknown command ${cmd}: use dev, board, sim, test, logger or flash`);
+} else fail(`unknown command ${cmd}: use dev, sim, test, logger or flash`);

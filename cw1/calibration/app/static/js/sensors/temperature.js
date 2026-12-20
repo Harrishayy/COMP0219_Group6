@@ -225,7 +225,7 @@ export default {
   info: {
     summary: 'Air density ρ scales the drag-plate formula, so a 1 °C error is about 0.17 % in speed. The air temperature is the MCP9808 plus mcp9808_offset (temp_source 0, the default; no other thermometer is mixed in). The firmware reads it at 0.0625 °C resolution, 4 Hz. The LPS22DF gives pressure (without it, the constant pressure_ref_pa) and the SHT40 humidity.',
     brief: 'TMP36 (analog temperature) and MCP9808 (I²C temperature) for density compensation; the X-NUCLEO-IKS4A1 adds the barometer.',
-    source: 'MCP9808 datasheet · docs/hardware.md · firmware/lib/drivers/src/env_sensors.cpp',
+    source: 'MCP9808 datasheet · firmware/lib/drivers/src/env_sensors.cpp',
     parts: [
       { name: 'MCP9808 breakout', role: 'Air temperature', connect: 'I²C1 0x18 · SDA PB9, SCL PB8 · VIN 3V3', spec: '± 0.25 °C typ; A0–A2 open (0x19 clashes with the IKS4A1)' },
       { name: 'LPS22DF', role: 'Barometer', connect: 'I²C 0x5D · IKS4A1', spec: '260–1260 hPa' },

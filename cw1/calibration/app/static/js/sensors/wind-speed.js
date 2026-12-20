@@ -1,5 +1,5 @@
 // Wind speed: the whole drag-plate chain. The board computes
-// v = √(2·(F − F₀) / (ρ·Cd·A)) and then median-3 → lead → EMA | Butterworth (calibration/docs/SPEC.md §3).
+// v = √(2·(F − F₀) / (ρ·Cd·A)) and then median-3 → lead → EMA | Butterworth (calib/models.py, airspeed.cpp).
 // The server runs the same chain on the PC as a preview with unpushed settings, fits it and diagnoses it.
 // Rig-agnostic: on the open bench (no fan, no tunnel) the chain is checked with the plate size and a known force;
 // in the tunnel the ground truth (`--gt-vdas`, or any --gt-* source) adds the sweep, the fits and the score.
@@ -23,8 +23,8 @@ const CDA_SANE_CM2 = [10, 1000];              // a Cd·A outside this is not a p
 const DRIFT_S = 2;                            // moving mean of the error in the 2 min view
 
 // The body on the load cell. Cd is for the frontal area A (cm² from dimensions in cm), sharp-edged and square to the
-// flow (Hoerner; docs/formulas.md §3): a hemisphere's is its outer diameter, wall included. `range` is where a
-// tunnel-fitted Cd should land for that shape. Our body is the Ø86 mm cup (catapult.stl), the default.
+// flow (Hoerner): a hemisphere's is its outer diameter, wall included. `range` is where a
+// tunnel-fitted Cd should land for that shape. Our body is the Ø86 mm cup, the default.
 const OUR_BODY = { shape: 'cup', dims: [8.6] };
 const circle = ([d]) => (Math.PI * d * d) / 4;
 const SHAPES = {
@@ -189,7 +189,7 @@ const speedForGrams = (s, g) => speedOf({ ...boardParams(s), sqrt_x0: 0 }, (g / 
 const plateStep = {
   id: 'plate',
   title: 'Enter the plate shape and size',
-  why: 'The board turns force into speed with the drag area Cd·A, sent as sqrt_k = 2/(Cd·A). Before any tunnel data, Cd·A is the frontal area times the shape\'s Cd (1.17 for a flat plate or disc, 1.42 for a hollow hemisphere open to the wind, 0.38 turned round, 0.47 for a sphere); the tunnel fit refines it later. A wrong Cd·A scales every reading: with Cd·A = 2 m² (sqrt_k 1) a few hundred grams reads as 2 m/s. docs/formulas.md has the formulas.',
+  why: 'The board turns force into speed with the drag area Cd·A, sent as sqrt_k = 2/(Cd·A). Before any tunnel data, Cd·A is the frontal area times the shape\'s Cd (1.17 for a flat plate or disc, 1.42 for a hollow hemisphere open to the wind, 0.38 turned round, 0.47 for a sphere); the tunnel fit refines it later. A wrong Cd·A scales every reading: with Cd·A = 2 m² (sqrt_k 1) a few hundred grams reads as 2 m/s.',
   key: (s) => `${S.body.shape}|${S.body.dims.join()}|${fixed(boardCda(s), 1)}`,
   state(s) {
     const cda = boardCda(s);
@@ -751,7 +751,7 @@ export default {
   info: {
     summary: 'The board estimates speed from the plate force on its own and streams it: v = √(2·(F − F₀) / (ρ·Cd·A)), then median-3 → lag compensation → EMA or Butterworth, clamped at 0. MODE V sends one speed per line (what the course script reads); MODE D adds force, ρ, temperature and pressure for this dashboard.',
     brief: 'Estimate instantaneous airspeed from 2 to 10 m/s, including steps and ramps, entirely on the Nucleo. Stream a float at 200 Hz, 115200 baud, over the virtual COM port. Assessed 70 % on accuracy rank (MSE) and streaming without drops; the report wants MSE, bias and σ.',
-    source: 'Project brief · calibration/docs/SPEC.md · firmware/src/apps/airspeed.cpp',
+    source: 'Project brief · firmware/src/apps/airspeed.cpp',
     parts: [
       { name: 'Nucleo-F411RE', role: 'Runs the whole estimate', connect: 'USB: power, ST-LINK, virtual COM', spec: '200 Hz tick on TIM5' },
       { name: 'Drag plate on the load cell', role: 'Transducer', connect: 'See Load cell', spec: 'F₀, Cd·A fitted here' },

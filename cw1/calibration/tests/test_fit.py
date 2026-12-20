@@ -27,7 +27,7 @@ def test_dynamics_fit_tunes_the_ema_and_lead():
     sim = SimulatedTunnel(profile="steps", seed=8)
     run = sim.generate(60)
     k, x0 = _truth(sim)
-    ema = dict(filter_kind=1.0, ema_alpha=0.2)   # the default is now Butterworth; this test is about the EMA
+    ema = dict(filter_kind=1.0, ema_alpha=0.2)   # the default smoother is Butterworth; this test is about the EMA
     r = fit.fit_run(dict(models.default_params(), sqrt_k=k, sqrt_x0=x0, **ema), run, "dynamics")
     assert r.ok, r.message
     assert set(r.free) == {"ema_alpha", "lead_tau"}

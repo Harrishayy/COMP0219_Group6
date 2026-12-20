@@ -332,7 +332,7 @@ def list_profiles(profile_dir: Path | None = None) -> list[dict]:
     return out
 
 
-# The output smoother's two settings for the default calibration (docs/calibration-2026-11-04.md): 0.75 Hz delays
+# The output smoother's two settings for the default calibration: 0.75 Hz delays
 # the board ~0.3 s, under the VDAS's 0.40–0.48 s lag, which the logger's scoring rewards; 2 Hz is the most accurate
 # against the true speed (VDAS lag removed) and still kills the plate's 15.7 Hz ringing.
 LAG_MATCHED_HZ, FAST_HZ = 0.75, 2.0

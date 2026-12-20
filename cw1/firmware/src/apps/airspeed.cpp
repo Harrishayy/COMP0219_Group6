@@ -10,7 +10,7 @@
 //   SET <name> <v>   change a live parameter (RAM only, lost on reset)
 //   TARE | ENV | STATS | HELP
 //
-// Drag plate: the blue USER button zeroes the load cell, so no laptop software is needed to tare. See "Tare" below.
+// The blue USER button zeroes the load cell, so no laptop software is needed to tare. See "Tare" below.
 #include <Arduino.h>
 #include <Wire.h>
 
@@ -21,27 +21,13 @@
 #include "calibration.h"
 #include "env_sensors.h"
 #include "filters.h"
-
-#if AIRSPEED_METHOD == METHOD_CUP_ENCODER
-#include "quad_encoder.h"
-#include "rate_estimator.h"
-#elif AIRSPEED_METHOD == METHOD_CUP_HALL
-#include "hall_sensor.h"
-#elif AIRSPEED_METHOD == METHOD_DRAG_PLATE
 #include "load_cell.h"
-#else
-#error "Unknown AIRSPEED_METHOD, see include/calibration.h"
-#endif
 
 namespace {
 
 // ---- Live parameters ---------------------------------------------------------------------
 
 struct Params {
-  float rotor_slope = CAL_ROTOR_SLOPE;
-  float rotor_offset = CAL_ROTOR_OFFSET;
-  float rotor_min_hz = CAL_ROTOR_MIN_HZ;
-  float rotor_window_ms = CAL_ROTOR_WINDOW_MS;
   float sqrt_k = CAL_SQRT_K;
   float sqrt_x0 = CAL_SQRT_X0;
   float lc_offset = CAL_LC_OFFSET;
@@ -66,8 +52,6 @@ struct ParamEntry {
 };
 
 const ParamEntry kParams[] = {
-    {"rotor_slope", &g_params.rotor_slope},   {"rotor_offset", &g_params.rotor_offset},
-    {"rotor_min_hz", &g_params.rotor_min_hz}, {"rotor_window_ms", &g_params.rotor_window_ms},
     {"sqrt_k", &g_params.sqrt_k},             {"sqrt_x0", &g_params.sqrt_x0},
     {"lc_offset", &g_params.lc_offset},       {"lc_n_per_count", &g_params.lc_n_per_count},
     {"lead_tau", &g_params.lead_tau},         {"lpf_hz", &g_params.lpf_hz},
@@ -78,29 +62,12 @@ const ParamEntry kParams[] = {
     {"lm35_offset", &g_params.lm35_offset},   {"pressure_ref_pa", &g_params.pressure_ref_pa},
 };
 
-const char* method_name() {
-  switch (AIRSPEED_METHOD) {
-    case METHOD_CUP_ENCODER: return "cup_encoder";
-    case METHOD_CUP_HALL: return "cup_hall";
-    case METHOD_DRAG_PLATE: return "drag_plate";
-    default: return "unknown";
-  }
-}
-
 // ---- Hardware ----------------------------------------------------------------------------
 
 EnvSensors g_env(Wire);
 HardwareTimer g_tick_timer(TIM5);
 volatile uint32_t g_ticks = 0;
-
-#if AIRSPEED_METHOD == METHOD_CUP_ENCODER
-QuadEncoder g_encoder;
-airmath::RateEstimator<64> g_encoder_rate;  // 64 ticks = 320 ms of history
-#elif AIRSPEED_METHOD == METHOD_CUP_HALL
-HallTachometer g_tacho;
-#elif AIRSPEED_METHOD == METHOD_DRAG_PLATE
 LoadCell g_load_cell;
-#endif
 
 // ---- Signal chain ------------------------------------------------------------------------
 
@@ -113,9 +80,7 @@ bool g_use_ema = false;
 // TARE changes the load cell's offset behind g_params' back; pull it in before reporting
 // or re-applying parameters so a later SET can't silently undo a tare.
 void sync_from_hardware() {
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
   if (!g_load_cell.taring()) g_params.lc_offset = static_cast<float>(g_load_cell.offset());
-#endif
 }
 
 void apply_params() {
@@ -132,10 +97,8 @@ void apply_params() {
     g_lpf.reset();
   }
   g_use_ema = use_ema;
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
   g_load_cell.set_offset(static_cast<int32_t>(g_params.lc_offset));
   g_load_cell.set_scale(g_params.lc_n_per_count);
-#endif
   float src = roundf(g_params.temp_source);
   g_params.temp_source = src < 0.0f || src >= kNumThermometers ? 0.0f : src;
   EnvCalibration cal;
@@ -151,40 +114,20 @@ void apply_params() {
 }
 
 void transducer_begin() {
-#if AIRSPEED_METHOD == METHOD_CUP_ENCODER
-  g_encoder.begin(board::kEncoderFilter);
-#elif AIRSPEED_METHOD == METHOD_CUP_HALL
-  g_tacho.begin(board::kPinHallDigital, board::kHallPulsesPerRev);
-#elif AIRSPEED_METHOD == METHOD_DRAG_PLATE
   if (!g_load_cell.begin(Wire, board::load_cell_config(), static_cast<int32_t>(g_params.lc_offset),
                          g_params.lc_n_per_count)) {
     Serial.println("#err no load-cell amplifier (Weight I2C at 0x26 or NAU7802 at 0x2A): force reads 0");
   }
-#endif
 }
 
-// Raw transducer quantity the model consumes, sampled once per tick.
+// The drag force [N], sampled once per tick.
 float read_feature() {
-#if AIRSPEED_METHOD == METHOD_CUP_ENCODER
-  g_encoder_rate.push(micros(), g_encoder.count());
-  float window_us = g_params.rotor_window_ms * 1000.0f;
-  return g_encoder_rate.rate(static_cast<uint32_t>(window_us)) / board::kEncoderCountsPerRev;
-#elif AIRSPEED_METHOD == METHOD_CUP_HALL
-  return g_tacho.rev_per_sec();
-#elif AIRSPEED_METHOD == METHOD_DRAG_PLATE
   g_load_cell.poll();  // NAU7802 320 SPS, Weight I2C 10 SPS: between conversions hold the last one
   return g_load_cell.force_n();
-#endif
 }
 
 float model(float feature, float rho) {
-#if AIRSPEED_METHOD == METHOD_CUP_ENCODER || AIRSPEED_METHOD == METHOD_CUP_HALL
-  (void)rho;
-  return airmath::speed_linear(feature, g_params.rotor_slope, g_params.rotor_offset,
-                               g_params.rotor_min_hz);
-#else
   return airmath::speed_sqrt_density(feature, g_params.sqrt_k, g_params.sqrt_x0, rho);
-#endif
 }
 
 // ---- Output ------------------------------------------------------------------------------
@@ -202,16 +145,15 @@ struct Stats {
 // The calibration's zero is a fan-off tare (sqrt_x0 0), and on the day the board runs on another laptop with only
 // the Wind Tunnel Logger, which never writes to it. So the blue USER button zeroes it: press it with the fan off
 // and still air. It refuses a zero taken while the plate is moving and keeps the old one. There is no zero at
-// power-on (the board boots on the flashed lc_offset); press USER before each run. The TARE command is not
-// checked, as before (the dashboard warns when the fan is on). While a tare runs the output reads 0 and the LED
+// power-on (the board boots on the flashed lc_offset); press USER before each run. The TARE command takes no
+// stillness check (the dashboard warns when the fan is on). While a tare runs the output reads 0 and the LED
 // stays on; afterwards the filters restart from the new zero. A refused tare flickers the LED for 2 s.
 
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
 enum class TareSource : uint8_t { kCommand, kButton };
 
 namespace tare {
 constexpr float kButtonWindowS = 1.0f;
-constexpr float kCommandWindowS = 0.5f;   // unchanged: the dashboard reads the zero back 0.6 s after TARE
+constexpr float kCommandWindowS = 0.5f;   // the dashboard reads the zero back 0.6 s after TARE
 constexpr uint32_t kOverrunMs = 3000;     // a tare this late past its window lost its amplifier: cancel it
 // Spread of the raw counts allowed in a tare window. On the NAU7802 at 320 SPS still air reads 180-280 counts and
 // the fan on 330 and up, mostly over 700 (4-5 Nov tunnel runs). 600 is calib/recal.py's STILL_SD_N (0.006 at
@@ -315,10 +257,8 @@ void restart_chain() {
   g_lpf.reset();
   g_ema.reset();
 }
-#endif
 
 void update_led(uint32_t now) {
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
   if (holding_zero()) {
     digitalWrite(board::kPinLed, HIGH);
     return;
@@ -327,9 +267,6 @@ void update_led(uint32_t now) {
     digitalWrite(board::kPinLed, (now / 50) & 1 ? HIGH : LOW);  // 10 Hz flicker
     return;
   }
-#else
-  (void)now;
-#endif
   if ((g_seq & 0x7F) == 0) digitalToggle(board::kPinLed);  // ~1.5 Hz heartbeat
 }
 
@@ -360,7 +297,6 @@ void emit(float v, float feature, float rho) {
 void tick() {
   float rho = g_env.density();
   float feature = read_feature();
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
   if (holding_zero()) {  // taring: the plate is meant to be in still air, and the old zero may be far off
     g_restart_chain = true;
     emit(0.0f, feature, rho);
@@ -371,10 +307,9 @@ void tick() {
     restart_chain();
     g_restart_chain = false;
   }
-#endif
   float v = model(feature, rho);
-  // Median before lead: the lead turns each quantisation step of a rotor's rate into a
-  // spike train the median can no longer remove, and the LPF then turns that into bias.
+  // Median before lead: the lead turns each quantisation step of the input into a spike train the median
+  // can no longer remove, and the LPF then turns that into bias.
   v = g_median.update(v);
   v = g_lead.update(v);
   v = g_use_ema ? g_ema.update(v) : g_lpf.update(v);
@@ -387,9 +322,7 @@ void tick() {
 
 void print_cal() {
   sync_from_hardware();
-  Serial.print("#cal {\"method\":\"");
-  Serial.print(method_name());
-  Serial.print("\",\"build\":\"" __DATE__ " " __TIME__ "\",\"sample_hz\":");
+  Serial.print("#cal {\"method\":\"drag_plate\",\"build\":\"" __DATE__ " " __TIME__ "\",\"sample_hz\":");
   Serial.print(board::kSampleHz, 1);
   for (const ParamEntry& p : kParams) {
     Serial.print(",\"");
@@ -404,20 +337,16 @@ void print_cal() {
   Serial.print(isnan(env.temp_c) ? 0.0f : env.temp_c, 2);
   Serial.print(",\"env_sensors\":");
   Serial.print(g_env.present_mask());
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
   Serial.print(",\"lc_frontend\":\"");
   Serial.print(g_load_cell.frontend_name());
   Serial.print("\",\"lc_sps\":");
   Serial.print(g_load_cell.sample_hz(), 0);
-#endif
   Serial.println("}");
 }
 
 void print_help() {
   Serial.println("#cmds: MODE V | MODE D | HDR | GET | SET <name> <value> | TARE | ENV | STATS | HELP");
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
   Serial.println("#tare: press the blue USER button (fan off, still air), or send TARE");
-#endif
   Serial.print("#params:");
   for (const ParamEntry& p : kParams) {
     Serial.print(' ');
@@ -477,11 +406,7 @@ void handle_line(char* line) {
   } else if (strcasecmp(line, "SET") == 0) {
     handle_set(args);
   } else if (strcasecmp(line, "TARE") == 0) {
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
     begin_tare(TareSource::kCommand, millis());
-#else
-    Serial.println("#err TARE only applies to the drag plate");
-#endif
   } else if (strcasecmp(line, "ENV") == 0) {
     g_env.print_status(Serial);
   } else if (strcasecmp(line, "STATS") == 0) {
@@ -490,15 +415,11 @@ void handle_line(char* line) {
     Serial.print(" overruns=");
     Serial.print(g_stats.overruns);
     Serial.print(" max_busy_us=");
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
     Serial.print(g_stats.max_busy_us);
     Serial.print(" lc_samples=");
     Serial.print(g_load_cell.samples());
     Serial.print(" lc_read_failures=");
     Serial.println(g_load_cell.failures());
-#else
-    Serial.println(g_stats.max_busy_us);
-#endif
   } else if (strcasecmp(line, "HELP") == 0 || strcmp(line, "?") == 0) {
     print_help();
   } else if (*line) {
@@ -536,10 +457,7 @@ void setup() {
   g_env.begin(board::env_config());
   transducer_begin();
   apply_params();
-
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
   pinMode(board::kPinUserButton, INPUT_PULLUP);
-#endif
 
   g_tick_timer.setOverflow(static_cast<uint32_t>(board::kSampleHz), HERTZ_FORMAT);
   g_tick_timer.attachInterrupt(on_tick);
@@ -563,8 +481,6 @@ void loop() {
   uint32_t now = millis();
   g_env.update(now);
   poll_serial();
-#if AIRSPEED_METHOD == METHOD_DRAG_PLATE
   poll_button(now);
   poll_tare(now);
-#endif
 }

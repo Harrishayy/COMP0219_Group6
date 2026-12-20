@@ -1,7 +1,6 @@
 """The graded demo as a speed profile, and the logger's way of scoring a run against it.
 
-The profile follows cw1/docs/demo-protocol.md (the course email of 4 Nov 2026), which we expect to be reused for
-Part 2: Protocol 1 holds full, L2 (≈0.80 full), L1 (≈0.67 full), L2, full for ~15 s each, then coasts to rest;
+The profile follows the graded demo protocol (the course email of 4 Nov 2026): Protocol 1 holds full, L2 (≈0.80 full), L1 (≈0.67 full), L2, full for ~15 s each, then coasts to rest;
 Protocol 2 pulses the fan on/off for 3 s each, then coasts. The fan time constants come from the email's graph:
 spinning up from rest reaches 0.89 of full in 3 s (tau 1.35 s); 3 s off from there falls to 0.48 (tau 4.85 s).
 Panel-seal changes settle in 1–2 s (tau 0.5 s).

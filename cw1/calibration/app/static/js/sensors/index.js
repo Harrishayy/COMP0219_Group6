@@ -1,7 +1,7 @@
 // Sensor registry, in this order (the chain: temperature and ρ, then the force on the plate, then the wind speed the
 // board computes from both). Each entry gets a tile on the one-screen dashboard and its own calibration page.
 //
-// To add a sensor: copy _template.js to <name>.js, fill it in, import it here and add it to the list.
+// To add a sensor: write <name>.js to the contract below, import it here and add it to the list.
 // To remove one: delete its line. Nothing else changes: core/sensor-page.js renders every module alike.
 //
 // {

@@ -11,7 +11,7 @@ the force is re-zeroed as a TARE would have done it: the mean over the stillest 
 (force spread under STILL_SD_N, and the tunnel under STILL_GT_MPS there or not reporting). A recording with no
 still air keeps the board's own tare, and says so.
 
-Used by the Results page (tunnel.load / tunnel.window with cal=…) and docs/calibration-2026-11-04.md.
+Used by the Results page (tunnel.load / tunnel.window with cal=…).
 """
 from __future__ import annotations
 

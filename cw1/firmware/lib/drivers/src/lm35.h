@@ -9,7 +9,7 @@ class Lm35 {
  public:
   explicit Lm35(uint32_t pin) : pin_(pin) {}
 
-  // Returns NAN outside 2..150 C. With the 100 kOhm pull-down from Vout to GND (docs/hardware.md), an
+  // Returns NAN outside 2..150 C. With the 100 kOhm pull-down from Vout to GND, an
   // unplugged or unpowered LM35 reads 0 V and so NAN; without it the floating pin reads noise.
   float read_celsius(uint8_t oversample = 16);
   float last_volts() const { return volts_; }

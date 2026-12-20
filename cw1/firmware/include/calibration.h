@@ -1,4 +1,4 @@
-// Transducer selection and calibration constants.
+// Calibration constants for the drag-plate firmware.
 //
 // Defaults live here. Fitted values go in calibration_generated.h (same macro names),
 // which overrides these when present. Every CAL_<NAME> is also a live parameter:
@@ -17,27 +17,15 @@
 #include "calibration_generated.h"
 #endif
 
-// ---- Which transducer feeds the estimate ---------------------------------------------
-#define METHOD_CUP_ENCODER 1      // cups/vanes on the EM14 encoder, feature = rev/s
-#define METHOD_CUP_HALL 2         // cups/vanes with magnets + Hall switch, feature = rev/s
-#define METHOD_DRAG_PLATE 3       // plate on the load cell, feature = force [N]
-
+// ---- Transducer -------------------------------------------------------------------------
+// The drag plate on the load cell (feature = force [N]) is the only transducer. Generated headers and
+// calibration profiles also define AIRSPEED_METHOD; any other value is a build error.
+#define METHOD_DRAG_PLATE 3
 #ifndef AIRSPEED_METHOD
-#define AIRSPEED_METHOD METHOD_CUP_ENCODER
+#define AIRSPEED_METHOD METHOD_DRAG_PLATE
 #endif
-
-// ---- Linear model for rotors: v = rotor_slope * f + rotor_offset (f in rev/s) -----------
-#ifndef CAL_ROTOR_SLOPE
-#define CAL_ROTOR_SLOPE 1.0f  // m/s per rev/s; placeholder until fitted
-#endif
-#ifndef CAL_ROTOR_OFFSET
-#define CAL_ROTOR_OFFSET 0.0f  // m/s, roughly the stall speed
-#endif
-#ifndef CAL_ROTOR_MIN_HZ
-#define CAL_ROTOR_MIN_HZ 0.05f  // below this the rotor is considered stopped
-#endif
-#ifndef CAL_ROTOR_WINDOW_MS
-#define CAL_ROTOR_WINDOW_MS 50.0f  // encoder rate window: longer = smoother but laggier
+#if AIRSPEED_METHOD != METHOD_DRAG_PLATE
+#error "AIRSPEED_METHOD must be METHOD_DRAG_PLATE"
 #endif
 
 // ---- Square-root model for the drag plate: v = sqrt(sqrt_k * (F - sqrt_x0) / rho) --------
@@ -45,7 +33,7 @@
 // tunnel, VDAS ground truth, two runs 2-10 m/s; each run on its own gave the same 145): F is still in the
 // placeholder units of CAL_LC_N_PER_COUNT 1e-5, so rescaling the cell needs sqrt_k * lc_n_per_count kept fixed.
 // The zero is the fan-off TARE (sqrt_x0 0): TARE with the fan off before every run. Theory for our body, the
-// hollow hemisphere open to the wind (catapult.stl: 86 mm outside, 80 mm inside; Cd 1.42 on 58.1 cm²,
+// hollow hemisphere open to the wind (86 mm outside, 80 mm inside; Cd 1.42 on 58.1 cm²,
 // Cd*A = 82.5 cm²), is 242.5: the "uncalibrated" fallback (dashboard Calibration picker, or the
 // airspeed_drag_plate_uncalibrated env). It must stay equal to the toolkit's default
 // (calibration/calib/models.py, test_chain.py checks).
@@ -66,7 +54,7 @@
 
 // ---- Output conditioning -----------------------------------------------------------------
 #ifndef CAL_LEAD_TAU
-#define CAL_LEAD_TAU 0.0f  // s; first-order lead to cancel rotor lag, 0 = off
+#define CAL_LEAD_TAU 0.0f  // s; first-order lead to cancel the plate's lag, 0 = off
 #endif
 #ifndef CAL_FILTER_KIND
 #define CAL_FILTER_KIND 0.0f  // output smoother: 0 = Butterworth on lpf_hz, 1 = EMA on ema_alpha

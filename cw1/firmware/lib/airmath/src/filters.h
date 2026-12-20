@@ -56,7 +56,7 @@ class Median3 {
 };
 
 // First-order lead: y_k = x_k + tau * (x_k - x_{k-1}) * fs.
-// Cancels the first-order lag of a rotor spinning up/down (time constant ~tau).
+// Cancels a first-order lag in the transducer (time constant ~tau).
 // Amplifies noise by (1 + tau*fs), so apply it before the low-pass. tau = 0 is a pass-through.
 class LeadCompensator {
  public:

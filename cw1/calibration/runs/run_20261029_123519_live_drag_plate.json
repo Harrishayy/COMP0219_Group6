@@ -10,7 +10,7 @@
   "mode": "live",
   "method": "drag_plate",
   "port_sensor": "auto-detect",
-  "port_gt": "/Users/harrishayyanar/Documents/sensors/calibration/calib/giga_gt.py:read_pa",
+  "port_gt": "calib/giga_gt.py:read_pa",
   "profile": null,
   "model": "sqrt",
   "rows": 29362

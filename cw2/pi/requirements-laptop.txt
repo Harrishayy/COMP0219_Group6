@@ -1,8 +1,7 @@
-# The Mac: the screen simulator (python -m aircam screen) and the tests. The Pi does not use pygame:
-# it takes requirements.txt's packages from apt.
+# A laptop: the tests and analysis/make_figures.py. On the Pi these come from apt instead (requirements.txt).
 numpy>=1.24
+scipy>=1.10
+matplotlib>=3.6
+opencv-python-headless>=4.6
 pyserial>=3.5
 pytest>=7
-pygame>=2.5
-opencv-python-headless>=4.6    # tests of the live view (the Pi has python3-opencv from apt)
-matplotlib>=3.6       # live_compare.py --replay

@@ -1,4 +1,4 @@
-"""track_ball.py: the ball is found where it was drawn, and the speed matches the calibration map aircam fits."""
+"""track_ball.py: the ball is found where it was drawn, and the speed follows the law in aircam/models.py."""
 import cv2
 import numpy as np
 import pytest
@@ -12,7 +12,7 @@ WHITE = (235, 235, 235)
 
 @pytest.fixture
 def white(monkeypatch):
-    """The range the white ball used until 10 Dec 2026 (calibration.json now holds the orange ball's)."""
+    """A colour range for a white ball, to check that find_ball follows LOWER and UPPER."""
     monkeypatch.setattr(track_ball, "LOWER", (0, 0, 95))
     monkeypatch.setattr(track_ball, "UPPER", (179, 70, 255))
 
@@ -155,8 +155,8 @@ def recorded_tunnel_run(tmp_path, monkeypatch, pi_clock=0.0, truth_hz=4.0):
 
 
 @pytest.mark.parametrize("pi_clock", [0.0, 0.3, -3725.0])       # in step; a little off; an offline Pi's old time
-def test_fit_from_the_frames_file_finds_the_rig_whatever_the_pi_clock_says(tmp_path, monkeypatch, capsys, pi_clock):
-    from aircam import __main__ as cli, fit
+def test_frames_file_lines_up_with_the_logger_whatever_the_pi_clock_says(tmp_path, monkeypatch, pi_clock):
+    from aircam import fit
     aligned, frames = recorded_tunnel_run(tmp_path, monkeypatch, pi_clock)
     fr = fit.load_frames(frames)
     assert fr["meta"]["K"] == pytest.approx(track_ball.K, abs=1e-4) and fr["meta"]["ARM_MM"] == track_ball.ARM_MM
@@ -167,22 +167,6 @@ def test_fit_from_the_frames_file_finds_the_rig_whatever_the_pi_clock_says(tmp_p
     assert abs(sync["delay"] - (0.015 - pi_clock)) < 0.006                   # within a line or so
     assert sync["by_shape"] == (abs(pi_clock) > 2)
 
-    cli.main(["fit", aligned, "--frames", frames])                           # no --k, no --arm
-    out = capsys.readouterr().out
-    k = float(out.split("--set k=")[1].split()[0])
-    arm = float(out.split(" arm_mm=")[1].split()[0])
-    assert abs(k - TRUE_K) < 0.2 and abs(arm - TRUE_ARM) < 6
-    before, after = (float(part.split("logger MSE ")[1].split()[0]) for part in out.split("fitted"))
-    assert after < 0.25 * before
-
-    import csv
-    with open(frames.replace(".csv", "_matched.csv")) as f:
-        rows = list(csv.DictReader(f))
-    assert len(rows) > 0.95 * len(fr["t"])                                   # every frame of the run, at 120 a second
-    full = [r for r in rows if 12 < float(r["time_epoch"]) - 1.8e9 < 19]     # the first hold at full speed, 9 m/s
-    err = np.array([float(r["fitted_mps"]) - float(r["truth_matched_mps"]) for r in full])
-    assert len(full) > 800 and abs(err.mean()) < 0.15
-
 
 def test_frames_from_another_run_are_refused(tmp_path, monkeypatch):
     from aircam import fit
@@ -191,66 +175,6 @@ def test_frames_from_another_run_are_refused(tmp_path, monkeypatch):
     other = np.random.default_rng(5).uniform(2, 9, fr["v"].size)             # not this run's speeds
     with pytest.raises(ValueError, match="do not match"):
         fit.arrival_delay(run["t_st"], run["v_st"], fr["t"], other)
-
-
-def test_two_runs_are_fitted_together(tmp_path, monkeypatch):
-    from aircam import fit
-    aligned, _ = recorded_tunnel_run(tmp_path, monkeypatch)
-    one = fit.load_run(aligned)
-    later = {key: (val + 300 if key.startswith("t_") else val) for key, val in one.items()}
-    both = fit.join([later, one])
-    assert both["t_gt"].size == 2 * one["t_gt"].size and np.all(np.diff(both["t_gt"]) > 0)
-
-
-def test_aircam_tunnel_starts_the_pi_opens_the_logger_fetches_and_fits(tmp_path, monkeypatch, capsys):
-    """The whole session, with the Pi (ssh, scp) and the logger (pnpm) played by stand-ins."""
-    import shutil
-    from aircam import tunnel
-    made = {}
-    calls = []
-
-    def stand_in(cmd, input=None, **kw):
-        calls.append(cmd[0] if input is None else input)
-        out = ""
-        if input == tunnel.START:
-            out = "Measuring the rest position: keep the fan off.\n  Set-up matches the reference.\n"
-        elif cmd[0] == "pnpm":                              # the logger saves a run, the Pi its frames meanwhile
-            made["aligned"], made["frames"] = recorded_tunnel_run(tmp_path, monkeypatch, pi_clock=0.1)
-        elif input == tunnel.NEWEST:
-            out = made["frames"] + "\n"
-        elif cmd[0] == "scp":
-            shutil.copy(made["frames"], cmd[-1])
-        return type("Done", (), {"returncode": 0, "stdout": out})()
-
-    monkeypatch.setattr(tunnel.subprocess, "run", stand_in)
-    monkeypatch.setattr("builtins.input", lambda prompt="": "")
-    monkeypatch.setattr(tunnel, "RUNS", tmp_path)
-    monkeypatch.setattr(tunnel, "FRAMES", tmp_path / "fetched")
-    monkeypatch.setattr(tunnel, "REMEMBER", tmp_path / "pi-address")
-
-    assert tunnel.main(["comp0219@pi.test"]) == 0
-    assert calls == [tunnel.START, "pnpm", tunnel.STOP, tunnel.NEWEST, "scp"]
-    assert (tmp_path / "pi-address").read_text().strip() == "comp0219@pi.test"      # remembered for next time
-    out = capsys.readouterr().out
-    assert "Set-up matches the reference" in out
-    assert abs(float(out.split("--set k=")[1].split()[0]) - TRUE_K) < 0.2
-    assert list((tmp_path / "fetched").glob("frames_*_matched.csv"))
-
-
-def test_aircam_tunnel_without_a_pi_fits_from_the_loggers_lines(tmp_path, monkeypatch, capsys):
-    from aircam import tunnel
-
-    def stand_in(cmd, **kw):
-        assert cmd[0] == "pnpm"                             # nothing is sent to a Pi it was not told about
-        recorded_tunnel_run(tmp_path, monkeypatch)
-
-    monkeypatch.setattr(tunnel.subprocess, "run", stand_in)
-    monkeypatch.setattr(tunnel, "RUNS", tmp_path)
-    monkeypatch.setattr(tunnel, "REMEMBER", tmp_path / "pi-address")
-    assert tunnel.main([]) == 0
-    out = capsys.readouterr().out
-    assert "python3 track_ball.py --record" in out
-    assert abs(float(out.split("--set k=")[1].split()[0]) - TRUE_K) < 0.2
 
 
 def test_the_tracker_itself_records_every_frame_with_a_stand_in_camera(tmp_path, monkeypatch, capsys):
@@ -317,14 +241,14 @@ def test_uncertainty_adds_scatter_and_calibration(monkeypatch):
 
 
 def test_frames_file_keeps_its_columns_with_the_uncertainty_added():
-    """aircam fit reads the frames file by position: the uncertainty is a new last column, after the speed."""
+    """fit.load_frames reads the frames file by position: the uncertainty is a new last column, after the speed."""
     row = track_ball.frame_row(1.5, (10.0, 20.0, 5.0), 3.25, 6.5, 0.41).strip().split(",")
     assert row[:7] == ["1.500000", "10.00", "20.00", "5.00", "3.250", "6.500", "0.410"]
     assert row[7:] == ["10.00", "20.00", "", ""]                  # raw position; tag columns empty (tag off)
     assert track_ball.frame_row(1.5, None, 0.0, 6.5, 0.41).strip().split(",")[5:7] == ["6.500", "0.410"]
 
 
-# ---------------------------------------------------------------- the law, against the CAD notes (9 Dec 2026)
+# ---------------------------------------------------------------- the law, against the CAD model (9 Dec 2026)
 
 def test_the_physics_gives_the_cad_notes_numbers(monkeypatch):
     monkeypatch.setattr(track_ball, "K", 9.11)          # the notes' K' (weight moment, Cd 0.47), not the fitted one in use
@@ -348,7 +272,6 @@ def test_the_full_law_without_straw_or_drag_curve_is_the_plain_one():
     law = tracker_law()
     v = np.linspace(1.0, 12.0, 23)
     assert np.allclose(law.speed(law.reading(v)), v, rtol=1e-6)            # reading() inverts speed()
-    assert np.allclose(law.dreading_dv(v)[1:-1], np.gradient(law.reading(v), v)[1:-1], rtol=0.02)   # inside
 
 
 def test_calibration_file_sets_the_values_and_set_changes_one_line(tmp_path, monkeypatch):

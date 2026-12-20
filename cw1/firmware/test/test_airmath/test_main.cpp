@@ -6,7 +6,6 @@
 #include "air_density.h"
 #include "airspeed_models.h"
 #include "filters.h"
-#include "rate_estimator.h"
 #include "still_mean.h"
 
 using namespace airmath;
@@ -38,8 +37,6 @@ void test_air_density_fallbacks() {
 }
 
 void test_speed_models() {
-  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, speed_linear(0.01f, 2.0f, 0.5f, 0.05f));
-  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 6.5f, speed_linear(3.0f, 2.0f, 0.5f, 0.05f));
   // Pitot: q = 0.5 rho v^2 -> v = sqrt(2q/rho)
   float rho = 1.2f, v = 7.0f, q = 0.5f * rho * v * v;
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, v, speed_sqrt_density(q, 2.0f, 0.0f, rho));
@@ -80,18 +77,6 @@ void test_median3_removes_spike() {
   m.update(1.0f);
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 1.0f, m.update(50.0f));
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 1.0f, m.update(1.0f));
-}
-
-void test_rate_estimator_with_wrap() {
-  RateEstimator<16> r;
-  uint32_t t = 0xFFFFFFFFu - 12000;  // micros() about to wrap
-  int32_t c = 0x7FFFFFF0;            // count about to wrap
-  for (int i = 0; i < 10; ++i) {
-    r.push(t, c);
-    t += 5000;
-    c += 50;  // 50 counts / 5 ms = 10000 counts/s
-  }
-  TEST_ASSERT_FLOAT_WITHIN(1.0f, 10000.0f, r.rate(20000));
 }
 
 void test_median3_reset_reprimes() {
@@ -138,7 +123,6 @@ int main() {
   RUN_TEST(test_butterworth_dc_and_attenuation);
   RUN_TEST(test_lead_compensator);
   RUN_TEST(test_median3_removes_spike);
-  RUN_TEST(test_rate_estimator_with_wrap);
   RUN_TEST(test_median3_reset_reprimes);
   RUN_TEST(test_still_mean_constant_and_alternating);
   RUN_TEST(test_still_mean_large_counts_keep_precision);

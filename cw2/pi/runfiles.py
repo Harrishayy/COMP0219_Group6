@@ -1,4 +1,4 @@
-"""Reading and scoring the files a tunnel session writes in ~/track_ball_runs, for live_compare.py and session.py.
+"""Reading and scoring the files a tunnel session writes in ~/track_ball_runs, for session.py.
 
     frames_<id>.csv        track_ball.py --record: one row per camera frame; `# track_ball K=… rest_x=…` lines
                            give the calibration and set-up the rows after them were made with

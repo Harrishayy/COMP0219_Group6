@@ -20,14 +20,6 @@ import { duration } from './core/format.js';
 import sensors from './sensors/index.js';
 import runs from './pages/runs.js';
 import results from './pages/results.js';
-import loadCellLab from './sensors/load-cell-lab.js';
-
-function sensorDef(def) {
-  if (!store.tele.loadcell_lab) return def;
-  if (def.id === 'load-cell') return loadCellLab;
-  return { ...def, available: () => ({ live: false, title: 'Load-cell lab firmware is running',
-    detail: 'This firmware reads the load cell. Open the Load cell tab for live readings and calibration.', commands: [] }) };
-}
 
 // The strip reuses the sensors' own readouts, so a number means the same thing everywhere.
 function fromReadout(section, label, as) {
@@ -45,13 +37,11 @@ const OVERVIEW = [
 
 const DASH = 'dashboard';
 const pages = [
-  { id: DASH, title: 'Dashboard', mount: (root) => mountDashboard(root, sensors.map(sensorDef), { onOpen: (id) => go(id) }) },
-  ...sensors.map((def) => ({ id: def.id, title: def.title, get def() { return sensorDef(def); }, mount: (root) => mountSensorPage(root, sensorDef(def), { onSub: (sub) => setHash(def.id, sub) }) })),
+  { id: DASH, title: 'Dashboard', mount: (root) => mountDashboard(root, sensors, { onOpen: (id) => go(id) }) },
+  ...sensors.map((def) => ({ id: def.id, title: def.title, def, mount: (root) => mountSensorPage(root, def, { onSub: (sub) => setHash(def.id, sub) }) })),
   { id: runs.id, title: runs.title, mount: (root) => runs.mount(root) },
   { id: results.id, title: results.title, mount: (root) => results.mount(root) },
 ];
-// Older links land on the page that now holds them.
-const ALIAS = { airspeed: 'wind-speed', mcp9808: 'temperature', environment: 'temperature' };
 
 // ---------------------------------------------------------------------------------------- app bar
 const conn = mountConnection();
@@ -172,7 +162,6 @@ function showPage(id) {
 /** #<page> or #<page>/<sub-tab>; anything unknown is the dashboard. */
 function go(route) {
   let [id, sub] = String(route || '').split('/');
-  id = ALIAS[id] || id;
   if (!pages.some((p) => p.id === id)) id = DASH;
   setHash(id, sub);
   const changed = id !== current;
@@ -200,7 +189,7 @@ try { saved = localStorage.getItem('calib.tab'); } catch { /* storage blocked */
 go(location.hash.slice(1) || saved || DASH);
 updateIcon('idle');
 
-// ------------------------------------------------------------------- live reload (pnpm dev, SPEC §6 `reload`)
+// ------------------------------------------------------------------------------ live reload (pnpm dev)
 // A CSS change is swapped in place; anything else reloads the page on the same tab, sub-tab and scroll position.
 store.on('reload', (m) => {
   if (m.css_only) {
@@ -245,13 +234,11 @@ store.on('hello', (m) => {
 });
 
 // -------------------------------------------------------------------------------------------- loop
-const METHOD_LABEL = { drag_plate: 'drag plate', cup_hall: 'cup + Hall', cup_encoder: 'cup + encoder' };
 let lastChrome = 0, lastMood = '';
-let labMode = false;
 
 function mood() {
   if (!store.streaming) return 'idle';
-  const live = sensors.map(sensorDef).filter((d) => isLive(d, store));
+  const live = sensors.filter((d) => isLive(d, store));
   if (live.some((d) => d.status(store).tone === 'bad')) return 'fault';
   const ps = live.map((d) => progress(d, store));
   return ps.length && ps.every((p) => p.total && p.done === p.total) ? 'done' : 'stream';
@@ -259,14 +246,6 @@ function mood() {
 
 function loop(now) {
   requestAnimationFrame(loop);
-  const nextLabMode = !!store.tele.loadcell_lab;
-  if (nextLabMode !== labMode) {
-    labMode = nextLabMode;
-    for (const [id, m] of mounted) {
-      m.root.replaceChildren();
-      m.page = pages.find((p) => p.id === id).mount(m.root);
-    }
-  }
   const m = mounted.get(current);
   if (m) {
     try { m.page.update(now); } catch (e) { console.error(e); }
@@ -288,7 +267,7 @@ function loop(now) {
     updateBanner();
     updateIcon(md);
     const method = store.tele.method || store.boardMethod;
-    setText(context, `Nucleo-F411RE${labMode ? ' · load-cell lab' : METHOD_LABEL[method] ? ' · ' + METHOD_LABEL[method] : ''}`);
+    setText(context, `Nucleo-F411RE${method === 'drag_plate' ? ' · drag plate' : ''}`);
     const rec = !!store.session?.recording;
     recBtn.setAttribute('aria-pressed', String(rec));
     setText(recBtn.querySelector('.l'), rec ? 'Stop' : 'Record');

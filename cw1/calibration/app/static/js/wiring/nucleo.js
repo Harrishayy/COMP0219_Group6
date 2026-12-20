@@ -9,8 +9,8 @@ const SUPPLY = { '+3V3': 3.3, VDD: 3.3, AVDD: 3.3, IOREF: 3.3, '+5V': 5, U5V: 5,
 const NET_ALIAS = { AGND: 'GND' };
 const ALT = {
   PB8: 'D15 · I²C1 SCL', PB9: 'D14 · I²C1 SDA', PC2: 'ADC1_IN12 · TMP36', PC3: 'ADC1_IN13 · LM35',
-  PA0: 'A0 · encoder A', PA1: 'A1 · encoder B', PA2: 'USART2 TX (ST-LINK)', PA3: 'USART2 RX (ST-LINK)',
-  PA5: 'D13 · LD2', PA8: 'D7 · Hall', PA4: 'A2 · IKS4A1 interrupt', PB0: 'A3 · IKS4A1 interrupt',
+  PA0: 'A0', PA1: 'A1', PA2: 'USART2 TX (ST-LINK)', PA3: 'USART2 RX (ST-LINK)',
+  PA5: 'D13 · LD2', PA8: 'D7', PA4: 'A2 · IKS4A1 interrupt', PB0: 'A3 · IKS4A1 interrupt',
   PC1: 'A4 · IKS4A1 interrupt', PC0: 'A5 · IKS4A1 interrupt', PB5: 'D4 · IKS4A1 interrupt', PB10: 'D6 · IKS4A1 interrupt',
   PA13: 'SWDIO (ST-LINK)', PA14: 'SWCLK (ST-LINK)',
 };

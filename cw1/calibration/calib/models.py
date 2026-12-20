@@ -1,4 +1,4 @@
-"""Drag-plate model: force -> airspeed, mirroring firmware/lib/airmath exactly (SPEC.md §3).
+"""Drag-plate model: force -> airspeed, mirroring firmware/lib/airmath exactly.
 
 The static map is `speed_sqrt_density` from airspeed_models.cpp, v = sqrt(k·(F − F0)/rho) with
 k = 2/(Cd·A); the output chain is firmware/src/apps/airspeed.cpp tick(): Median3 -> LeadCompensator ->
@@ -25,7 +25,7 @@ FILTER_BUTTERWORTH, FILTER_EMA = 0, 1
 THERMOMETERS = ("mcp9808", "sht40", "stts22h", "lps22df", "tmp36", "lm35")
 TEMP_PARAMS = ("temp_source", *(f"{t}_offset" for t in THERMOMETERS))
 
-# Names the firmware accepts via SET (SPEC §1). rho_ref is PC-only.
+# Names the firmware accepts via SET. rho_ref is PC-only.
 FIRMWARE_PARAMS = ("sqrt_k", "sqrt_x0", "lc_offset", "lc_n_per_count", "lead_tau", "filter_kind", "ema_alpha",
                    "lpf_hz", *TEMP_PARAMS, "pressure_ref_pa")
 
@@ -86,8 +86,8 @@ def default_params() -> dict[str, float]:
     return {p.name: p.value for p in PARAMS}
 
 
-# The fallback when the tunnel calibration is in doubt: theory Cd·A, the zero from TARE, a light 10 Hz smoother
-# (the defaults before 4 Nov 2026). Reads about 29 % high on the 4 Nov tunnel runs.
+# The fallback when the tunnel calibration is in doubt: theory Cd·A, the zero from TARE, a light 10 Hz smoother.
+# Reads about 29 % high on the 4 Nov tunnel runs.
 UNCALIBRATED = {"sqrt_k": SQRT_K_THEORY, "sqrt_x0": 0.0, "filter_kind": 0.0, "lpf_hz": 10.0, "lead_tau": 0.0}
 
 

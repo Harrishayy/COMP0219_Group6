@@ -21,7 +21,7 @@
    ],
    "still_air_mps": 0.0
   },
-  "method": "Frozen copy of the default calibration as flashed on 4-5 Nov 2026 (firmware/include/calibration.h at commit 7a1ab85; docs/calibration-2026-11-04.md): k fitted to the 4 Nov white-tunnel VDAS runs, zero from a fan-off tare, Butterworth 0.75 Hz lag-matched to the VDAS. Kept here so it can be flashed back even if calibration.h changes.",
+  "method": "Frozen copy of the default calibration as flashed on 4-5 Nov 2026 (firmware/include/calibration.h at commit 7a1ab85): k fitted to the 4 Nov white-tunnel VDAS runs, zero from a fan-off tare, Butterworth 0.75 Hz lag-matched to the VDAS. Kept here so it can be flashed back even if calibration.h changes.",
   "scored_band_mps": [
    2.0,
    10.0

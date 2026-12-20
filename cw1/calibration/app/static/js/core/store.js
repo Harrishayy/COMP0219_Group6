@@ -1,4 +1,4 @@
-// Live state mirrored from `python -m calib serve` (calibration/docs/SPEC.md §6) and the actions pages
+// Live state mirrored from `python -m calib serve` and the actions pages
 // call. The server is the single source of truth: it runs the PC preview, the fits, the diagnosis and the
 // recordings. This module only buffers the stream and forwards requests.
 
@@ -7,7 +7,7 @@ export const GRAVITY = 9.80665;
 export const RHO_REF = 1.204;   // kg/m³ at 20 °C, 101325 Pa; same fallback as calib.models.RHO_REF
 const BUFFER_S = 150;
 const ENV_HISTORY_S = 15 * 60;
-const STREAM_KEYS = ['t', 'gt', 'est', 'dev', 'feature', 'rho', 'temp_c', 'pressure_pa', 'lab_raw', 'lab_weight'];
+const STREAM_KEYS = ['t', 'gt', 'est', 'dev', 'feature', 'rho', 'temp_c', 'pressure_pa'];
 
 /** Column store of the 200 Hz stream with a fixed capacity (oldest quarter dropped when full). */
 class Buffer {
@@ -119,7 +119,7 @@ class Store extends EventTarget {
   // ---- derived values used by several pages
   get env() { return this.tele.env || null; }
   get isSim() { return this.source === 'sim'; }
-  /** Readings are arriving: the server's board_state when it sends one (a 2 Hz board counts), else the rate. */
+  /** Readings are arriving: the server's board_state for a real board, else (simulator, replay) the rate. */
   get streaming() {
     if (this.conn !== 'open') return false;
     const b = this.tele.board_state;
@@ -130,10 +130,7 @@ class Store extends EventTarget {
   /** sim | replay | none | absent | closed | opening | silent | no_data | streaming (server's board_state). */
   get boardState() {
     if (this.conn !== 'open') return 'offline';
-    if (this.tele.board_state) return this.tele.board_state;
-    // A server from before board_state: still never present the simulator or a replay as the board.
-    if (this.source === 'sim' || this.source === 'replay') return this.source;
-    return this.tele.sensor_connected && this.tele.sensor_hz > 1 ? 'streaming' : 'silent';
+    return this.tele.board_state || 'opening';  // until the first telemetry arrives
   }
   boardValue(name) { return this.board[name]; }
   /** A firmware setting whose PC value differs from what the board runs. */
@@ -216,7 +213,7 @@ function onMessage(m) {
       store.serverId = m.server_id;
       store.mode = m.mode;
       store.source = m.source;
-      store.boardMethod = m.method;     // drag_plate | cup_hall | cup_encoder (from the board's GET)
+      store.boardMethod = m.method;     // drag_plate (from the board's GET)
       const model = m.models?.[m.model];
       store.specs = Object.fromEntries((model?.params || []).map((p) => [p.name, p]));
       store.firmwareParams = m.firmware_params || [];
@@ -243,7 +240,6 @@ function onMessage(m) {
         b.push({
           t: m.t[i], gt: m.gt?.[i], est: m.est?.[i], dev: m.dev?.[i], feature: raw.feature?.[i],
           rho: raw.rho?.[i], temp_c: raw.temp_c?.[i], pressure_pa: raw.pressure_pa?.[i],
-          lab_raw: raw.lab_raw?.[i], lab_weight: raw.lab_weight?.[i],
         });
       }
       if (m.telemetry) {
@@ -337,7 +333,7 @@ export const actions = {
   },
   push() { send({ type: 'push_params' }); },
   autoPush(on) { send({ type: 'auto_push', on }); },
-  /** Resolves with the server's fit_result (SPEC §6). */
+  /** Resolves with the server's fit_result. */
   fit(method, free, windowS = 60) {
     return new Promise((resolve) => {
       if (!send({ type: 'fit', method, free, window_s: windowS })) return resolve({ ok: false, message: 'not connected' });

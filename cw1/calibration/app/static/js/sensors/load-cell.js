@@ -333,7 +333,7 @@ export default {
   info: {
     summary: 'The bar cell is a strain-gauge bridge. The amplifier excites it and reads it at gain 128: the M5Stack Weight I2C unit (HX711) 10 times a second, or the Qwiic Scale (NAU7802) 320 times; the firmware uses whichever answers on I²C and holds the last reading between conversions. Either way F = (counts − offset) × scale: tare sets the offset, known masses set the scale. Swapping amplifiers changes both, so tare and scale again after a swap.',
     brief: 'SparkFun Qwiic Scale (NAU7802) and a strain-gauge load cell (the kit lists 5 kg; this rig uses a 1 kg cell, so drag at 2 m/s is a few millinewtons: lever ratio and tare discipline matter more than electronics).',
-    source: 'Project brief · docs/hardware.md · firmware/lib/drivers/src/load_cell.cpp',
+    source: 'Project brief · firmware/lib/drivers/src/load_cell.cpp',
     parts: [
       { name: 'M5Stack Weight I2C (default)', role: 'HX711 bridge ADC behind its own MCU', connect: 'I²C 0x26 · D14/D15', spec: 'Gain 128, 10 SPS; raw counts read, its filters bypassed' },
       { name: 'NAU7802 (Qwiic Scale, alternative)', role: '24-bit bridge ADC', connect: 'I²C 0x2A · D14/D15', spec: 'Gain 128, 320 SPS, LDO 3.3 V' },

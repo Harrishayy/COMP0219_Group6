@@ -1,4 +1,4 @@
-"""session.py: a whole run through the console (fake tracker and VDAS replaying 9 Dec run 2 at 20x), the page's API,
+"""session.py: a whole run through the console (fake tracker and VDAS replaying 10 Dec run 1 at 20x), the page's API,
 calibration changes and undo, and what a run leaves behind."""
 import json
 import shutil
@@ -13,7 +13,7 @@ import pytest
 import session
 
 pytestmark = pytest.mark.skipif(not (session.FAKE_SOURCE / session.FAKE_FRAMES).exists(),
-                                reason="9 Dec recordings not here")
+                                reason="the 10 Dec recordings are not here")
 
 
 def wait_for(cond, timeout=30):
@@ -195,7 +195,7 @@ def test_live_video_starts_the_camera_when_nothing_runs(console, monkeypatch):
 
 def test_fit_curve_scores_unseen_runs_and_use_curve_writes_it(console):
     s = console
-    src = session.HERE.parent / "data/tunnel/pi_20261210_usb/track_ball_runs"
+    src = session.FAKE_SOURCE
     if not src.exists():
         pytest.skip("the 10 Dec recordings are not here")
     for name in ("frames_20261210_111428.csv", "run_20261210_111425_aligned.csv",
@@ -240,7 +240,7 @@ def test_saved_calibrations_are_scored_used_and_never_replaced(console, tmp_path
     assert first == "my-tweak" and second != first                     # a taken name is never written over
     assert json.loads((tmp_path / "calibrations" / "my-tweak.json").read_text())["K"] == 9.05
 
-    src = session.HERE.parent / "data/tunnel/pi_20261210_usb/track_ball_runs"
+    src = session.FAKE_SOURCE
     if src.exists():
         for name in ("frames_20261210_111428.csv", "run_20261210_111425_aligned.csv"):
             (s.runs_dir / name).write_bytes((src / name).read_bytes())
@@ -252,7 +252,7 @@ def test_saved_calibrations_are_scored_used_and_never_replaced(console, tmp_path
 
 
 def test_tag_on_and_off_works_in_demo_and_shows_in_the_status(console):
-    """The fallback must be one click, also in Final run demo: Tag off = the ball against the picture, as before."""
+    """The fallback must be one click, also in Final run demo: Tag off = the ball against the picture."""
     s = console
     s.set_page_mode("demo")
     assert s.status()["tag"]["on"] is False

@@ -1,4 +1,4 @@
-"""Live calibration server: sources -> ring buffers -> PC model preview -> websocket (SPEC §6).
+"""Live calibration server: sources -> ring buffers -> PC model preview -> websocket.
 
 Threads: each source pushes samples into the Engine under a lock. One asyncio loop broadcasts
 frames (20 Hz) and metrics (2 Hz) and handles client messages; fits run in a worker thread.
@@ -42,12 +42,12 @@ SERVER_ID = uuid.uuid4().hex[:12]  # a new id after every restart: a page that s
 LIVE_RELOAD = {"on": False}        # set by serve(live_reload=True), i.e. `pnpm dev`
 DATASHEETS = Path(__file__).resolve().parents[2] / "docs" / "datasheets"  # served at /datasheets for the UI
 FRAME_HZ, METRICS_HZ = 20.0, 2.0
-RAW_SEND = ("feature", "rho", "temp_c", "pressure_pa", "lab_raw", "lab_weight")
+RAW_SEND = ("feature", "rho", "temp_c", "pressure_pa")
 REPLACE_WINDOW_S, REPLACE_DECIM = 60.0, 1  # full rate so the dashboard can re-run the exact 200 Hz chain
 ENV_POLL_S = 1.0  # `ENV` request period: per-thermometer, humidity and pressure readings for the dashboard
 TELEMETRY_IDLE_S = 0.5  # with no frames (no board, silent board) telemetry is still sent this often
 SILENT_AFTER_S = 2.0  # an open port with no line for this long is a silent board
-STALE_DATA_S = 2.0  # streaming = a reading within this long (the LAB2 firmware sends only 2 per second)
+STALE_DATA_S = 2.0  # streaming = a reading within this long
 
 
 class FileWatcher:
@@ -311,7 +311,7 @@ class Engine:
             self.sensor_src.send_command("GET")
 
     def connect(self, cfg: dict) -> tuple[list[str], dict | None]:
-        """Switch data sources at runtime (SPEC §6 `connect`). The new configuration is built and checked
+        """Switch data sources at runtime (the `connect` message). The new configuration is built and checked
         first; ValueError carries the reason and leaves the running source and any recording untouched.
         Only then is a recording finalised, the old sources stopped and the new ones started.
         Returns (log messages, final session status of a recording that was stopped, or None)."""
@@ -616,7 +616,6 @@ class Engine:
             "profile": self.sim.profile if self.sim else None,
             "auto_push": self.auto_push,
             "board": self.board_cal,
-            "loadcell_lab": getattr(self.sensor_src, "loadcell_lab", None),
             "env": ({**{k: v for k, v in self.env.items() if k != "t"},
                      "age_s": time.perf_counter() - self.env["t"]} if self.env else None),
         })
@@ -839,7 +838,7 @@ def create_app(engine: Engine) -> FastAPI:
                 if fr:
                     await broadcast(fr)
                     last_tele = now
-                elif now - last_tele > TELEMETRY_IDLE_S:  # no data flowing: still say why (SPEC §6 telemetry)
+                elif now - last_tele > TELEMETRY_IDLE_S:  # no data flowing: still say why
                     await broadcast({"type": "telemetry", "telemetry": engine.telemetry()})
                     last_tele = now
                 engine.record_tick()
@@ -847,7 +846,7 @@ def create_app(engine: Engine) -> FastAPI:
                     engine.poll_env()
                 if watcher and k % int(FRAME_HZ / 2) == 0:
                     changed = await asyncio.get_running_loop().run_in_executor(None, watcher.changes)
-                    if changed:  # SPEC §6 `reload`: CSS is swapped in place, anything else reloads the page
+                    if changed:  # CSS is swapped in place, anything else reloads the page
                         await broadcast({"type": "reload", "files": [Path(f).name for f in changed],
                                          "css_only": all(f.endswith(".css") for f in changed)})
                 if k % int(FRAME_HZ) == 0:
@@ -860,7 +859,7 @@ def create_app(engine: Engine) -> FastAPI:
                         await broadcast(m)
                 while engine.info:
                     line = engine.info.popleft()
-                    lvl = "error" if line.startswith(("#err", "ERROR:")) else "info"
+                    lvl = "error" if line.startswith("#err") else "info"
                     await broadcast({"type": "log", "level": lvl, "msg": line})
                     if line.startswith("#cal"):  # board values changed (push, TARE, reconnect): resync the dashboard
                         await broadcast(engine.params_msg())
@@ -918,7 +917,7 @@ def create_app(engine: Engine) -> FastAPI:
             if was and not engine.recorder:
                 st = was.status()
                 st["recording"] = False
-                st["tunnel_run"] = engine.last_tunnel_run  # SPEC §6: also saved as a Wind Tunnel Logger run
+                st["tunnel_run"] = engine.last_tunnel_run  # also saved as a Wind Tunnel Logger run
                 await broadcast(st)
         elif t == "note":
             if engine.recorder:

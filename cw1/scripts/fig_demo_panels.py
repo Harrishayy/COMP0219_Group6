@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-fig_demo_panels.py -- Fig. 5 of the report as five separate panels, so that
+fig_demo_panels.py -- Fig. 4 of the report as five separate panels, so that
 each panel can carry its own sub-caption in LaTeX (\\subfloat).
 
     python scripts/fig_demo_panels.py --tunnel <repo>/tunnel --team <repo>/team6

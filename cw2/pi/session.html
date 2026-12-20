@@ -62,7 +62,7 @@
   <button class="practice-only" id="b-stream" onclick="act('start',{mode:'stream'})" title="Tracker only, to the laptop's logger">Stream</button>
   <button id="b-zero" onclick="act('zero')" title="Measure the rest again (1 s). Fan off, ball still.">Zero</button>
   <button id="b-stop" onclick="act('stop')">Stop</button>
-  <button id="b-tag" onclick="act('tag',{on:!(S.tag&&S.tag.on)})" title="On: the ball is measured against the AprilTag on the rig, so a nudged camera is taken back off at once. Off: against the picture, as before. Switches within a second, in any mode">Tag: off</button>
+  <button id="b-tag" onclick="act('tag',{on:!(S.tag&&S.tag.on)})" title="On: the ball is measured against the AprilTag on the rig, so a nudged camera is taken back off at once. Off: against the picture. Switches within a second, in any mode">Tag: off</button>
   <button id="b-live" onclick="act('livevideo',{on:!S.live_video})" title="Show the camera live with the tracking drawn on it (10 fps), during any run">Live video: off</button>
   <details class="dd"><summary>Calibration</summary><div id="cal-dd"></div></details>
   <details class="dd practice-only"><summary>Runs</summary><div id="runs-dd"></div></details>

@@ -1,6 +1,6 @@
 // Shared pieces for a single-thermometer section (the MCP9808 in temperature.js): readings from the board's 1 Hz `ENV` reply,
 // a history chart, and the bench steps every thermometer goes through (wire it, pinch it, let it settle,
-// compare it, calibrate it). Not a section itself: sensors/index.js does not list it.
+// calibrate it). Not a section itself: sensors/index.js does not list it.
 //
 // The thermometers are never combined. `ENV` reports each one raw; the board adds `<key>_offset` to the
 // one `temp_source` picks and calls that the air temperature (`t_air`), which sets the density.
@@ -136,45 +136,6 @@ export function settleStep({ key, name, windowS = 120, limitC = 0.1 }) {
       return drift < limitC ? { tone: 'done', text: `Steady (${fixed(drift, 2)} °C in 2 min)` } : { tone: 'todo', text: `Moving ${fixed(drift, 2)} °C in 2 min` };
     },
     body: () => h('p.faint', 'Nothing to do: keep hands and breath away from it. This step completes by itself.'),
-  };
-}
-
-/**
- * Step: compare with the other thermometers over the last 30 s. refs: [{ key, name, tol }], first one present
- * is used. Skipped when none of them reads (on the bench without the shield).
- */
-export function compareStep({ key, name, refs }) {
-  const pick = (s) => refs.find((r) => isNum(envVal(s, r.key)));
-  const diff = (s, r) => histStats(s, key, 30).mean - histStats(s, r.key, 30).mean;
-  return {
-    id: 'compare',
-    title: 'Compare with the other thermometers',
-    why: `Side by side and settled, the ${name} should agree with ${refs.map((r) => r.name).join(' or ')} within their combined tolerance. A larger gap means self-heating, a warm spot, or a wrong reading.`,
-    state(s) {
-      if (!isNum(envVal(s, key))) return { tone: 'blocked', text: 'Not reading' };
-      const r = pick(s);
-      if (!r) return { tone: 'skip', text: 'No other thermometer' };
-      const d = diff(s, r);
-      return Math.abs(d) <= r.tol ? { tone: 'done', text: `${signed(d, 2)} °C vs ${r.name}` } : { tone: 'todo', text: `${signed(d, 2)} °C vs ${r.name}` };
-    },
-    body(ctx) {
-      const s = ctx.store;
-      return h('div.stack', kv(refs.map((r) => {
-        const d = isNum(envVal(s, r.key)) ? diff(s, r) : NaN;
-        return [r.name, isNum(d) ? `${signed(d, 2)} °C (tolerance ± ${r.tol} °C)` : 'not reading'];
-      })), h('p.faint', 'Averages over the last 30 s. This updates by itself.'));
-    },
-    update(body, s) {
-      const sig = refs.map((r) => fixed(isNum(envVal(s, r.key)) ? diff(s, r) : NaN, 2)).join();
-      if (body.dataset.sig !== sig) {
-        body.dataset.sig = sig;
-        const dl = body.querySelector('dl');
-        if (dl) dl.replaceWith(kv(refs.map((r) => {
-          const d = isNum(envVal(s, r.key)) ? diff(s, r) : NaN;
-          return [r.name, isNum(d) ? `${signed(d, 2)} °C (tolerance ± ${r.tol} °C)` : 'not reading'];
-        })));
-      }
-    },
   };
 }
 

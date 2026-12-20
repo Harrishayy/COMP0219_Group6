@@ -105,7 +105,7 @@ def test_no_board_is_reported_not_faked(monkeypatch):
         tele = _until(ws, "telemetry", limit=50)["telemetry"]
         assert tele["board_state"] == "absent" and not tele["sensor_connected"]
         assert "No Nucleo" in tele["board_detail"]
-        for _ in range(5):  # nothing but telemetry and logs: no frames of made-up readings
+        for _ in range(5):  # status messages only, no data frames
             assert ws.receive_json()["type"] in ("telemetry", "log", "ports", "runs")
 
 
@@ -125,7 +125,7 @@ def test_board_states():
     src.last_line_t = now - 0.1
     assert eng.board_state(0.0, now)[0] == "no_data"
     src.data_rows, src.last_data_t = 10, now - 0.4
-    assert eng.board_state(2.0, now)[0] == "streaming"  # 2 Hz (LAB2 firmware) is still streaming
+    assert eng.board_state(2.0, now)[0] == "streaming"  # a slow board still counts as streaming
     src.last_data_t = now - 3
     assert eng.board_state(0.0, now)[0] == "no_data"
 
